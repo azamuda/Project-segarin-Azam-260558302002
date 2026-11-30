@@ -1,0 +1,203 @@
+<?php
+
+namespace App\Livewire\User;
+
+use App\Livewire\Concerns\SyncsAppShell;
+use App\Models\FoodItem;
+use App\Models\ShoppingItem;
+use Livewire\Attributes\Layout;
+use Livewire\Attributes\Title;
+use Livewire\Component;
+
+#[Layout('components.layouts.app')]
+#[Title('Daftar Belanja — SegarIn')]
+class ShoppingList extends Component
+{
+    use SyncsAppShell;
+
+    public string $name = '';
+
+    public string $category = 'Sayuran';
+
+    public string $quantity = '1 ikat';
+
+    // Edit state
+    public ?int $editingId = null;
+
+    public string $editName = '';
+
+    public string $editCategory = 'Sayuran';
+
+    public string $editQuantity = '';
+
+    public function addItem(): void
+    {
+        $this->validate([
+            'name' => 'required|string|max:100',
+            'quantity' => 'required|string|max:50',
+            'category' => 'required|string',
+        ]);
+
+        ShoppingItem::create([
+            'user_id' => auth()->id(),
+            'name' => $this->name,
+            'category' => $this->category,
+            'quantity' => $this->quantity,
+            'is_purchased' => false,
+        ]);
+
+        $this->reset(['name']);
+        $this->quantity = '1 ikat';
+        $this->syncAppShell();
+        $this->dispatch('notify', message: 'Item berhasil ditambahkan ke rencana belanja!');
+    }
+
+    public function startEdit(int $id): void
+    {
+        $item = ShoppingItem::where('user_id', auth()->id())->findOrFail($id);
+        $this->editingId = $item->id;
+        $this->editName = $item->name;
+        $this->editCategory = $item->category;
+        $this->editQuantity = $item->quantity;
+    }
+
+    public function cancelEdit(): void
+    {
+        $this->reset(['editingId', 'editName', 'editCategory', 'editQuantity']);
+    }
+
+    public function updateItem(): void
+    {
+        $this->validate([
+            'editName' => 'required|string|max:100',
+            'editQuantity' => 'required|string|max:50',
+            'editCategory' => 'required|string',
+        ]);
+
+        $item = ShoppingItem::where('user_id', auth()->id())->findOrFail($this->editingId);
+        $item->update([
+            'name' => $this->editName,
+            'category' => $this->editCategory,
+            'quantity' => $this->editQuantity,
+        ]);
+
+        $this->cancelEdit();
+        $this->dispatch('notify', message: 'Item belanja berhasil diperbarui!');
+    }
+
+    public function toggleItem(int $id): void
+    {
+        $item = ShoppingItem::where('user_id', auth()->id())->findOrFail($id);
+        $item->update([
+            'is_purchased' => ! $item->is_purchased,
+            'purchased_at' => ! $item->is_purchased ? now() : null,
+        ]);
+        $this->syncAppShell();
+    }
+
+    public function deleteItem(int $id): void
+    {
+        $item = ShoppingItem::where('user_id', auth()->id())->findOrFail($id);
+        $item->delete();
+        $this->syncAppShell();
+        $this->dispatch('notify', message: 'Item belanja telah dihapus.');
+    }
+
+    /**
+     * Pindahkan item yang sudah dibeli ke stok inventaris kulkas.
+     */
+    public function moveToInventory(int $id): void
+    {
+        $shopItem = ShoppingItem::where('user_id', auth()->id())->findOrFail($id);
+
+        $this->transferShoppingItemToFood($shopItem);
+        $this->syncAppShell();
+        $this->dispatch('notify', message: "✨ {$shopItem->name} berhasil dipindahkan ke Inventaris Stok!");
+    }
+
+    /**
+     * Pindahkan semua item yang sudah dibeli ke inventaris sekaligus.
+     */
+    public function moveAllPurchasedToInventory(): void
+    {
+        $completedItems = ShoppingItem::where('user_id', auth()->id())
+            ->where('is_purchased', true)
+            ->get();
+
+        if ($completedItems->isEmpty()) {
+            return;
+        }
+
+        $count = $completedItems->count();
+        foreach ($completedItems as $shopItem) {
+            $this->transferShoppingItemToFood($shopItem);
+        }
+
+        $this->syncAppShell();
+        $this->dispatch('notify', message: "✨ {$count} bahan belanjaan berhasil dipindahkan ke Inventaris Stok!");
+    }
+
+    private function transferShoppingItemToFood(ShoppingItem $shopItem): void
+    {
+        [$qty, $unit] = $this->parseQuantityAndUnit($shopItem->quantity);
+        $normalizedCategory = FoodItem::normalizeCategory($shopItem->category);
+        $shelfLifeDays = FoodItem::defaultShelfLifeDaysForCategory($normalizedCategory);
+
+        FoodItem::create([
+            'user_id' => auth()->id(),
+            'name' => $shopItem->name,
+            'category' => $normalizedCategory,
+            'storage' => FoodItem::defaultStorageForCategory($shopItem->category),
+            'quantity' => $qty,
+            'unit' => $unit,
+            'purchase_date' => now()->toDateString(),
+            'expiry_date' => now()->addDays($shelfLifeDays)->toDateString(),
+            'status' => 'active',
+            'notes' => 'Otomatis dipindahkan dari daftar belanja.',
+        ]);
+
+        $shopItem->delete();
+    }
+
+    /**
+     * Pisahkan string seperti "2 kg" atau "1 ikat" menjadi [jumlah, satuan].
+     *
+     * @return array{0: string, 1: string}
+     */
+    private function parseQuantityAndUnit(string $raw): array
+    {
+        $trimmed = trim($raw);
+        if (preg_match('/^([0-9]+(?:[.,][0-9]+)?)\s*(.+)$/', $trimmed, $matches)) {
+            return [trim($matches[1]), trim($matches[2])];
+        }
+
+        return [$trimmed !== '' ? $trimmed : '1', 'pcs'];
+    }
+
+    public function clearPurchased(): void
+    {
+        ShoppingItem::where('user_id', auth()->id())
+            ->where('is_purchased', true)
+            ->delete();
+
+        $this->syncAppShell();
+        $this->dispatch('notify', message: 'Seluruh belanjaan selesai telah dibersihkan.');
+    }
+
+    public function render()
+    {
+        $items = ShoppingItem::where('user_id', auth()->id())
+            ->orderBy('is_purchased', 'asc')
+            ->orderBy('created_at', 'desc')
+            ->get();
+
+        $pending = $items->where('is_purchased', false);
+        $completed = $items->where('is_purchased', true);
+
+        return view('livewire.user.shopping-list', [
+            'pending' => $pending,
+            'completed' => $completed,
+            'categories' => FoodItem::CATEGORIES,
+        ]);
+    }
+}

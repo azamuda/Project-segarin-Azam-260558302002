@@ -1,0 +1,155 @@
+@import 'tailwindcss';
+
+@source '../views/**/*.blade.php';
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+
+@theme {
+    /* ─── Typography (Warm Organic Editorial) ─────────────────────────── */
+    --font-sans:  'Plus Jakarta Sans', 'Instrument Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
+    --font-serif: 'Playfair Display', Georgia, Cambria, 'Times New Roman', serif;
+
+    /* ─── Warm Organic Editorial Palette ──────────────────────────────── */
+    --color-cream:          #F7F3EB;   /* Background utama */
+    --color-sand:           #EFE8DC;   /* Surface / Sidebar / Card sekunder */
+    --color-sand-border:    #E2D9C8;   /* Border sidebar / sand surface */
+    --color-warm-white:     #FCFBF7;   /* Card putih hangat */
+    --color-olive:          #556343;   /* Warna primer / aksen utama */
+    --color-olive-hover:    #445035;   /* Hover primer */
+    --color-deep-olive:     #39442B;   /* Gelap / Footer / Kartu highlight */
+    --color-deep-olive-dark:#2B3420;   /* Gradasi terdalam */
+    --color-charcoal:       #2C3026;   /* Teks utama */
+    --color-muted-earth:    #6B6A62;   /* Teks sekunder */
+
+    /* Status Earthy / Soft (non-neon) */
+    --color-status-safe-bg:   #E6EFE6;
+    --color-status-safe:      #3A5A40;
+    --color-status-warn-bg:   #F8EFE0;
+    --color-status-warn:      #9C6B21;
+    --color-status-danger-bg: #F7E6E4;
+    --color-status-danger:    #A6443A;
+
+    /* ─── Mapped Semantic Tokens (Harmonize All Sub-Pages) ────────────── */
+    --color-forest:         #556343;
+    --color-forest-dark:    #445035;
+    --color-forest-deep:    #39442B;
+    --color-forest-light:   #647450;
+    --color-forest-mist:    #556343;
+
+    --color-sage:           #556343;
+    --color-sage-dark:      #3A5A40;
+    --color-sage-light:     #7A8C65;
+    --color-sage-pale:      #C7D3BA;
+
+    --color-copper:         #9C6B21;
+    --color-copper-dark:    #7E5518;
+    --color-copper-light:   #B8873D;
+    --color-copper-pale:    #E8D3B0;
+    --color-copper-glow:    #F8EFE0;
+
+    --color-linen:          #F7F3EB;
+    --color-linen-warm:     #EFE8DC;
+    --color-linen-deep:     #E2D9C8;
+    --color-parchment:      #FCFBF7;
+    --color-parchment-alt:  #EFE8DC;
+
+    --color-canvas:         #F7F3EB;
+    --color-surface:        #FCFBF7;
+    --color-surface-alt:    #EFE8DC;
+    --color-ivory:          #FCFBF7;
+    --color-ivory-dark:     #E5DDD0;
+
+    --color-line:           #E5DDD0;
+    --color-line-strong:    #DDD4C6;
+    --color-line-subtle:    #EDE5D8;
+    --color-warm-gray:      #C8C1B4;
+    --color-warm-gray-light:#EFE8DC;
+
+    --color-ink:            #2C3026;
+    --color-ink-muted:      #6B6A62;
+    --color-ink-faint:      #8C8A80;
+    --color-ink-ghost:      #B2AFA5;
+
+    /* ─── Warm, Soft Shadow System (No Harsh Black Shadows) ───────────── */
+    --shadow-xs:
+        0 1px 2px 0 rgb(57 68 43 / 0.05);
+
+    --shadow-card:
+        0 4px 20px -6px rgb(57 68 43 / 0.07),
+        0 1px 3px 0 rgb(57 68 43 / 0.04);
+
+    --shadow-card-hover:
+        0 12px 28px -8px rgb(57 68 43 / 0.12),
+        0 3px 8px -2px rgb(57 68 43 / 0.06);
+
+    --shadow-raised:
+        0 16px 36px -10px rgb(57 68 43 / 0.14),
+        0 4px 12px -4px rgb(57 68 43 / 0.07);
+
+    --shadow-btn:
+        0 4px 14px -4px rgb(85 99 67 / 0.30),
+        0 1px 3px 0 rgb(85 99 67 / 0.14);
+
+    --shadow-btn-hover:
+        0 8px 20px -4px rgb(68 80 53 / 0.36),
+        0 2px 6px -1px rgb(68 80 53 / 0.18);
+
+    --shadow-btn-active:
+        0 1px 2px 0 rgb(57 68 43 / 0.18);
+
+    --shadow-input:
+        inset 0 1px 2px 0 rgb(57 68 43 / 0.04);
+
+    --shadow-input-focus:
+        0 0 0 3px rgb(85 99 67 / 0.16);
+
+    --shadow-sidebar:
+        4px 0 24px -8px rgb(57 68 43 / 0.08);
+
+    --shadow-copper-btn:
+        0 4px 14px -4px rgb(156 107 33 / 0.25);
+
+    --shadow-copper-btn-hover:
+        0 8px 20px -4px rgb(156 107 33 / 0.35);
+}
+
+@layer base {
+    [x-cloak] {
+        display: none !important;
+    }
+}
+
+/* ─── Custom Utilities ────────────────────────────────────────────────── */
+@layer utilities {
+    .bg-linen-grain {
+        background-color: var(--color-cream);
+        background-image:
+            url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23noise)' opacity='0.025'/%3E%3C/svg%3E");
+    }
+
+    .bg-parchment-grain {
+        background-color: var(--color-warm-white);
+    }
+
+    .divider-ornament::before,
+    .divider-ornament::after {
+        content: '';
+        flex: 1;
+        border-top: 1px solid var(--color-line);
+    }
+    .divider-ornament {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .btn-press {
+        transition-property: transform, background-color, box-shadow;
+        transition-duration: 160ms;
+    }
+
+    .btn-press:active {
+        box-shadow: var(--shadow-btn-active);
+        transform: translateY(1px);
+    }
+}
