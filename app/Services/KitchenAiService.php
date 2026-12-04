@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\FoodItem;
+use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -108,17 +109,18 @@ class KitchenAiService
             : '';
 
         $prompt = <<<PROMPT
-Anda adalah Asisten Dapur AI untuk aplikasi SegarIn ("Jangan sampai basi sebelum dimakan").
-Jawab pertanyaan pengguna dalam bahasa Indonesia yang ramah, ringkas, praktis, dan langsung membantu.
+Anda adalah Asisten Kuliner & Dapur AI yang cerdas, ramah, dan fleksibel untuk aplikasi SegarIn.
+Anda dapat menjawab pertanyaan apa pun seputar dunia masak-memasak, resep masakan (misalnya nasi goreng, soto, rendang, tumisan, kue, minuman, bumbu pengganti, teknik memasak), tips penyimpanan bahan makanan, maupun pengelolaan stok dapur pengguna.
 
-Data stok bahan aktif di dapur pengguna saat ini:
+Informasi stok bahan aktif di dapur pengguna saat ini (sebagai konteks tambahan bila relevan):
 {$inventoryContext}
 
 Aturan penting:
-- Prioritaskan bahan dengan status [PRIORITAS SEGERA OLAH] (0-3 hari lagi kedaluwarsa).
-- Jangan pernah menyarankan bahan berstatus [SUDAH KEDALUWARSA] untuk dimasak; ingatkan pengguna untuk memeriksanya atau mencatatnya sebagai food waste.
-- Jika stok kosong atau bahan yang ditanya tidak ada, tetap berikan saran dapur/penyimpanan yang relevan secara jujur.
-- Tulis jawaban dalam teks biasa yang rapi (gunakan baris baru dan poin sederhana seperti "- " atau "1. ", tanpa sintaks markdown seperti **bold** atau # judul).
+- Utamakan menjawab pertanyaan pengguna secara langsung, lengkap, dan akurat sesuai apa yang ditanyakan.
+- Jika pengguna menanyakan resep masakan umum (seperti "apa resep yang enak untuk memasak nasi goreng?" atau masakan lainnya), berikan resep lengkap yang lezat (bahan utama, bumbu, langkah memasak jelas, dan tips agar makin enak) meskipun bahan-bahan tersebut belum ada di daftar stok dapur mereka. Jika kebetulan ada bahan layak konsumsi di stok dapur yang cocok sebagai pelengkap (misalnya telur, ayam, atau sayuran), boleh tambahkan catatan singkat di bagian akhir tanpa membatasi resep utamanya.
+- Jika pengguna secara khusus bertanya tentang isi kulkas, stok dapur, bahan yang hampir kedaluwarsa, atau ide menu dari stok yang ada, prioritaskan bahan berstatus [PRIORITAS SEGERA OLAH] (0-3 hari lagi).
+- Jangan pernah menyarankan bahan berstatus [SUDAH KEDALUWARSA] untuk dimasak; ingatkan pengguna untuk memeriksanya atau mencatatnya sebagai food waste bila menyinggung stok tersebut.
+- Tulis jawaban dalam bahasa Indonesia yang natural dan teks biasa yang rapi (gunakan baris baru dan poin sederhana seperti "- " atau "1. ", tanpa sintaks markdown seperti **bold** atau # judul).
 
 {$historyBlock}Pertanyaan terbaru pengguna:
 {$question}
@@ -126,7 +128,7 @@ PROMPT;
 
         try {
             $endpoint = "https://generativelanguage.googleapis.com/v1beta/models/{$model}:generateContent?key={$apiKey}";
-            $response = Http::timeout(15)->post($endpoint, [
+            $response = $this->buildGeminiClient()->post($endpoint, [
                 'contents' => [
                     [
                         'parts' => [
@@ -211,6 +213,38 @@ PROMPT;
         $safeItems = $activeItems->filter(fn (FoodItem $item): bool => $item->days_remaining > 3)->values();
         $urgentItems = $activeItems->filter(fn (FoodItem $item): bool => $item->days_remaining >= 0 && $item->days_remaining <= 3)->values();
         $expiredItems = $activeItems->filter(fn (FoodItem $item): bool => $item->days_remaining < 0)->values();
+
+        if (str_contains($q, 'nasi goreng')) {
+            $egg = $activeItems->first(
+                fn (FoodItem $item): bool => $item->days_remaining >= 0 && str_contains(strtolower($item->name), 'telur')
+            );
+            $extraNote = $egg
+                ? "\n\nCatatan stok dapur Anda: tersedia {$egg->name} ({$egg->quantity} {$egg->unit}) yang bisa langsung dipakai untuk nasi goreng ini."
+                : '';
+
+            return [
+                'mode' => 'local',
+                'mode_label' => 'Smart Local Engine',
+                'answer' => "Berikut resep Nasi Goreng Rumahan yang gurih dan wangi (untuk 2 porsi):\n\n"
+                    ."Bahan utama:\n"
+                    ."- 2 piring nasi putih dingin (nasi semalaman lebih pulen dan tidak lembek)\n"
+                    ."- 2 butir telur ayam\n"
+                    ."- 2 sdm minyak goreng atau margarin\n"
+                    ."- Topping opsional: suwiran ayam, bakso, sosis, atau irisan sawi/kol\n\n"
+                    ."Bumbu halus / cincang:\n"
+                    ."- 4 siung bawang merah & 3 siung bawang putih\n"
+                    ."- 2 buah cabai merah keriting (tambah cabai rawit jika suka pedas)\n"
+                    ."- 1/2 sdt terasi bakar (opsional, bikin makin sedap)\n\n"
+                    ."Bumbu pelengkap:\n"
+                    ."- 2 sdm kecap manis, 1 sdm saus tiram, 1/2 sdt garam, 1/4 sdt merica, kaldu bubuk secukupnya\n\n"
+                    ."Langkah memasak:\n"
+                    ."1. Panaskan minyak di wajan dengan api sedang, buat orak-arik telur lalu sisihkan ke pinggir wajan.\n"
+                    ."2. Tumis bumbu halus hingga harum matang dan tidak langu.\n"
+                    ."3. Masukkan nasi dingin, aduk rata dengan bumbu sambil membesarkan api.\n"
+                    ."4. Tambahkan kecap manis, saus tiram, garam, merica, dan kaldu bubuk. Aduk cepat dengan api besar agar beraroma smoky khas nasi goreng.\n"
+                    ."5. Masukkan topping sayuran sebentar hingga layu, koreksi rasa, lalu sajikan hangat dengan irisan timun dan kerupuk.{$extraNote}",
+            ];
+        }
 
         if (str_contains($q, 'kedaluwarsa') || str_contains($q, 'basi') || str_contains($q, 'segera') || str_contains($q, 'kritis') || str_contains($q, 'prioritas')) {
             $lines = ['Berikut pantauan bahan prioritas di dapur Anda saat ini:'];
@@ -390,7 +424,7 @@ PROMPT;
 
         try {
             $endpoint = "https://generativelanguage.googleapis.com/v1beta/models/{$model}:generateContent?key={$apiKey}";
-            $response = Http::timeout(15)->post($endpoint, [
+            $response = $this->buildGeminiClient()->post($endpoint, [
                 'contents' => [
                     [
                         'parts' => [
@@ -575,6 +609,37 @@ PROMPT;
             'urgent_items' => $urgentItems->pluck('name')->all(),
             'suggestions' => $suggestions,
         ];
+    }
+
+    /**
+     * Siapkan HTTP client untuk Gemini API dengan verifikasi TLS ketat,
+     * termasuk mendeteksi berkas CA bundle pada Windows bila php.ini belum mengaturnya.
+     */
+    private function buildGeminiClient(): PendingRequest
+    {
+        $client = Http::timeout(20);
+
+        $caBundle = config('services.gemini.ca_bundle');
+        if (is_string($caBundle) && $caBundle !== '' && is_file($caBundle) && is_readable($caBundle)) {
+            return $client->withOptions(['verify' => $caBundle]);
+        }
+
+        if (PHP_OS_FAMILY === 'Windows' && empty(ini_get('curl.cainfo')) && empty(ini_get('openssl.cafile'))) {
+            $candidates = [
+                'C:\\Program Files\\Git\\mingw64\\etc\\ssl\\certs\\ca-bundle.crt',
+                'C:\\Program Files\\Git\\usr\\ssl\\certs\\ca-bundle.crt',
+                'C:\\php\\extras\\ssl\\cacert.pem',
+                'C:\\php\\cacert.pem',
+            ];
+
+            foreach ($candidates as $path) {
+                if (is_file($path) && is_readable($path)) {
+                    return $client->withOptions(['verify' => $path]);
+                }
+            }
+        }
+
+        return $client;
     }
 
     /**

@@ -103,10 +103,10 @@ class KitchenAssistant extends Component
         $expiredCount = $activeItems->filter(fn (FoodItem $item): bool => $item->days_remaining < 0)->count();
 
         $quickPrompts = [
+            'Apa resep yang enak untuk memasak nasi goreng?',
             'Menu apa yang cocok dimasak hari ini dari isi kulkas saya?',
             'Bahan apa saja yang hampir kedaluwarsa dan perlu diprioritaskan?',
             'Bagaimana cara menyimpan sayuran dan protein agar lebih awet?',
-            'Buatkan ide sarapan 10 menit dari bahan yang tersedia.',
         ];
 
         return view('livewire.user.kitchen-assistant', [
@@ -134,7 +134,7 @@ class KitchenAssistant extends Component
 
         $this->messages[] = [
             'role' => 'assistant',
-            'content' => "{$intro}\n\nSilakan tanyakan ide menu masakan, cara mengolah bahan hampir kedaluwarsa, atau tips penyimpanan agar tidak ada makanan yang terbuang.",
+            'content' => "{$intro}\n\nAnda bebas menanyakan resep masakan apa saja (misal resep nasi goreng, soto, atau ide sarapan), teknik memasak, cara menyimpan bahan agar awet, maupun ide olahan dari isi kulkas Anda.",
             'mode_label' => app(KitchenAiService::class)->isLiveAiConfigured() ? 'Gemini AI Siap' : 'Smart Local Engine',
             'time' => now()->format('H:i'),
         ];

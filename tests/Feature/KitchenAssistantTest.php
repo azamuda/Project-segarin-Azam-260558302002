@@ -151,3 +151,52 @@ test('kitchen assistant quick prompt submits question and clear chat resets conv
         ->assertDispatched('notify')
         ->assertDontSee('Bagaimana cara menyimpan sayuran agar awet?');
 });
+
+test('kitchen assistant answers general culinary recipe questions via gemini api even without matching stock', function () {
+    $user = User::factory()->create();
+
+    config()->set('services.gemini.key', 'test-gemini-key');
+    config()->set('services.gemini.model', 'gemini-3.5-flash-lite');
+
+    Http::fake([
+        'generativelanguage.googleapis.com/*' => Http::response([
+            'candidates' => [
+                [
+                    'content' => [
+                        'parts' => [
+                            [
+                                'text' => 'Resep Nasi Goreng Spesial: gunakan nasi putih dingin, bawang putih, bawang merah, kecap manis, dan telur orak-arik.',
+                            ],
+                        ],
+                    ],
+                ],
+            ],
+        ], 200),
+    ]);
+
+    $this->actingAs($user);
+
+    Livewire::test(KitchenAssistant::class)
+        ->set('question', 'Apa resep yang enak untuk memasak nasi goreng?')
+        ->call('ask')
+        ->assertHasNoErrors()
+        ->assertSee('Resep Nasi Goreng Spesial: gunakan nasi putih dingin, bawang putih, bawang merah, kecap manis, dan telur orak-arik.')
+        ->assertSee('Gemini AI Aktif');
+
+    Http::assertSent(fn ($request) => str_contains((string) $request->body(), 'Apa resep yang enak untuk memasak nasi goreng?'));
+});
+
+test('kitchen assistant offline fallback provides relevant nasi goreng recipe when asked', function () {
+    $user = User::factory()->create();
+    config()->set('services.gemini.key', null);
+
+    $this->actingAs($user);
+
+    Livewire::test(KitchenAssistant::class)
+        ->set('question', 'Apa resep yang enak untuk memasak nasi goreng?')
+        ->call('ask')
+        ->assertHasNoErrors()
+        ->assertSee('Nasi Goreng Rumahan')
+        ->assertSee('nasi putih dingin')
+        ->assertSee('Smart Local Engine');
+});

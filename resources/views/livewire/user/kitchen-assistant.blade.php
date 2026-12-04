@@ -32,7 +32,7 @@
                     Tanya Asisten Dapur AI
                 </h2>
                 <p class="text-xs sm:text-sm text-[#EFE8DC]/85 leading-relaxed">
-                    Konsultasikan langsung isi kulkas Anda: minta rekomendasi resep dadakan, cek bahan prioritas, hingga tips penyimpanan agar tidak ada stok yang terbuang.
+                    Tanyakan apa saja seputar resep masakan favorit, tips memasak &amp; penyimpanan bahan, hingga rekomendasi menu dari isi kulkas Anda agar bebas mubazir.
                 </p>
             </div>
 
@@ -130,7 +130,7 @@
                     <input id="assistant-question"
                            type="text"
                            wire:model="question"
-                           placeholder="Tulis pertanyaan Anda, misal: 'Bayam dan telur di kulkas enaknya dimasak apa?'"
+                           placeholder="Tanya apa saja, misal: 'Apa resep yang enak untuk memasak nasi goreng?' atau cek stok kulkas"
                            class="w-full rounded-xl border border-[#DDD4C6] bg-[#FCFBF7] px-4 py-3 text-sm text-[#2C3026] placeholder:text-[#8C8A80] focus:border-[#556343] focus:outline-none focus:ring-2 focus:ring-[#556343]/25" />
                 </div>
 
