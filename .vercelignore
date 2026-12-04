@@ -1,0 +1,16 @@
+/vendor
+/node_modules
+/tests
+/database/database.sqlite
+/public/hot
+/storage/*.key
+/.agents
+/.claude
+/.git
+/AGENTS.md
+/CLAUDE.md
+/boost.json
+/opencode.json
+/.mcp.json
+.env
+.env.*

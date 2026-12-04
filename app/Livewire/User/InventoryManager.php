@@ -6,14 +6,15 @@ use App\Livewire\Concerns\SyncsAppShell;
 use App\Models\FoodItem;
 use App\Models\FoodUsage;
 use App\Models\ShoppingItem;
+use App\Services\FoodPhotoStorageService;
 use Carbon\Carbon;
-use Illuminate\Support\Facades\Storage;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 use Livewire\WithPagination;
+use RuntimeException;
 
 #[Layout('components.layouts.app')]
 #[Title('Inventaris Stok — SegarIn')]
@@ -147,7 +148,7 @@ class InventoryManager extends Component
         $this->showModal = true;
     }
 
-    public function saveItem(): void
+    public function saveItem(FoodPhotoStorageService $photoStorage): void
     {
         $this->validate([
             'name' => 'required|string|max:100',
@@ -161,6 +162,15 @@ class InventoryManager extends Component
             'expiryDate' => 'required|date',
             'notes' => 'nullable|string|max:255',
         ]);
+
+        if ($this->photo && ! $photoStorage->canStorePhotos()) {
+            $this->addError(
+                'photo',
+                'Unggah foto di Vercel memerlukan konfigurasi Supabase Storage (SUPABASE_URL & SUPABASE_SERVICE_ROLE_KEY). Kosongkan foto untuk menyimpan bahan tanpa gambar.'
+            );
+
+            return;
+        }
 
         $data = [
             'name' => $this->name,
@@ -177,19 +187,34 @@ class InventoryManager extends Component
         if ($this->editingId) {
             $item = FoodItem::where('user_id', auth()->id())->findOrFail($this->editingId);
             if ($this->photo) {
-                if ($item->photo_path) {
-                    Storage::disk('public')->delete($item->photo_path);
+                try {
+                    $newPhotoPath = $photoStorage->store($this->photo);
+                } catch (RuntimeException $e) {
+                    $this->addError('photo', $e->getMessage());
+
+                    return;
                 }
-                $data['photo_path'] = $this->photo->store('food-photos', 'public');
+
+                if ($item->photo_path) {
+                    $photoStorage->delete($item->photo_path);
+                }
+
+                $data['photo_path'] = $newPhotoPath;
             } elseif ($this->existingPhotoPath === null && $item->photo_path) {
-                Storage::disk('public')->delete($item->photo_path);
+                $photoStorage->delete($item->photo_path);
                 $data['photo_path'] = null;
             }
             $item->update($data);
             $this->dispatch('notify', message: "Stok {$item->name} berhasil diperbarui!");
         } else {
             if ($this->photo) {
-                $data['photo_path'] = $this->photo->store('food-photos', 'public');
+                try {
+                    $data['photo_path'] = $photoStorage->store($this->photo);
+                } catch (RuntimeException $e) {
+                    $this->addError('photo', $e->getMessage());
+
+                    return;
+                }
             }
             $data['user_id'] = auth()->id();
             $data['status'] = 'active';
@@ -276,12 +301,12 @@ class InventoryManager extends Component
         $this->dispatch('notify', message: "🗑️ {$item->name} dicatat sebagai food waste.");
     }
 
-    public function deleteItem(int $id): void
+    public function deleteItem(int $id, FoodPhotoStorageService $photoStorage): void
     {
         $item = FoodItem::where('user_id', auth()->id())->findOrFail($id);
         $name = $item->name;
         if ($item->photo_path) {
-            Storage::disk('public')->delete($item->photo_path);
+            $photoStorage->delete($item->photo_path);
         }
         $item->delete();
         $this->syncAppShell();
@@ -298,7 +323,7 @@ class InventoryManager extends Component
         $query = FoodItem::query()
             ->where('user_id', $userId)
             ->where('status', 'active')
-            ->when($this->search, fn ($q) => $q->where('name', 'like', "%{$this->search}%"))
+            ->when($this->search, fn ($q) => $q->whereLike('name', "%{$this->search}%"))
             ->when($this->category !== 'all', fn ($q) => $q->where('category', $this->category))
             ->when($this->storage !== 'all', fn ($q) => $q->where('storage', $this->storage))
             ->when($this->statusFilter === 'safe', fn ($q) => $q->where('expiry_date', '>', $threeDaysLater))
@@ -327,6 +352,7 @@ class InventoryManager extends Component
             'categories' => $categories,
             'storageLocations' => $storageLocations,
             'hasActiveFilters' => $hasActiveFilters,
+            'existingPhotoUrl' => app(FoodPhotoStorageService::class)->resolveUrl($this->existingPhotoPath),
         ]);
     }
 }

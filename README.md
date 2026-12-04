@@ -2,47 +2,54 @@
 
 > **"Jangan sampai basi sebelum dimakan."**
 
-**SegarIn** adalah aplikasi web manajemen stok bahan makanan dapur keluarga yang dikembangkan untuk membantu pengguna mencatat persediaan, memantau masa simpan secara terstruktur, mengurangi pemborosan makanan (*food waste*), serta merencanakan olahan menu sebelum bahan kedaluwarsa.
-
----
-
-## Identitas Pengembang (Final Project Semester 1)
-
-- **Nama Mahasiswa:** `<Nama Lengkap>`
-- **NIM:** `<NIM>`
-- **Program Studi / Kelas:** `<Program Studi / Kelas>`
-- **Nama Aplikasi:** SegarIn
-- **Nama Repository GitHub:** `project-segarin-<nama-anda>-<nim>`
+**SegarIn** adalah aplikasi web manajemen stok bahan makanan dapur keluarga yang dirancang untuk membantu pengguna mencatat persediaan, memantau masa simpan bahan makanan secara terstruktur, merencanakan olahan menu sebelum bahan kedaluwarsa, serta menekan pemborosan pangan (*food waste*) di rumah tangga.
 
 ---
 
 ## Deskripsi Singkat Aplikasi
 
-Banyak rumah tangga mengalami pemborosan bahan makanan karena lupa menyimpan stok di kulkas, *freezer*, atau *pantry* hingga melewati tanggal kedaluwarsa. **SegarIn** hadir sebagai asisten dapur digital dengan desain **Warm Organic Editorial** yang tenang dan mudah digunakan untuk memantau kondisi kesegaran stok setiap hari.
+Bahan makanan yang tersimpan di kulkas, *freezer*, maupun rak dapur (*pantry*) sering kali terlewat hingga melewati masa simpannya, sehingga menimbulkan pemborosan makanan dan pengeluaran belanja berulang. **SegarIn** menghadirkan sistem pencatatan dapur digital dengan antarmuka bertema **Warm Organic Editorial** yang rapi, responsif, dan reaktif untuk memantau kondisi kesegaran bahan makanan setiap hari.
 
 ---
 
 ## Fitur Utama
 
-1. **Landing Page & Sistem Autentikasi**
-   - Halaman depan informatif (*Hero*, *Fitur Utama*, *Galeri Dapur*, *Alur Kerja*, *Kisah Dapur Kita*, dan *Footer*).
-   - Registrasi dan Login akun dengan pembagian peran **User (Keluarga)** dan **Admin** serta proteksi *middleware* rute.
-2. **Dashboard Persediaan Reaktif**
-   - Ringkasan status stok secara *real-time*: **Stok Aman**, **Hampir Kedaluwarsa**, **Sudah Kedaluwarsa**, dan **Total Bahan Makanan** beserta persentase kesegaran.
-   - Panel *Smart Kitchen Monitoring* (panduan suhu ideal kulkas dan kelembaban) serta kartu aksi cepat.
-   - Galeri inventaris interaktif dengan filter status langsung dan aksi *Selesai Diolah* / *Buang*.
-3. **Inventaris Stok Bahan Dapur (`/inventory`)**
-   - Tambah, ubah, cari, filter, dan hapus bahan makanan lengkap dengan kategori, lokasi penyimpanan (*Kulkas*, *Freezer*, *Crisper Box*, *Pantry*), jumlah/satuan, harga beli, tanggal kedaluwarsa, catatan, serta foto opsional.
-4. **Daftar Belanja Keluarga (`/shopping`)**
-   - Mencatat kebutuhan belanja dapur, menandai item yang sudah dibeli, dan menyinkronkan jumlah kebutuhan di sidebar.
-5. **Saran Menu Olahan Cerdas — *Anti-Basi* (`/recipes`)**
-   - Rekomendasi ide olahan masakan berdasarkan bahan yang tersedia atau hampir kedaluwarsa, disertai tombol eksekusi pemotongan stok otomatis.
-6. **Riwayat Penggunaan & Statistik *Food Waste* (`/history`, `/statistics`)**
-   - Pencatatan riwayat bahan yang dikonsumsi (*consumed*) vs terbuang (*wasted*) beserta analisis efisiensi dan estimasi nilai rupiah yang berhasil diselamatkan.
-7. **Tips Penyimpanan & Profil Pengguna (`/tips`, `/profile`)**
-   - Panduan penyimpanan bahan agar lebih tahan lama serta pengaturan profil dan keamanan akun pengguna.
-8. **Panel Administrator (`/admin/dashboard`)**
-   - Pantauan stok dapur pengguna, manajemen akun pengguna (*toggle role* Admin/User dan hapus akun), serta ringkasan kategori bahan master.
+1. **Landing Page Responsif**
+   Halaman depan informatif yang menampilkan pengenalan aplikasi, sorotan fitur utama, galeri inspirasi tata kelola dapur, alur kerja 5 langkah, kisah pengguna, serta navigasi responsif untuk perangkat desktop maupun mobile.
+2. **Autentikasi & Proteksi Sesi**
+   Sistem registrasi, login dengan opsi *Remember Me*, tampilan/sembunyikan kata sandi, dan logout aman menggunakan sesi Laravel serta pembagian peran **User** dan **Admin**.
+3. **Dashboard Persediaan & Kalkulasi Masa Simpan Otomatis**
+   Menghitung otomatis kondisi stok menjadi **Stok Aman** (> 3 hari), **Hampir Kedaluwarsa** (0–3 hari), **Sudah Kedaluwarsa** (< 0 hari), total bahan aktif, serta persentase tingkat kesegaran dapur secara langsung.
+4. **Simulasi Smart Kitchen Monitoring**
+   Panel pemantauan suhu kulkas dan tingkat kelembaban yang diperbarui secara periodik pada dashboard, lengkap dengan opsi menampilkan atau menyembunyikan banner dapur.
+5. **CRUD Inventaris Bahan Makanan**
+   Pengelolaan data stok bahan (tambah, lihat, ubah, dan hapus) meliputi nama bahan, kategori, lokasi penyimpanan default otomatis (*Kulkas*, *Freezer*, *Crisper Box*, *Pantry*), jumlah & satuan, harga beli, tanggal beli, preset cepat tanggal kedaluwarsa, serta catatan.
+6. **Upload & Manajemen Foto Bahan**
+   Mendukung pengunggahan foto bahan makanan (`jpg`, `jpeg`, `png`, `webp`) beserta pratinjau, penggantian gambar saat penyuntingan, dan penghapusan foto.
+7. **Pencarian, Multi-Filter, Sorting & Paginasi Inventaris**
+   Pencarian nama bahan, penyaringan berdasarkan kategori, lokasi penyimpanan, dan status kedaluwarsa, pengurutan (*terdekat kedaluwarsa*, *terlama*, *nama A–Z*, *terbaru*), reset filter cepat, serta paginasi.
+8. **Aksi Cepat Status Bahan (*Consumed* / *Wasted*)**
+   Menandai bahan telah selesai diolah atau dibuang langsung dari Dashboard maupun Inventaris, sehingga stok aktif otomatis diperbarui dan dicatat ke log riwayat beserta estimasi nilainya.
+9. **Daftar Belanja Keluarga**
+   Pencatatan kebutuhan belanja dapur (tambah, edit, hapus, dan centang item yang sudah dibeli), tombol bersihkan daftar belanja selesai, serta pintasan menambah bahan inventaris langsung ke daftar belanja.
+10. **Transfer Belanjaan ke Inventaris Otomatis**
+    Memindahkan item belanja yang sudah dibeli (satuan maupun sekaligus) ke dalam inventaris stok lengkap dengan pemisahan otomatis jumlah/satuan, penentuan lokasi penyimpanan, dan estimasi masa simpan per kategori.
+11. **Saran Menu Olahan *Anti-Basi* & Potong Stok Otomatis**
+    Menyajikan daftar ide masakan berdasarkan kecocokan stok aktif dengan prioritas bahan yang hampir kedaluwarsa, lengkap dengan langkah memasak dan tombol eksekusi yang otomatis memotong stok bahan terkait.
+12. **Perencana Menu Cerdas Sesuai Preferensi**
+    Meracik rekomendasi menu olahan harian berdasarkan ketersediaan bahan di dapur dan preferensi masakan yang dimasukkan pengguna, beserta ringkasan bahan mendesak dan estimasi nilai bahan yang diselamatkan.
+13. **Riwayat Penggunaan & Pencatatan Manual**
+    Menampilkan log lengkap bahan yang dikonsumsi maupun terbuang dengan pencarian, filter tipe penggunaan, filter rentang waktu (7 hari / 30 hari / semua), penghapusan entri, serta formulir pencatatan manual yang dapat ditautkan ke stok aktif.
+14. **Statistik & Analisis *Food Waste***
+    Visualisasi ringkasan konsumsi vs pemborosan berdasarkan periode (mingguan, bulanan, tahunan, keseluruhan), rasio efisiensi dapur, total nilai belanja, estimasi kerugian *waste*, rincian per kategori, tren 7 hari terakhir, dan daftar bahan yang paling sering terbuang.
+15. **Panduan & Tips Penyimpanan Bahan**
+    Katalog panduan penyimpanan bahan makanan per kategori (sayuran, buah, daging, ikan, susu/minuman, bumbu & pantry) berisi suhu ideal, durasi simpan, serta anjuran *Do & Don't* dilengkapi fitur pencarian dan filter kategori.
+16. **Manajemen Profil & Keamanan Kata Sandi**
+    Halaman pengaturan akun untuk memperbarui nama pengguna, mengganti kata sandi secara aman dengan verifikasi sandi lama, serta melihat ringkasan aktivitas dapur pribadi.
+17. **Panel Administrator & Manajemen Peran Pengguna**
+    Halaman khusus admin yang dilindungi middleware untuk memantau statistik keseluruhan platform, galeri stok lintas pengguna, ringkasan kategori bahan master, serta mengelola akun pengguna (mengubah peran User/Admin dan menghapus akun).
+18. **Sinkronisasi Real-Time Sidebar & Toast Notifikasi**
+    Pembaruan otomatis angka badge pada menu Inventaris dan Daftar Belanja, sinkronisasi nama pengguna di tata letak aplikasi, serta notifikasi *toast* interaktif tanpa memuat ulang halaman.
 
 ---
 
@@ -50,13 +57,12 @@ Banyak rumah tangga mengalami pemborosan bahan makanan karena lupa menyimpan sto
 
 | Lapisan | Teknologi |
 |---|---|
-| **Bahasa Pemrograman** | PHP `^8.3` |
-| **Backend Framework** | Laravel `^13.17` |
-| **Interaktivitas UI** | Livewire `^4.4` (termasuk Alpine.js) |
-| **Styling & Design System** | Tailwind CSS `^4.0` (`@tailwindcss/vite`) |
-| **Asset Bundler** | Vite `^8.0` |
+| **Bahasa Pemrograman** | PHP 8.3+ |
+| **Backend Framework** | Laravel 13 |
+| **Interaktivitas UI** | Livewire 4 & Alpine.js |
+| **Styling** | Tailwind CSS v4 (`@tailwindcss/vite`) |
+| **Asset Bundler** | Vite 8 |
 | **Database** | SQLite |
-| **Pengujian Otomatis** | Pest PHP `^5.3` |
 
 ---
 
@@ -65,62 +71,55 @@ Banyak rumah tangga mengalami pemborosan bahan makanan karena lupa menyimpan sto
 ```text
 segarin/
 ├── app/
-│   ├── Console/Commands/           # Artisan command kustom (AssignAdminRoleCommand)
+│   ├── Console/Commands/           # Command Artisan kustom
 │   ├── Http/
 │   │   ├── Controllers/            # Controller Auth & AdminDashboardController
-│   │   └── Middleware/             # Middleware otorisasi (EnsureUserIsAdmin)
+│   │   └── Middleware/             # Middleware otorisasi admin (EnsureUserIsAdmin)
 │   ├── Livewire/
-│   │   ├── Concerns/               # Trait sinkronisasi badge sidebar (SyncsAppShell)
+│   │   ├── Concerns/               # Trait sinkronisasi badge & shell aplikasi
 │   │   └── User/                   # Komponen Livewire (Dashboard, InventoryManager, dll.)
 │   ├── Models/                     # Model Eloquent (User, FoodItem, FoodUsage, ShoppingItem)
 │   ├── Providers/                  # Service provider aplikasi
-│   └── Services/                   # Layanan logika dapur & resep (KitchenAiService)
-├── config/                         # Konfigurasi Laravel
+│   └── Services/                   # Layanan logika dapur, foto, dan perencana menu
+├── config/                         # File konfigurasi Laravel
 ├── database/
 │   ├── migrations/                 # Skema tabel users, food_items, shopping_items, food_usages
-│   └── seeders/                    # DatabaseSeeder (akun demo & data contoh)
+│   └── seeders/                    # Seeder data awal aplikasi
 ├── public/
-│   └── images/                     # Aset gambar editorial aplikasi
+│   └── images/                     # Aset gambar antarmuka
 ├── resources/
-│   ├── css/app.css                 # Konfigurasi tema Tailwind CSS v4 (Warm Organic Editorial)
+│   ├── css/app.css                 # Konfigurasi tema Tailwind CSS v4
 │   ├── js/app.js                   # Entry point JavaScript
 │   └── views/
-│       ├── admin/                  # Tampilan panel admin
-│       ├── auth/                   # Halaman login & register
-│       ├── components/             # Layout (app, guest), logo, dan footer
-│       ├── livewire/user/          # Tampilan Blade seluruh komponen Livewire user
-│       └── welcome.blade.php       # Landing page SegarIn
+│       ├── admin/                  # Tampilan panel administrator
+│       ├── auth/                   # Halaman login dan registrasi
+│       ├── components/             # Layout utama (app, guest), logo, dan footer
+│       ├── livewire/user/          # Tampilan seluruh komponen Livewire pengguna
+│       └── welcome.blade.php       # Halaman landing page SegarIn
 ├── routes/
-│   └── web.php                     # Definisi seluruh rute web, auth, user, dan admin
+│   └── web.php                     # Definisi seluruh rute web, autentikasi, user, dan admin
 ├── tests/
-│   ├── Feature/                    # Feature tests (Auth, Dashboard, Inventory, Shopping, Admin, dll.)
+│   ├── Feature/                    # Feature tests aplikasi
 │   └── Unit/                       # Unit tests
 ├── .env.example                    # Template konfigurasi environment
-├── composer.json                   # Dependensi PHP / Laravel
-├── package.json                    # Dependensi Node.js / Vite / Tailwind CSS
+├── composer.json                   # Daftar dependensi PHP / Laravel
+├── package.json                    # Daftar dependensi Node.js / Vite / Tailwind CSS
 └── README.md                       # Dokumentasi project
 ```
 
 ---
 
-## Prasyarat
-
-Pastikan perangkat Anda telah terpasang:
-- **PHP** >= 8.3 (ekstensi `pdo_sqlite`, `sqlite3`, `mbstring`, `openssl`, `fileinfo`)
-- **Composer**
-- **Node.js** & **NPM**
-
----
-
 ## Cara Instalasi
 
-1. **Clone repository ini**
+Pastikan perangkat Anda sudah terpasang **PHP >= 8.3**, **Composer**, serta **Node.js & NPM**.
+
+1. **Clone repository**
    ```bash
-   git clone https://github.com/<username-github>/project-segarin-<nama-anda>-<nim>.git
-   cd project-segarin-<nama-anda>-<nim>
+   git clone <url-repository-github>
+   cd <nama-folder-project>
    ```
 
-2. **Install dependensi backend (PHP) dan frontend (NPM)**
+2. **Install dependensi backend dan frontend**
    ```bash
    composer install
    npm install
@@ -131,78 +130,46 @@ Pastikan perangkat Anda telah terpasang:
    cp .env.example .env
    php artisan key:generate
    ```
-   *(Catatan: Pada Windows PowerShell, gunakan `Copy-Item .env.example .env` jika perintah `cp` tidak tersedia. Pastikan `DB_CONNECTION=sqlite` aktif di `.env`.)*
+   *(Pada Windows PowerShell, gunakan `Copy-Item .env.example .env`. Pastikan konfigurasi `DB_CONNECTION=sqlite` aktif di dalam `.env`.)*
 
 4. **Siapkan database SQLite, jalankan migrasi & seeder, serta tautkan storage**
+   - Linux / macOS:
+     ```bash
+     touch database/database.sqlite
+     ```
+   - Windows PowerShell:
+     ```powershell
+     New-Item -ItemType File -Path database/database.sqlite -Force
+     ```
+   Kemudian jalankan:
    ```bash
-   # Buat file SQLite kosong (Linux/macOS: touch database/database.sqlite)
-   # Windows PowerShell: New-Item -ItemType File -Path database/database.sqlite -Force
    php artisan migrate --seed
    php artisan storage:link
    ```
 
-5. **Build aset frontend produksi**
+5. **Build aset frontend**
    ```bash
    npm run build
    ```
-
-*(Opsional) Jika ingin mengaktifkan integrasi API Gemini untuk saran menu AI, isi variabel `GEMINI_API_KEY` pada file `.env`.*
 
 ---
 
 ## Cara Menjalankan Project
 
-Jalankan server lokal Laravel:
+Jalankan server pengembangan Laravel dengan perintah:
 
 ```bash
 php artisan serve
 ```
 
-Atau jalankan server Laravel, queue listener, dan Vite dev server secara bersamaan dengan satu perintah:
+Atau jalankan server Laravel, queue listener, dan Vite secara bersamaan:
 
 ```bash
 composer run dev
 ```
 
-Setelah server berjalan, buka browser dan akses:
+Setelah server aktif, buka browser dan akses:
 
 ```text
 http://localhost:8000
 ```
-
----
-
-## Akun Demo (Hasil Seeder)
-
-Setelah menjalankan `php artisan migrate --seed`, Anda dapat langsung masuk menggunakan akun berikut (atau melalui tombol **Akses Uji Coba Cepat** di halaman `/login`):
-
-| Peran | Nama | Email | Password |
-|---|---|---|---|
-| **User (Keluarga)** | Keluarga SegarIn | `demo@segarin.id` | `password123` |
-| **Administrator** | Administrator SegarIn | `admin@segarin.id` | `password123` |
-
----
-
-## Pengujian Otomatis
-
-Aplikasi ini dilengkapi *automated test suite* menggunakan **Pest PHP** untuk memverifikasi autentikasi, dashboard, inventaris, daftar belanja, akses admin, dan fitur utama lainnya:
-
-```bash
-php artisan test --compact
-```
-
-*(Status pengujian terakhir: **44 passed, 179 assertions**.)*
-
----
-
-## Preview Tampilan *(Opsional)*
-
-> *Anda dapat menambahkan tangkapan layar aplikasi (Landing Page, Halaman Login/Register, dan Dashboard Persediaan) pada folder `docs/screenshots/` atau langsung menautkannya di bagian ini sebelum presentasi.*
-
-- **Landing Page (`/`):** Hero editorial hangat, fitur utama, galeri dapur, alur kerja, testimoni, dan footer.
-- **Autentikasi (`/login`, `/register`):** Layout *split-screen* editorial dengan pengisian demo cepat.
-- **Dashboard (`/dashboard`):** Kartu statistik masa simpan, panduan suhu kulkas, galeri inventaris reaktif, dan saran olahan anti-basi.
-
----
-
-Dibuat untuk memenuhi **Final Project Semester 1 — Pengembangan Aplikasi Web**.

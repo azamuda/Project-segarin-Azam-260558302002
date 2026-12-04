@@ -40,4 +40,14 @@ return [
         'model' => env('GEMINI_MODEL', 'gemini-2.5-flash'),
     ],
 
+    'supabase' => [
+        'url' => env('SUPABASE_URL'),
+        'service_key' => env('SUPABASE_SERVICE_ROLE_KEY'),
+        'bucket' => env('SUPABASE_STORAGE_BUCKET', 'food-photos'),
+    ],
+
+    'vercel' => [
+        'enabled' => (bool) env('VERCEL', false),
+    ],
+
 ];

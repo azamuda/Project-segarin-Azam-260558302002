@@ -58,7 +58,7 @@ class RecipeSuggestions extends Component
             $item = FoodItem::where('user_id', $userId)
                 ->where('status', 'active')
                 ->whereDate('expiry_date', '>=', now()->toDateString())
-                ->where('name', 'like', "%{$name}%")
+                ->whereLike('name', "%{$name}%")
                 ->orderBy('expiry_date', 'asc')
                 ->first();
 

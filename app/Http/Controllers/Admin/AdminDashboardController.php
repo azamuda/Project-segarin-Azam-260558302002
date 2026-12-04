@@ -71,7 +71,7 @@ class AdminDashboardController extends Controller
                 'name' => 'Sayuran',
                 'slug' => 'sayuran',
                 'icon' => '🥬',
-                'items_count' => FoodItem::where('status', 'active')->where('category', 'like', '%Sayur%')->count(),
+                'items_count' => FoodItem::where('status', 'active')->whereLike('category', '%Sayur%')->count(),
                 'default_storage' => 'Kulkas Bawah / Crisper Box',
                 'avg_shelf_life' => '4 - 7 Hari',
                 'status' => 'Aktif',
@@ -81,7 +81,7 @@ class AdminDashboardController extends Controller
                 'name' => 'Buah-buahan',
                 'slug' => 'buah',
                 'icon' => '🍎',
-                'items_count' => FoodItem::where('status', 'active')->where('category', 'like', '%Buah%')->count(),
+                'items_count' => FoodItem::where('status', 'active')->whereLike('category', '%Buah%')->count(),
                 'default_storage' => 'Crisper Box / Suhu Ruang',
                 'avg_shelf_life' => '5 - 10 Hari',
                 'status' => 'Aktif',
@@ -92,7 +92,7 @@ class AdminDashboardController extends Controller
                 'slug' => 'daging',
                 'icon' => '🥩',
                 'items_count' => FoodItem::where('status', 'active')->where(function ($q) {
-                    $q->where('category', 'like', '%Daging%')->orWhere('category', 'like', '%Ikan%');
+                    $q->whereLike('category', '%Daging%')->orWhereLike('category', '%Ikan%');
                 })->count(),
                 'default_storage' => 'Freezer (-18°C)',
                 'avg_shelf_life' => '1 - 3 Bulan',
@@ -103,7 +103,7 @@ class AdminDashboardController extends Controller
                 'name' => 'Susu dan produk olahan',
                 'slug' => 'susu',
                 'icon' => '🥛',
-                'items_count' => FoodItem::where('status', 'active')->where('category', 'like', '%Susu%')->count(),
+                'items_count' => FoodItem::where('status', 'active')->whereLike('category', '%Susu%')->count(),
                 'default_storage' => 'Rak Tengah Kulkas (1-4°C)',
                 'avg_shelf_life' => '5 - 14 Hari',
                 'status' => 'Aktif',
@@ -114,7 +114,7 @@ class AdminDashboardController extends Controller
                 'slug' => 'protein',
                 'icon' => '🥚',
                 'items_count' => FoodItem::where('status', 'active')->where(function ($q) {
-                    $q->where('category', 'like', '%Telur%')->orWhere('category', 'like', '%Protein%');
+                    $q->whereLike('category', '%Telur%')->orWhereLike('category', '%Protein%');
                 })->count(),
                 'default_storage' => 'Pantry Rak 2 / Rak Sejuk',
                 'avg_shelf_life' => '14 - 21 Hari',
@@ -125,7 +125,7 @@ class AdminDashboardController extends Controller
                 'name' => 'Bumbu dapur',
                 'slug' => 'bumbu',
                 'icon' => '🧄',
-                'items_count' => FoodItem::where('status', 'active')->where('category', 'like', '%Bumbu%')->count(),
+                'items_count' => FoodItem::where('status', 'active')->whereLike('category', '%Bumbu%')->count(),
                 'default_storage' => 'Rak dapur / Wadah Kedap',
                 'avg_shelf_life' => '30 - 90 Hari',
                 'status' => 'Aktif',

@@ -97,6 +97,9 @@ return [
             'prefix_indexes' => true,
             'search_path' => 'public',
             'sslmode' => env('DB_SSLMODE', 'prefer'),
+            'options' => extension_loaded('pdo_pgsql') && filter_var(env('DB_PGSQL_EMULATE_PREPARES', (string) env('DB_PORT', '5432') === '6543'), FILTER_VALIDATE_BOOLEAN)
+                ? [PDO::ATTR_EMULATE_PREPARES => true]
+                : [],
         ],
 
         'sqlsrv' => [

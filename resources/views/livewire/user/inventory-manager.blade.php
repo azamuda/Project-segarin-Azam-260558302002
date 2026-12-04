@@ -123,9 +123,9 @@
                     </div>
 
                     {{-- Foto Barang Jika Ada --}}
-                    @if($item->photo_path)
+                    @if($item->photo_url)
                         <div class="mb-3 rounded-xl overflow-hidden h-28 bg-linen border border-line-subtle">
-                            <img src="{{ asset('storage/' . $item->photo_path) }}" alt="{{ $item->name }}" class="w-full h-full object-cover">
+                            <img src="{{ $item->photo_url }}" alt="{{ $item->name }}" class="w-full h-full object-cover">
                         </div>
                     @endif
 
@@ -256,9 +256,9 @@
                                     <button type="button" wire:click="removePhoto" class="text-[11px] text-rose-600 hover:underline mt-0.5">Hapus foto</button>
                                 </div>
                             </div>
-                        @elseif($existingPhotoPath)
+                        @elseif($existingPhotoUrl)
                             <div class="mt-2 flex items-center gap-3">
-                                <img src="{{ asset('storage/' . $existingPhotoPath) }}" alt="Foto tersimpan" class="w-14 h-14 rounded-xl object-cover border border-line">
+                                <img src="{{ $existingPhotoUrl }}" alt="Foto tersimpan" class="w-14 h-14 rounded-xl object-cover border border-line">
                                 <div class="flex-1">
                                     <p class="text-xs text-ink-faint">Foto saat ini tersimpan di server.</p>
                                     <button type="button" wire:click="removePhoto" class="text-[11px] text-rose-600 hover:underline mt-0.5">Hapus foto</button>

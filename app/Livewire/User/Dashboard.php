@@ -95,7 +95,7 @@ class Dashboard extends Component
         $item = FoodItem::where('user_id', auth()->id())
             ->where('status', 'active')
             ->whereDate('expiry_date', '>=', now()->toDateString())
-            ->where('name', 'like', "%{$ingredientName}%")
+            ->whereLike('name', "%{$ingredientName}%")
             ->orderBy('expiry_date', 'asc')
             ->first();
 

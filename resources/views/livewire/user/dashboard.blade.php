@@ -267,8 +267,8 @@
                             {{-- Visual Header Card --}}
                             <div class="p-4 relative h-28 flex flex-col justify-between overflow-hidden"
                                  style="background: linear-gradient(145deg, {{ $item->card_color }}E6, {{ $item->card_color }});">
-                                @if($item->photo_path)
-                                    <img src="{{ asset('storage/' . $item->photo_path) }}" alt="{{ $item->name }}"
+                                @if($item->photo_url)
+                                    <img src="{{ $item->photo_url }}" alt="{{ $item->name }}"
                                          class="absolute inset-0 w-full h-full object-cover opacity-55 group-hover:scale-105 transition-transform duration-500">
                                     <div class="absolute inset-0 bg-gradient-to-t from-[#2C3026]/70 via-[#2C3026]/25 to-transparent"></div>
                                 @endif

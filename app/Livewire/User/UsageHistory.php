@@ -150,7 +150,7 @@ class UsageHistory extends Component
         $userId = auth()->id();
 
         $query = FoodUsage::where('user_id', $userId)
-            ->when($this->search, fn ($q) => $q->where('item_name', 'like', "%{$this->search}%"))
+            ->when($this->search, fn ($q) => $q->whereLike('item_name', "%{$this->search}%"))
             ->when($this->typeFilter !== 'all', fn ($q) => $q->where('type', $this->typeFilter))
             ->when($this->timeRange === '7_days', fn ($q) => $q->where('used_at', '>=', now()->subDays(7)))
             ->when($this->timeRange === '30_days', fn ($q) => $q->where('used_at', '>=', now()->subDays(30)))

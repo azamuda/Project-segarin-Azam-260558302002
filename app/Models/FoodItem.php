@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\FoodPhotoStorageService;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -71,6 +72,16 @@ class FoodItem extends Model
     public function usages(): HasMany
     {
         return $this->hasMany(FoodUsage::class);
+    }
+
+    /**
+     * URL publik foto bahan makanan (mendukung storage lokal maupun URL eksternal Supabase).
+     */
+    protected function photoUrl(): Attribute
+    {
+        return Attribute::make(
+            get: fn (): ?string => app(FoodPhotoStorageService::class)->resolveUrl($this->photo_path),
+        );
     }
 
     /**
