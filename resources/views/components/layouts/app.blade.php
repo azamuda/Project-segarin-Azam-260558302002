@@ -32,6 +32,7 @@
         'shopping' => 'Daftar Belanja Keluarga',
         'history' => 'Riwayat Penggunaan & Limbah',
         'recipes' => 'Saran Menu Olahan Cerdas',
+        'assistant' => 'Tanya Asisten Dapur AI',
         'statistics' => 'Statistik & Analisis Food Waste',
         'tips' => 'Tips Penyimpanan Bahan',
         'profile' => 'Profil & Keamanan Akun',
@@ -178,6 +179,25 @@
                 </div>
                 <span class="text-[9px] font-bold px-2 py-0.5 rounded-full tracking-wide {{ request()->routeIs('recipes') ? 'bg-[#FCFBF7] text-[#556343]' : 'bg-[#F8EFE0] text-[#9C6B21]' }}">
                     Anti-Basi
+                </span>
+            </a>
+
+            {{-- 5b. Tanya Asisten AI --}}
+            <a href="{{ route('assistant') }}" wire:navigate @click="sidebarOpen = false"
+               class="group flex items-center justify-between px-3.5 py-2.5 rounded-full text-sm font-medium transition-all duration-150
+                      {{ request()->routeIs('assistant')
+                          ? 'bg-[#556343] text-[#FCFBF7] shadow-btn font-semibold'
+                          : 'text-[#2C3026]/80 hover:text-[#2C3026] hover:bg-[#E2D9C8]/60' }}">
+                <div class="flex items-center gap-3">
+                    <svg class="w-4 h-4 shrink-0 {{ request()->routeIs('assistant') ? 'text-[#FCFBF7]' : 'text-[#556343]' }}"
+                         fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75"
+                              d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/>
+                    </svg>
+                    <span>Tanya Asisten AI</span>
+                </div>
+                <span class="text-[9px] font-bold px-2 py-0.5 rounded-full tracking-wide {{ request()->routeIs('assistant') ? 'bg-[#FCFBF7] text-[#556343]' : 'bg-[#E6EFE6] text-[#3A5A40]' }}">
+                    AI
                 </span>
             </a>
 

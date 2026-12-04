@@ -50,6 +50,8 @@ Bahan makanan yang tersimpan di kulkas, *freezer*, maupun rak dapur (*pantry*) s
     Halaman khusus admin yang dilindungi middleware untuk memantau statistik keseluruhan platform, galeri stok lintas pengguna, ringkasan kategori bahan master, serta mengelola akun pengguna (mengubah peran User/Admin dan menghapus akun).
 18. **Sinkronisasi Real-Time Sidebar & Toast Notifikasi**
     Pembaruan otomatis angka badge pada menu Inventaris dan Daftar Belanja, sinkronisasi nama pengguna di tata letak aplikasi, serta notifikasi *toast* interaktif tanpa memuat ulang halaman.
+19. **Tanya Asisten Dapur AI Interaktif (`/assistant`)**
+    Antarmuka obrolan tanya-jawab seputar pengelolaan dapur, ide resep dadakan, prioritas bahan hampir kedaluwarsa, dan tips penyimpanan yang menjawab berdasarkan stok aktif pengguna serta mendukung pertanyaan cepat dan reset obrolan.
 
 ---
 

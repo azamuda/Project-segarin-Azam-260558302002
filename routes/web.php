@@ -6,6 +6,7 @@ use App\Livewire\Auth\Login;
 use App\Livewire\Auth\Register;
 use App\Livewire\User\Dashboard;
 use App\Livewire\User\InventoryManager;
+use App\Livewire\User\KitchenAssistant;
 use App\Livewire\User\RecipeSuggestions;
 use App\Livewire\User\ShoppingList;
 use App\Livewire\User\StorageTips;
@@ -39,6 +40,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/shopping', ShoppingList::class)->name('shopping');
     Route::get('/history', UsageHistory::class)->name('history');
     Route::get('/recipes', RecipeSuggestions::class)->name('recipes');
+    Route::get('/assistant', KitchenAssistant::class)->name('assistant');
     Route::get('/statistics', WasteStatistics::class)->name('statistics');
     Route::get('/tips', StorageTips::class)->name('tips');
     Route::get('/profile', UserProfile::class)->name('profile');

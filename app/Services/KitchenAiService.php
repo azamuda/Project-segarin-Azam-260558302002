@@ -62,6 +62,265 @@ class KitchenAiService
     }
 
     /**
+     * Jawab pertanyaan bebas pengguna seputar stok dapur, penyimpanan, dan ide olahan.
+     *
+     * @param  Collection<int, FoodItem>  $activeItems
+     * @param  array<int, array{role: string, content: string}>  $history
+     * @return array{mode: string, mode_label: string, answer: string}
+     */
+    public function askKitchenAssistant(string $question, Collection $activeItems, array $history = []): array
+    {
+        if ($this->isLiveAiConfigured()) {
+            $aiResponse = $this->requestGeminiChatAnswer($question, $activeItems, $history);
+            if ($aiResponse !== null) {
+                return $aiResponse;
+            }
+        }
+
+        return $this->generateLocalAnswer($question, $activeItems);
+    }
+
+    /**
+     * Kirim pertanyaan beserta konteks stok dapur nyata ke Google Gemini API.
+     *
+     * @param  Collection<int, FoodItem>  $activeItems
+     * @param  array<int, array{role: string, content: string}>  $history
+     * @return array{mode: string, mode_label: string, answer: string}|null
+     */
+    private function requestGeminiChatAnswer(string $question, Collection $activeItems, array $history): ?array
+    {
+        $apiKey = (string) config('services.gemini.key');
+        $model = (string) config('services.gemini.model', 'gemini-3.5-flash-lite');
+
+        $inventoryContext = $this->formatInventoryContext($activeItems);
+        $historyContext = collect($history)
+            ->take(-6)
+            ->filter(fn (array $entry): bool => filled($entry['content'] ?? null))
+            ->map(function (array $entry): string {
+                $speaker = ($entry['role'] ?? 'user') === 'user' ? 'Pengguna' : 'Asisten';
+
+                return "{$speaker}: ".trim((string) $entry['content']);
+            })
+            ->implode("\n");
+
+        $historyBlock = $historyContext !== ''
+            ? "Riwayat percakapan terakhir:\n{$historyContext}\n\n"
+            : '';
+
+        $prompt = <<<PROMPT
+Anda adalah Asisten Dapur AI untuk aplikasi SegarIn ("Jangan sampai basi sebelum dimakan").
+Jawab pertanyaan pengguna dalam bahasa Indonesia yang ramah, ringkas, praktis, dan langsung membantu.
+
+Data stok bahan aktif di dapur pengguna saat ini:
+{$inventoryContext}
+
+Aturan penting:
+- Prioritaskan bahan dengan status [PRIORITAS SEGERA OLAH] (0-3 hari lagi kedaluwarsa).
+- Jangan pernah menyarankan bahan berstatus [SUDAH KEDALUWARSA] untuk dimasak; ingatkan pengguna untuk memeriksanya atau mencatatnya sebagai food waste.
+- Jika stok kosong atau bahan yang ditanya tidak ada, tetap berikan saran dapur/penyimpanan yang relevan secara jujur.
+- Tulis jawaban dalam teks biasa yang rapi (gunakan baris baru dan poin sederhana seperti "- " atau "1. ", tanpa sintaks markdown seperti **bold** atau # judul).
+
+{$historyBlock}Pertanyaan terbaru pengguna:
+{$question}
+PROMPT;
+
+        try {
+            $endpoint = "https://generativelanguage.googleapis.com/v1beta/models/{$model}:generateContent?key={$apiKey}";
+            $response = Http::timeout(15)->post($endpoint, [
+                'contents' => [
+                    [
+                        'parts' => [
+                            ['text' => $prompt],
+                        ],
+                    ],
+                ],
+                'generationConfig' => [
+                    'temperature' => 0.65,
+                ],
+            ]);
+
+            if (! $response->successful()) {
+                Log::warning('Gemini chat request failed in KitchenAiService', [
+                    'status' => $response->status(),
+                ]);
+
+                return null;
+            }
+
+            $answerText = data_get($response->json(), 'candidates.0.content.parts.0.text');
+            if (! is_string($answerText) || trim($answerText) === '') {
+                return null;
+            }
+
+            return [
+                'mode' => 'ai',
+                'mode_label' => 'Gemini AI Aktif',
+                'answer' => trim($answerText),
+            ];
+        } catch (Throwable $e) {
+            Log::warning('Gemini chat exception in KitchenAiService', ['message' => $e->getMessage()]);
+
+            return null;
+        }
+    }
+
+    /**
+     * Format daftar stok aktif pengguna menjadi ringkasan kontekstual untuk prompt AI.
+     *
+     * @param  Collection<int, FoodItem>  $activeItems
+     */
+    private function formatInventoryContext(Collection $activeItems): string
+    {
+        if ($activeItems->isEmpty()) {
+            return '- Belum ada bahan makanan aktif yang tercatat di dapur.';
+        }
+
+        return $activeItems
+            ->sortBy('days_remaining')
+            ->take(25)
+            ->map(function (FoodItem $item): string {
+                $flag = match (true) {
+                    $item->days_remaining < 0 => '[SUDAH KEDALUWARSA - JANGAN MASAK]',
+                    $item->days_remaining <= 3 => '[PRIORITAS SEGERA OLAH]',
+                    default => '[AMAN]',
+                };
+
+                return sprintf(
+                    '- %s (%s %s, kategori: %s, lokasi: %s, sisa hari: %d) %s',
+                    $item->name,
+                    $item->quantity,
+                    $item->unit,
+                    $item->category,
+                    $item->storage,
+                    $item->days_remaining,
+                    $flag
+                );
+            })
+            ->implode("\n");
+    }
+
+    /**
+     * Mesin jawaban lokal berbasis kata kunci dan stok nyata sebagai fallback saat API tidak tersedia.
+     *
+     * @param  Collection<int, FoodItem>  $activeItems
+     * @return array{mode: string, mode_label: string, answer: string}
+     */
+    private function generateLocalAnswer(string $question, Collection $activeItems): array
+    {
+        $q = strtolower($question);
+        $safeItems = $activeItems->filter(fn (FoodItem $item): bool => $item->days_remaining > 3)->values();
+        $urgentItems = $activeItems->filter(fn (FoodItem $item): bool => $item->days_remaining >= 0 && $item->days_remaining <= 3)->values();
+        $expiredItems = $activeItems->filter(fn (FoodItem $item): bool => $item->days_remaining < 0)->values();
+
+        if (str_contains($q, 'kedaluwarsa') || str_contains($q, 'basi') || str_contains($q, 'segera') || str_contains($q, 'kritis') || str_contains($q, 'prioritas')) {
+            $lines = ['Berikut pantauan bahan prioritas di dapur Anda saat ini:'];
+
+            if ($urgentItems->isNotEmpty()) {
+                $lines[] = '';
+                $lines[] = 'Perlu segera diolah (0-3 hari):';
+                foreach ($urgentItems->take(5) as $item) {
+                    $lines[] = "- {$item->name} ({$item->quantity} {$item->unit}, {$item->storage}) — {$item->status_label}";
+                }
+            } else {
+                $lines[] = '- Tidak ada bahan yang mendekati masa kedaluwarsa dalam 3 hari ke depan.';
+            }
+
+            if ($expiredItems->isNotEmpty()) {
+                $lines[] = '';
+                $lines[] = 'Sudah melewati masa simpan (periksa & catat sebagai food waste):';
+                foreach ($expiredItems->take(5) as $item) {
+                    $lines[] = "- {$item->name} ({$item->quantity} {$item->unit}, {$item->storage}) — {$item->status_label}";
+                }
+            }
+
+            return [
+                'mode' => 'local',
+                'mode_label' => 'Smart Local Engine',
+                'answer' => implode("\n", $lines),
+            ];
+        }
+
+        if (str_contains($q, 'masak') || str_contains($q, 'resep') || str_contains($q, 'menu') || str_contains($q, 'sarapan') || str_contains($q, 'makan') || str_contains($q, 'olah')) {
+            $plan = $this->generateLocalPlan($activeItems, $question);
+
+            if (empty($plan['suggestions'])) {
+                return [
+                    'mode' => 'local',
+                    'mode_label' => 'Smart Local Engine',
+                    'answer' => $plan['summary'],
+                ];
+            }
+
+            $lines = [$plan['summary'], '', 'Rekomendasi menu yang bisa Anda buat:'];
+            foreach ($plan['suggestions'] as $idx => $sug) {
+                $num = $idx + 1;
+                $ings = implode(', ', $sug['ingredients']);
+                $lines[] = "{$num}. {$sug['title']} ({$sug['prep_time']} · {$sug['difficulty']})";
+                $lines[] = "   Bahan: {$ings}";
+                $lines[] = "   Alasan: {$sug['reason']}";
+            }
+
+            return [
+                'mode' => 'local',
+                'mode_label' => 'Smart Local Engine',
+                'answer' => implode("\n", $lines),
+            ];
+        }
+
+        if (str_contains($q, 'simpan') || str_contains($q, 'kulkas') || str_contains($q, 'freezer') || str_contains($q, 'pantry') || str_contains($q, 'awet') || str_contains($q, 'suhu')) {
+            $lines = [
+                'Panduan praktis menjaga kesegaran bahan dapur Anda:',
+                '1. Sayuran hijau: bungkus dengan tisu dapur di Crisper Box (2-5°C) tanpa dicuci terlebih dahulu.',
+                '2. Daging & ikan: bagi per porsi sekali masak dalam wadah tertutup di Freezer (-18°C).',
+                '3. Susu & produk olahan: taruh di rak tengah kulkas (1-4°C), hindari rak pintu kulkas.',
+                '4. Bumbu & bahan kering: gunakan toples kedap udara di pantry kering dengan sirkulasi baik.',
+            ];
+
+            return [
+                'mode' => 'local',
+                'mode_label' => 'Smart Local Engine',
+                'answer' => implode("\n", $lines),
+            ];
+        }
+
+        if (str_contains($q, 'stok') || str_contains($q, 'berapa') || str_contains($q, 'daftar') || str_contains($q, 'isi') || str_contains($q, 'inventaris')) {
+            if ($activeItems->isEmpty()) {
+                return [
+                    'mode' => 'local',
+                    'mode_label' => 'Smart Local Engine',
+                    'answer' => 'Saat ini belum ada bahan aktif di inventaris dapur Anda. Tambahkan bahan melalui menu Inventaris Stok agar saya dapat membantu memantau masa simpannya.',
+                ];
+            }
+
+            $lines = [
+                "Ringkasan stok dapur Anda: {$activeItems->count()} bahan aktif ({$safeItems->count()} aman, {$urgentItems->count()} segera olah, {$expiredItems->count()} kedaluwarsa).",
+                '',
+                'Beberapa bahan teratas berdasarkan kedaluwarsa:',
+            ];
+
+            foreach ($activeItems->sortBy('days_remaining')->take(6) as $item) {
+                $lines[] = "- {$item->name} ({$item->quantity} {$item->unit} di {$item->storage}) — {$item->status_label}";
+            }
+
+            return [
+                'mode' => 'local',
+                'mode_label' => 'Smart Local Engine',
+                'answer' => implode("\n", $lines),
+            ];
+        }
+
+        $summary = $activeItems->isEmpty()
+            ? 'Dapur Anda saat ini belum memiliki stok aktif.'
+            : "Saat ini tercatat {$activeItems->count()} bahan aktif di dapur Anda ({$urgentItems->count()} perlu segera diolah, {$expiredItems->count()} sudah kedaluwarsa).";
+
+        return [
+            'mode' => 'local',
+            'mode_label' => 'Smart Local Engine',
+            'answer' => "{$summary}\n\nAnda dapat menanyakan:\n- Ide menu masak dari isi kulkas hari ini\n- Bahan apa yang hampir kedaluwarsa\n- Cara menyimpan sayur, daging, atau susu agar lebih awet",
+        ];
+    }
+
+    /**
      * Panggil Google Gemini API untuk menyusun rekomendasi resep personal dari stok nyata.
      *
      * @param  Collection<int, FoodItem>  $activeItems
@@ -84,7 +343,7 @@ class KitchenAiService
     private function requestGeminiPlan(Collection $activeItems, string $preference): ?array
     {
         $apiKey = (string) config('services.gemini.key');
-        $model = (string) config('services.gemini.model', 'gemini-2.5-flash');
+        $model = (string) config('services.gemini.model', 'gemini-3.5-flash-lite');
 
         $urgentItems = $activeItems
             ->filter(fn (FoodItem $item): bool => $item->days_remaining >= 0 && $item->days_remaining <= 3)
