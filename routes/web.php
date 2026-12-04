@@ -1,8 +1,9 @@
 <?php
 
 use App\Http\Controllers\Admin\AdminDashboardController;
-use App\Http\Controllers\Auth\AuthenticatedSessionController;
-use App\Http\Controllers\Auth\RegisteredUserController;
+use App\Http\Controllers\Auth\LogoutController;
+use App\Livewire\Auth\Login;
+use App\Livewire\Auth\Register;
 use App\Livewire\User\Dashboard;
 use App\Livewire\User\InventoryManager;
 use App\Livewire\User\RecipeSuggestions;
@@ -24,11 +25,8 @@ Route::get('/', function () {
  * Rute khusus tamu (belum login).
  */
 Route::middleware('guest')->group(function () {
-    Route::get('/login', [AuthenticatedSessionController::class, 'create'])->name('login');
-    Route::post('/login', [AuthenticatedSessionController::class, 'store']);
-
-    Route::get('/register', [RegisteredUserController::class, 'create'])->name('register');
-    Route::post('/register', [RegisteredUserController::class, 'store']);
+    Route::get('/login', Login::class)->name('login');
+    Route::get('/register', Register::class)->name('register');
 });
 
 /**
@@ -45,7 +43,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/tips', StorageTips::class)->name('tips');
     Route::get('/profile', UserProfile::class)->name('profile');
 
-    Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
+    Route::post('/logout', LogoutController::class)->name('logout');
 
     /**
      * Rute khusus Administrator (dilindungi middleware 'admin').

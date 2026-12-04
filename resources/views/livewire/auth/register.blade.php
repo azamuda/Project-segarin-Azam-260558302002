@@ -1,4 +1,4 @@
-<x-layouts.guest title="Daftar Akun - SegarIn">
+<div>
     <div class="mb-7 space-y-2">
         <p class="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#556343]">MULAI GRATIS</p>
         <h1 class="font-serif text-3xl font-semibold tracking-tight text-[#2C3026]">
@@ -9,17 +9,14 @@
         </p>
     </div>
 
-    <form method="POST" action="{{ route('register') }}" class="space-y-4">
-        @csrf
-
+    <form wire:submit="register" class="space-y-4">
         <div>
             <label for="name" class="mb-1.5 block text-xs font-semibold uppercase tracking-[0.12em] text-[#2C3026]">
                 Nama Lengkap / Keluarga
             </label>
             <input id="name"
                    type="text"
-                   name="name"
-                   value="{{ old('name') }}"
+                   wire:model="name"
                    required
                    autofocus
                    autocomplete="name"
@@ -36,8 +33,7 @@
             </label>
             <input id="email"
                    type="email"
-                   name="email"
-                   value="{{ old('email') }}"
+                   wire:model="email"
                    required
                    autocomplete="username"
                    placeholder="nama@email.com"
@@ -47,22 +43,23 @@
             @enderror
         </div>
 
-        <div>
+        <div x-data="{ show: false }">
             <label for="password" class="mb-1.5 block text-xs font-semibold uppercase tracking-[0.12em] text-[#2C3026]">
                 Kata Sandi
             </label>
             <div class="relative">
                 <input id="password"
-                       type="password"
-                       name="password"
+                       :type="show ? 'text' : 'password'"
+                       wire:model="password"
                        required
                        autocomplete="new-password"
                        placeholder="Minimal 8 karakter"
                        class="w-full rounded-xl border border-[#DDD4C6] bg-[#FCFBF7] py-3 pl-4 pr-11 text-sm text-[#2C3026] placeholder:text-[#8D8B82] focus:border-[#556343] focus:outline-none focus:ring-2 focus:ring-[#556343]/25" />
                 <button type="button"
-                        onclick="toggleRegPassword('password', this)"
+                        @click="show = ! show"
+                        :class="show ? 'text-[#556343]' : 'text-[#6B6A62]'"
                         aria-label="Tampilkan atau sembunyikan kata sandi"
-                        class="absolute inset-y-0 right-0 flex items-center px-3.5 text-[#6B6A62] hover:text-[#2C3026]">
+                        class="absolute inset-y-0 right-0 flex items-center px-3.5 hover:text-[#2C3026]">
                     <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" />
                         <circle cx="12" cy="12" r="3" />
@@ -74,22 +71,23 @@
             @enderror
         </div>
 
-        <div>
+        <div x-data="{ show: false }">
             <label for="password_confirmation" class="mb-1.5 block text-xs font-semibold uppercase tracking-[0.12em] text-[#2C3026]">
                 Konfirmasi Kata Sandi
             </label>
             <div class="relative">
                 <input id="password_confirmation"
-                       type="password"
-                       name="password_confirmation"
+                       :type="show ? 'text' : 'password'"
+                       wire:model="password_confirmation"
                        required
                        autocomplete="new-password"
                        placeholder="Ulangi kata sandi"
                        class="w-full rounded-xl border border-[#DDD4C6] bg-[#FCFBF7] py-3 pl-4 pr-11 text-sm text-[#2C3026] placeholder:text-[#8D8B82] focus:border-[#556343] focus:outline-none focus:ring-2 focus:ring-[#556343]/25" />
                 <button type="button"
-                        onclick="toggleRegPassword('password_confirmation', this)"
+                        @click="show = ! show"
+                        :class="show ? 'text-[#556343]' : 'text-[#6B6A62]'"
                         aria-label="Tampilkan atau sembunyikan konfirmasi kata sandi"
-                        class="absolute inset-y-0 right-0 flex items-center px-3.5 text-[#6B6A62] hover:text-[#2C3026]">
+                        class="absolute inset-y-0 right-0 flex items-center px-3.5 hover:text-[#2C3026]">
                     <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" />
                         <circle cx="12" cy="12" r="3" />
@@ -102,28 +100,18 @@
         </div>
 
         <button type="submit"
-                class="btn-press mt-2 flex w-full items-center justify-center gap-2 rounded-full bg-[#556343] px-6 py-3.5 text-sm font-semibold text-[#FCFBF7] shadow-xs hover:bg-[#445035]">
-            <span>Buat Akun Sekarang</span>
-            <span aria-hidden="true">&rarr;</span>
+                wire:loading.attr="disabled"
+                class="btn-press mt-2 flex w-full items-center justify-center gap-2 rounded-full bg-[#556343] px-6 py-3.5 text-sm font-semibold text-[#FCFBF7] shadow-xs hover:bg-[#445035] disabled:opacity-60">
+            <span wire:loading.remove wire:target="register">Buat Akun Sekarang</span>
+            <span wire:loading wire:target="register">Mendaftarkan...</span>
+            <span aria-hidden="true" wire:loading.remove wire:target="register">&rarr;</span>
         </button>
     </form>
 
     <p class="mt-6 text-center text-sm text-[#6B6A62]">
         Sudah punya akun SegarIn?
-        <a href="{{ route('login') }}" class="font-semibold text-[#556343] underline decoration-[#556343]/40 underline-offset-4 hover:text-[#39442B]">
+        <a href="{{ route('login') }}" wire:navigate class="font-semibold text-[#556343] underline decoration-[#556343]/40 underline-offset-4 hover:text-[#39442B]">
             Masuk di Sini
         </a>
     </p>
-
-    <script>
-        function toggleRegPassword(inputId, btn) {
-            const input = document.getElementById(inputId);
-            if (!input) {
-                return;
-            }
-            const isPassword = input.type === 'password';
-            input.type = isPassword ? 'text' : 'password';
-            btn.classList.toggle('text-[#556343]', isPassword);
-        }
-    </script>
-</x-layouts.guest>
+</div>

@@ -73,11 +73,12 @@ segarin/
 ├── app/
 │   ├── Console/Commands/           # Command Artisan kustom
 │   ├── Http/
-│   │   ├── Controllers/            # Controller Auth & AdminDashboardController
+│   │   ├── Controllers/            # LogoutController & AdminDashboardController
 │   │   └── Middleware/             # Middleware otorisasi admin (EnsureUserIsAdmin)
 │   ├── Livewire/
+│   │   ├── Auth/                   # Komponen Livewire autentikasi (Login & Register)
 │   │   ├── Concerns/               # Trait sinkronisasi badge & shell aplikasi
-│   │   └── User/                   # Komponen Livewire (Dashboard, InventoryManager, dll.)
+│   │   └── User/                   # Komponen Livewire pengguna (Dashboard, InventoryManager, dll.)
 │   ├── Models/                     # Model Eloquent (User, FoodItem, FoodUsage, ShoppingItem)
 │   ├── Providers/                  # Service provider aplikasi
 │   └── Services/                   # Layanan logika dapur, foto, dan perencana menu
@@ -92,9 +93,10 @@ segarin/
 │   ├── js/app.js                   # Entry point JavaScript
 │   └── views/
 │       ├── admin/                  # Tampilan panel administrator
-│       ├── auth/                   # Halaman login dan registrasi
 │       ├── components/             # Layout utama (app, guest), logo, dan footer
-│       ├── livewire/user/          # Tampilan seluruh komponen Livewire pengguna
+│       ├── livewire/
+│       │   ├── auth/               # Tampilan Livewire login dan registrasi
+│       │   └── user/               # Tampilan seluruh komponen Livewire pengguna
 │       └── welcome.blade.php       # Halaman landing page SegarIn
 ├── routes/
 │   └── web.php                     # Definisi seluruh rute web, autentikasi, user, dan admin

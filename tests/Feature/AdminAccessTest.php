@@ -1,6 +1,9 @@
 <?php
 
+use App\Livewire\Auth\Login;
+use App\Livewire\Auth\Register;
 use App\Models\User;
+use Livewire\Livewire;
 
 test('landing page can be rendered with clean branding and navigation', function () {
     $response = $this->get('/');
@@ -19,14 +22,14 @@ test('landing page can be rendered with clean branding and navigation', function
 });
 
 test('public registration automatically assigns default user role', function () {
-    $response = $this->post('/register', [
-        'name' => 'Warga SegarIn',
-        'email' => 'warga@example.com',
-        'password' => 'password123',
-        'password_confirmation' => 'password123',
-        // Coba injeksi parameter role jika ada pihak tidak berwenang mencoba memanipulasi
-        'role' => 'admin',
-    ]);
+    Livewire::test(Register::class)
+        ->set('name', 'Warga SegarIn')
+        ->set('email', 'warga@example.com')
+        ->set('password', 'password123')
+        ->set('password_confirmation', 'password123')
+        ->call('register')
+        ->assertHasNoErrors()
+        ->assertRedirect(route('dashboard'));
 
     $this->assertAuthenticated();
     $user = User::where('email', 'warga@example.com')->first();
@@ -34,8 +37,6 @@ test('public registration automatically assigns default user role', function () 
         ->and($user->role)->toBe('user')
         ->and($user->isUser())->toBeTrue()
         ->and($user->isAdmin())->toBeFalse();
-
-    $response->assertRedirect(route('dashboard'));
 });
 
 test('regular user is redirected to user dashboard upon login', function () {
@@ -43,25 +44,27 @@ test('regular user is redirected to user dashboard upon login', function () {
         'role' => 'user',
     ]);
 
-    $response = $this->post('/login', [
-        'email' => $user->email,
-        'password' => 'password',
-    ]);
+    Livewire::test(Login::class)
+        ->set('email', $user->email)
+        ->set('password', 'password')
+        ->call('authenticate')
+        ->assertHasNoErrors()
+        ->assertRedirect(route('dashboard'));
 
     $this->assertAuthenticated();
-    $response->assertRedirect(route('dashboard'));
 });
 
 test('admin user is redirected to admin dashboard upon login', function () {
     $admin = User::factory()->admin()->create();
 
-    $response = $this->post('/login', [
-        'email' => $admin->email,
-        'password' => 'password',
-    ]);
+    Livewire::test(Login::class)
+        ->set('email', $admin->email)
+        ->set('password', 'password')
+        ->call('authenticate')
+        ->assertHasNoErrors()
+        ->assertRedirect(route('admin.dashboard'));
 
     $this->assertAuthenticated();
-    $response->assertRedirect(route('admin.dashboard'));
 });
 
 test('unauthenticated users cannot access admin dashboard', function () {

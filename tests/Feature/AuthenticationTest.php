@@ -1,11 +1,15 @@
 <?php
 
+use App\Livewire\Auth\Login;
+use App\Livewire\Auth\Register;
 use App\Models\User;
+use Livewire\Livewire;
 
 test('login screen can be rendered', function () {
     $response = $this->get('/login');
 
     $response->assertStatus(200);
+    $response->assertSee('livewire.js', false);
     $response->assertSee('Masuk ke Akun Anda');
     $response->assertSee('Jangan sampai basi sebelum dimakan');
 });
@@ -13,24 +17,34 @@ test('login screen can be rendered', function () {
 test('users can authenticate using the login screen', function () {
     $user = User::factory()->create();
 
-    $response = $this->post('/login', [
-        'email' => $user->email,
-        'password' => 'password',
-    ]);
+    Livewire::test(Login::class)
+        ->set('email', $user->email)
+        ->set('password', 'password')
+        ->call('authenticate')
+        ->assertHasNoErrors()
+        ->assertRedirect(route('dashboard'));
 
-    $this->assertAuthenticated();
-    $response->assertRedirect(route('dashboard'));
+    $this->assertAuthenticatedAs($user);
 });
 
 test('users cannot authenticate with invalid password', function () {
     $user = User::factory()->create();
 
-    $this->post('/login', [
-        'email' => $user->email,
-        'password' => 'wrong-password',
-    ]);
+    Livewire::test(Login::class)
+        ->set('email', $user->email)
+        ->set('password', 'wrong-password')
+        ->call('authenticate')
+        ->assertHasErrors(['email']);
 
     $this->assertGuest();
+});
+
+test('login demo quick fill populates demo credentials', function () {
+    Livewire::test(Login::class)
+        ->call('fillDemo', 'demo@segarin.id', 'Akun Keluarga')
+        ->assertSet('email', 'demo@segarin.id')
+        ->assertSet('password', 'password123')
+        ->assertSee('Akun Keluarga (demo@segarin.id) siap digunakan');
 });
 
 test('users can logout', function () {
@@ -46,20 +60,38 @@ test('registration screen can be rendered', function () {
     $response = $this->get('/register');
 
     $response->assertStatus(200);
+    $response->assertSee('livewire.js', false);
     $response->assertSee('Buat Akun SegarIn Baru');
 });
 
 test('new users can register', function () {
-    $response = $this->post('/register', [
-        'name' => 'Keluarga Budi',
-        'email' => 'budi@example.com',
-        'password' => 'password123',
-        'password_confirmation' => 'password123',
-    ]);
+    Livewire::test(Register::class)
+        ->set('name', 'Keluarga Budi')
+        ->set('email', 'budi@example.com')
+        ->set('password', 'password123')
+        ->set('password_confirmation', 'password123')
+        ->call('register')
+        ->assertHasNoErrors()
+        ->assertRedirect(route('dashboard'));
 
     $this->assertAuthenticated();
     $this->assertDatabaseHas('users', [
         'email' => 'budi@example.com',
     ]);
-    $response->assertRedirect(route('dashboard'));
+});
+
+test('registration rejects duplicate email address', function () {
+    $existing = User::factory()->create([
+        'email' => 'terdaftar@example.com',
+    ]);
+
+    Livewire::test(Register::class)
+        ->set('name', 'Pengguna Baru')
+        ->set('email', $existing->email)
+        ->set('password', 'password123')
+        ->set('password_confirmation', 'password123')
+        ->call('register')
+        ->assertHasErrors(['email' => 'unique']);
+
+    $this->assertGuest();
 });
