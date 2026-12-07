@@ -4,8 +4,6 @@
 
 **SegarIn** adalah aplikasi web manajemen stok bahan makanan dapur keluarga yang dirancang untuk membantu pengguna mencatat persediaan, memantau masa simpan bahan makanan secara terstruktur, merencanakan olahan menu sebelum bahan kedaluwarsa, serta menekan pemborosan pangan (*food waste*) di rumah tangga.
 
-> **Live Demo:** https://project-segarin-azam-260558302002.vercel.app
-
 ---
 
 ## Deskripsi Singkat Aplikasi
@@ -216,12 +214,4 @@ Untuk memverifikasi seluruh suite pengujian Pest (`Feature` & `Unit`), jalankan:
 
 ```bash
 php artisan test
-```
-
-### Akses Live Demo
-
-Aplikasi juga dapat diakses langsung secara daring melalui deployment produksi di:
-
-```text
-https://project-segarin-azam-260558302002.vercel.app
 ```
