@@ -73,13 +73,58 @@ class FoodInventoryService
     }
 
     /**
+     * Temukan item inventaris aktif layak konsumsi yang paling relevan untuk daftar bahan resep.
+     *
+     * @param  array<int, string>  $ingredientNames
+     * @return Collection<int, FoodItem>
+     */
+    public function matchIngredients(int $userId, array $ingredientNames): Collection
+    {
+        $cleanIngredients = collect($ingredientNames)
+            ->filter(fn ($name): bool => is_string($name) && trim($name) !== '')
+            ->map(fn (string $name): string => mb_substr(trim($name), 0, 100))
+            ->unique(fn (string $name): string => mb_strtolower($name))
+            ->values();
+
+        if ($cleanIngredients->isEmpty()) {
+            return collect();
+        }
+
+        $candidates = FoodItem::where('user_id', $userId)
+            ->active()
+            ->whereDate('expiry_date', '>=', now()->toDateString())
+            ->orderBy('expiry_date', 'asc')
+            ->get();
+
+        $matchedItems = collect();
+        $matchedIds = [];
+
+        foreach ($cleanIngredients as $needle) {
+            $available = $candidates->reject(fn (FoodItem $item): bool => in_array($item->id, $matchedIds, true));
+            $matched = $this->findMatchingItem($available, $needle);
+
+            if ($matched) {
+                $matchedIds[] = $matched->id;
+                $matchedItems->push($matched);
+            }
+        }
+
+        return $matchedItems;
+    }
+
+    /**
      * Potong stok dapur yang cocok dengan daftar bahan resep secara aman dalam satu transaksi.
      *
      * @param  array<int, string>  $ingredientNames
+     * @param  array<int, float|null>  $customDeductions  Map food_item_id => jumlah potong (null = habiskan, 0 = lewati)
      * @return array<int, string>
      */
-    public function cookIngredients(int $userId, array $ingredientNames, string $recipeTitle = 'Resep Pilihan'): array
-    {
+    public function cookIngredients(
+        int $userId,
+        array $ingredientNames,
+        string $recipeTitle = 'Resep Pilihan',
+        array $customDeductions = []
+    ): array {
         $cleanIngredients = collect($ingredientNames)
             ->filter(fn ($name): bool => is_string($name) && trim($name) !== '')
             ->map(fn (string $name): string => mb_substr(trim($name), 0, 100))
@@ -90,7 +135,7 @@ class FoodInventoryService
             return [];
         }
 
-        return DB::transaction(function () use ($userId, $cleanIngredients, $recipeTitle): array {
+        return DB::transaction(function () use ($userId, $cleanIngredients, $recipeTitle, $customDeductions): array {
             $candidates = FoodItem::where('user_id', $userId)
                 ->active()
                 ->whereDate('expiry_date', '>=', now()->toDateString())
@@ -108,15 +153,26 @@ class FoodInventoryService
                     continue;
                 }
 
+                $deductAmount = null;
+                if (array_key_exists($matched->id, $customDeductions)) {
+                    $custom = $customDeductions[$matched->id];
+                    if ($custom !== null && (float) $custom <= 0.0) {
+                        continue;
+                    }
+                    $deductAmount = $custom !== null ? (float) $custom : null;
+                }
+
                 $result = $this->consumeItem(
                     $matched,
-                    null,
+                    $deductAmount,
                     "Diolah melalui resep: {$recipeTitle}"
                 );
 
                 if ($result['processed']) {
                     $consumedIds[] = $matched->id;
-                    $deductedNames[] = $matched->name;
+                    $deductedNames[] = $result['fully_consumed']
+                        ? $matched->name
+                        : "{$matched->name} (-{$result['used_quantity']} {$matched->unit})";
                 }
             }
 

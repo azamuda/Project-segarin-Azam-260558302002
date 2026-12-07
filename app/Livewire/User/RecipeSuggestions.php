@@ -30,6 +30,17 @@ class RecipeSuggestions extends Component
     /** @var array<string, mixed>|null */
     public ?array $smartPlan = null;
 
+    // State Modal Konfirmasi Potong Stok Resep (Parsial vs Habiskan)
+    public bool $showCookModal = false;
+
+    public string $cookingRecipeTitle = '';
+
+    /** @var array<int, string> */
+    public array $cookingIngredientNames = [];
+
+    /** @var array<int, array{id: int, name: string, max_quantity: float, quantity_label: string, unit: string, mode: string, amount: string}> */
+    public array $cookAdjustments = [];
+
     public function mount(KitchenAiService $aiService): void
     {
         $activeItems = FoodItem::where('user_id', auth()->id())
@@ -61,7 +72,7 @@ class RecipeSuggestions extends Component
         $this->dispatch('notify', message: "✨ Rekomendasi menu berhasil diracik ulang ({$modeText})!");
     }
 
-    public function cookRecipe(array $ingredientNames, FoodInventoryService $inventoryService, string $recipeTitle = 'Resep Pilihan'): void
+    public function openCookModal(array $ingredientNames, FoodInventoryService $inventoryService, string $recipeTitle = 'Resep Pilihan'): void
     {
         $validator = Validator::make([
             'ingredients' => $ingredientNames,
@@ -78,8 +89,105 @@ class RecipeSuggestions extends Component
             return;
         }
 
+        $matchedItems = $inventoryService->matchIngredients((int) auth()->id(), $ingredientNames);
+
+        $hasPartialCandidate = $matchedItems->contains(function (FoodItem $item) use ($inventoryService): bool {
+            $qty = $inventoryService->parseNumericQuantity((string) $item->quantity);
+
+            return $qty !== null && $qty > 1;
+        });
+
+        if (! $hasPartialCandidate) {
+            $this->cookRecipe($ingredientNames, $inventoryService, $recipeTitle);
+
+            return;
+        }
+
+        $this->resetValidation();
+        $this->cookingRecipeTitle = $recipeTitle;
+        $this->cookingIngredientNames = array_values($ingredientNames);
+        $this->cookAdjustments = $matchedItems->map(function (FoodItem $item) use ($inventoryService): array {
+            $parsed = $inventoryService->parseNumericQuantity((string) $item->quantity) ?? 1.0;
+            $isMulti = $parsed > 1;
+
+            return [
+                'id' => $item->id,
+                'name' => $item->name,
+                'max_quantity' => $parsed,
+                'quantity_label' => (string) $item->quantity,
+                'unit' => $item->unit,
+                'mode' => $isMulti ? 'partial' : 'all',
+                'amount' => '1',
+            ];
+        })->values()->all();
+
+        $this->showCookModal = true;
+    }
+
+    public function confirmCook(FoodInventoryService $inventoryService): void
+    {
+        $customDeductions = [];
+
+        foreach ($this->cookAdjustments as $idx => $adj) {
+            $itemId = (int) ($adj['id'] ?? 0);
+            $mode = (string) ($adj['mode'] ?? 'all');
+
+            if ($mode === 'skip') {
+                $customDeductions[$itemId] = 0.0;
+
+                continue;
+            }
+
+            if ($mode === 'partial') {
+                $max = (float) ($adj['max_quantity'] ?? 1);
+                $rawAmount = str_replace(',', '.', (string) ($adj['amount'] ?? '0'));
+
+                if (! is_numeric($rawAmount) || (float) $rawAmount <= 0 || (float) $rawAmount > $max) {
+                    $this->addError("cookAdjustments.{$idx}.amount", "Masukkan jumlah antara 0.01 hingga {$max}.");
+
+                    return;
+                }
+
+                $customDeductions[$itemId] = (float) $rawAmount;
+
+                continue;
+            }
+
+            $customDeductions[$itemId] = null;
+        }
+
+        $recipeTitle = $this->cookingRecipeTitle ?: 'Resep Pilihan';
+        $ingredientNames = $this->cookingIngredientNames;
+
+        $this->showCookModal = false;
+        $this->reset(['cookingRecipeTitle', 'cookingIngredientNames', 'cookAdjustments']);
+
+        $this->cookRecipe($ingredientNames, $inventoryService, $recipeTitle, $customDeductions);
+    }
+
+    public function cookRecipe(
+        array $ingredientNames,
+        FoodInventoryService $inventoryService,
+        string $recipeTitle = 'Resep Pilihan',
+        array $customDeductions = []
+    ): void {
+        $validator = Validator::make([
+            'ingredients' => $ingredientNames,
+            'recipeTitle' => $recipeTitle,
+        ], [
+            'ingredients' => ['required', 'array', 'min:1'],
+            'ingredients.*' => ['required', 'string', 'max:100'],
+            'recipeTitle' => ['required', 'string', 'max:120'],
+        ]);
+
+        if ($validator->fails()) {
+            $this->dispatch('notify', message: 'Daftar bahan resep tidak valid untuk diproses.');
+
+            return;
+        }
+
         $userId = (int) auth()->id();
-        $deductedNames = $inventoryService->cookIngredients($userId, $ingredientNames, $recipeTitle);
+        $deductedNames = $inventoryService->cookIngredients($userId, $ingredientNames, $recipeTitle, $customDeductions);
 
         if (count($deductedNames) > 0) {
             $activeItems = FoodItem::where('user_id', $userId)

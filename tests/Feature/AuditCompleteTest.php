@@ -298,3 +298,90 @@ test('inventory create query param opens modal automatically and admin root redi
 
     $this->get('/admin')->assertRedirect('/admin/dashboard');
 });
+
+test('recipe suggestions supports partial stock deduction via cook modal when item quantity exceeds 1', function () {
+    $user = User::factory()->create();
+
+    $eggs = FoodItem::create([
+        'user_id' => $user->id,
+        'name' => 'Telur Ayam Negeri',
+        'category' => 'Telur & Protein',
+        'storage' => 'Pantry Rak 2',
+        'quantity' => '10',
+        'unit' => 'butir',
+        'purchase_price' => 30000,
+        'expiry_date' => now()->addDays(2)->toDateString(),
+        'status' => 'active',
+    ]);
+
+    $this->actingAs($user);
+
+    Livewire::test(RecipeSuggestions::class)
+        ->call('openCookModal', ['Telur'], 'Frittata Telur Sayuran')
+        ->assertSet('showCookModal', true)
+        ->set('cookAdjustments.0.mode', 'partial')
+        ->set('cookAdjustments.0.amount', '2')
+        ->call('confirmCook')
+        ->assertSet('showCookModal', false)
+        ->assertDispatched('notify');
+
+    $eggs->refresh();
+    $usage = FoodUsage::where('food_item_id', $eggs->id)->first();
+
+    expect($eggs->status)->toBe('active')
+        ->and($eggs->quantity)->toBe('8')
+        ->and((float) $eggs->purchase_price)->toBe(24000.0)
+        ->and($usage)->not->toBeNull()
+        ->and($usage->quantity)->toBe('2');
+});
+
+test('admin dashboard SQL aggregations match active status and categories and webp editorial assets exist', function () {
+    $admin = User::factory()->admin()->create();
+    $user = User::factory()->create();
+
+    FoodItem::create([
+        'user_id' => $user->id,
+        'name' => 'Wortel Manis',
+        'category' => 'Sayuran',
+        'storage' => 'Crisper Box',
+        'quantity' => '2',
+        'unit' => 'ikat',
+        'expiry_date' => now()->addDays(10)->toDateString(),
+        'status' => 'active',
+    ]);
+
+    FoodItem::create([
+        'user_id' => $user->id,
+        'name' => 'Daging Sapi',
+        'category' => 'Daging',
+        'storage' => 'Freezer',
+        'quantity' => '1',
+        'unit' => 'kg',
+        'expiry_date' => now()->addDays(2)->toDateString(),
+        'status' => 'active',
+    ]);
+
+    FoodItem::create([
+        'user_id' => $user->id,
+        'name' => 'Susu Expired',
+        'category' => 'Susu dan produk olahan',
+        'storage' => 'Kulkas',
+        'quantity' => '1',
+        'unit' => 'liter',
+        'expiry_date' => now()->subDay()->toDateString(),
+        'status' => 'active',
+    ]);
+
+    $this->actingAs($admin);
+
+    $this->get(route('admin.dashboard'))
+        ->assertOk()
+        ->assertViewHas('safeCount', 1)
+        ->assertViewHas('expiringCount', 1)
+        ->assertViewHas('expiredCount', 1)
+        ->assertViewHas('activeCount', 3);
+
+    foreach (['editorial-fridge.webp', 'editorial-pantry.webp', 'editorial-produce.webp', 'smart-kitchen-3d.webp'] as $webp) {
+        expect(file_exists(public_path("images/{$webp}")))->toBeTrue();
+    }
+});

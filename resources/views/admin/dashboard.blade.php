@@ -44,6 +44,7 @@
                              border border-[#9C6B21]/25 bg-[#F8EFE0]">Admin</span>
             </a>
             <button type="button" @click="sidebarOpen = false"
+                    aria-label="Tutup menu navigasi admin"
                     class="lg:hidden p-1.5 text-[#6B6A62] hover:text-[#2C3026] rounded-xl hover:bg-[#E2D9C8]/50 transition-colors">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
@@ -142,7 +143,7 @@
 
                 <form method="POST" action="{{ route('logout') }}" class="shrink-0">
                     @csrf
-                    <button type="submit" title="Keluar"
+                    <button type="submit" title="Keluar" aria-label="Keluar dari akun admin"
                             class="p-2 text-[#6B6A62] hover:text-[#A6443A] rounded-full hover:bg-[#F7E6E4] transition-colors">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
@@ -161,6 +162,7 @@
             <div class="px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
                 <div class="flex items-center gap-3 min-w-0">
                     <button type="button" @click="sidebarOpen = true"
+                            aria-label="Buka menu navigasi admin"
                             class="lg:hidden p-2 rounded-xl text-[#6B6A62] hover:bg-[#EFE8DC] transition-colors">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>

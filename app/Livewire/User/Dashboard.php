@@ -24,13 +24,6 @@ class Dashboard extends Component
 
     public bool $showKitchenScene = true;
 
-    public function pollSensors(): void
-    {
-        // Simulasi pembacaan mikro-sensor IoT kulkas secara periodik
-        $this->fridgeTemp = round(3.6 + (sin(now()->timestamp / 8) * 0.5), 1);
-        $this->humidity = (int) (65 + (cos(now()->timestamp / 12) * 4));
-    }
-
     public function toggleKitchenScene(): void
     {
         $this->showKitchenScene = ! $this->showKitchenScene;

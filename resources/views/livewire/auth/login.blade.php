@@ -56,8 +56,9 @@
         </div>
 
         <div class="flex items-center justify-between gap-2 pt-1">
-            <label class="inline-flex items-center gap-2 text-xs font-medium text-[#6B6A62]">
-                <input type="checkbox"
+            <label for="remember" class="inline-flex items-center gap-2 text-xs font-medium text-[#6B6A62]">
+                <input id="remember"
+                       type="checkbox"
                        wire:model="remember"
                        class="h-4 w-4 rounded border-[#DDD4C6] text-[#556343] focus:ring-[#556343]/30" />
                 <span>Ingat saya di perangkat ini</span>

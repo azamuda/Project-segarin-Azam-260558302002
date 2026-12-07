@@ -8,6 +8,8 @@
 
 <div wire:click.self="{{ $closeAction }}"
      @keydown.escape.window="$wire.{{ $closeAction }}"
+     x-data
+     x-init="$nextTick(() => { const el = $el.querySelector('input:not([type=hidden]), select, textarea, button'); if (el) el.focus(); })"
      role="dialog"
      aria-modal="true"
      aria-labelledby="{{ $id }}-title"

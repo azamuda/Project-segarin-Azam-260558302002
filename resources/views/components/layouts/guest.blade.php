@@ -18,9 +18,12 @@
 
         {{-- SISI KIRI (50% Desktop): Visual Editorial Dapur Hangat tanpa wajah manusia --}}
         <aside class="relative flex min-h-[260px] flex-col justify-between overflow-hidden bg-[#39442B] p-7 text-[#F7F3EB] sm:p-10 lg:w-1/2 lg:min-h-screen lg:p-12">
-            <img src="{{ asset('images/editorial-pantry.jpg') }}"
-                 alt="Rak pantry dapur yang tertata rapi dengan stoples kaca dan pencahayaan hangat"
-                 class="absolute inset-0 h-full w-full object-cover object-center" />
+            <picture class="absolute inset-0 h-full w-full">
+                <source srcset="{{ asset('images/editorial-pantry.webp') }}" type="image/webp" />
+                <img src="{{ asset('images/editorial-pantry.jpg') }}"
+                     alt="Rak pantry dapur yang tertata rapi dengan stoples kaca dan pencahayaan hangat"
+                     class="h-full w-full object-cover object-center" />
+            </picture>
 
             {{-- Soft Deep Olive Editorial Gradient Overlay --}}
             <div class="absolute inset-0 bg-gradient-to-t from-[#39442B]/92 via-[#39442B]/65 to-[#39442B]/75"></div>

@@ -24,12 +24,10 @@ class AdminDashboardController extends Controller
         $regularUsers = User::where('role', 'user')->count();
 
         $totalInventory = FoodItem::count();
-        $activeInventory = FoodItem::active()->get();
-
-        $safeCount = $activeInventory->filter(fn ($item) => $item->days_remaining > FoodItem::EXPIRING_SOON_DAYS)->count();
-        $expiringCount = $activeInventory->filter(fn ($item) => $item->days_remaining >= 0 && $item->days_remaining <= FoodItem::EXPIRING_SOON_DAYS)->count();
-        $expiredCount = $activeInventory->filter(fn ($item) => $item->days_remaining < 0)->count();
-        $activeCount = $activeInventory->count();
+        $activeCount = FoodItem::active()->count();
+        $safeCount = FoodItem::active()->safe()->count();
+        $expiringCount = FoodItem::active()->expiringSoon()->count();
+        $expiredCount = FoodItem::active()->expired()->count();
         $freshRate = $activeCount > 0
             ? (int) round((($safeCount + $expiringCount) / $activeCount) * 100)
             : 100;
@@ -70,9 +68,16 @@ class AdminDashboardController extends Controller
             ],
         ];
 
-        $categoryCounts = $activeInventory
-            ->groupBy(fn (FoodItem $item): string => FoodItem::normalizeCategory((string) $item->category))
-            ->map(fn ($group): int => $group->count());
+        $categoryCounts = [];
+        $rawCategoryTotals = FoodItem::active()
+            ->selectRaw('category, COUNT(*) as total')
+            ->groupBy('category')
+            ->get();
+
+        foreach ($rawCategoryTotals as $row) {
+            $normalized = FoodItem::normalizeCategory((string) $row->category);
+            $categoryCounts[$normalized] = ($categoryCounts[$normalized] ?? 0) + (int) $row->total;
+        }
 
         $categories = collect($catalogCategories)->map(function (array $cat) use ($categoryCounts): array {
             $cat['items_count'] = (int) ($categoryCounts[$cat['name']] ?? 0);

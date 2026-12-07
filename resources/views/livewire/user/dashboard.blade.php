@@ -3,9 +3,12 @@
     {{-- ── 1. Hero Banner Dashboard (Rounded-3xl + Floating Glassmorphic Suhu) ── --}}
     @if($showKitchenScene)
         <div class="relative rounded-3xl overflow-hidden shadow-card border border-[#E5DDD0] group min-h-[16rem] sm:min-h-[17rem] flex flex-col justify-between p-5 sm:p-7">
-            <img src="{{ asset('images/smart-kitchen-3d.jpg') }}"
-                 alt="SegarIn Smart Kitchen"
-                 class="absolute inset-0 w-full h-full object-cover object-center transform group-hover:scale-[1.02] transition-transform duration-700">
+            <picture class="absolute inset-0 w-full h-full">
+                <source srcset="{{ asset('images/smart-kitchen-3d.webp') }}" type="image/webp" />
+                <img src="{{ asset('images/smart-kitchen-3d.jpg') }}"
+                     alt="SegarIn Smart Kitchen"
+                     class="w-full h-full object-cover object-center transform group-hover:scale-[1.02] transition-transform duration-700">
+            </picture>
 
             {{-- Warm Dark Olive Gradient Overlay di Kiri --}}
             <div class="absolute inset-0 pointer-events-none"

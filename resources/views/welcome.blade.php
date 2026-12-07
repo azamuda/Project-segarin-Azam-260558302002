@@ -107,10 +107,13 @@
         <section id="beranda" class="relative overflow-hidden bg-[#F7F3EB] pb-24 sm:pb-32 pt-12 sm:pt-16 lg:pt-20">
             {{-- Full-Width Seamless Desktop Kitchen Backdrop (Right-Aligned, Blended into Warm Cream) --}}
             <div class="hidden lg:block absolute inset-y-0 right-0 w-[58%] pointer-events-none overflow-hidden">
-                <img src="{{ asset('images/smart-kitchen-3d.jpg') }}"
-                     alt="Dapur Pintar Modern Sage-Green SegarIn"
-                     class="w-full h-full object-cover object-center"
-                     loading="eager" />
+                <picture class="block w-full h-full">
+                    <source srcset="{{ asset('images/smart-kitchen-3d.webp') }}" type="image/webp" />
+                    <img src="{{ asset('images/smart-kitchen-3d.jpg') }}"
+                         alt="Dapur Pintar Modern Sage-Green SegarIn"
+                         class="w-full h-full object-cover object-center"
+                         loading="eager" />
+                </picture>
                 {{-- Smooth Horizontal & Vertical Warm Cream Blending --}}
                 <div class="absolute inset-0 bg-gradient-to-r from-[#F7F3EB] via-[#F7F3EB]/45 to-transparent"></div>
                 <div class="absolute inset-0 bg-gradient-to-t from-[#F7F3EB]/70 via-transparent to-[#F7F3EB]/25"></div>
@@ -206,10 +209,13 @@
                         {{-- Mobile & Tablet Seamless Kitchen Card --}}
                         <div class="lg:hidden relative rounded-3xl overflow-hidden bg-[#EFE8DC] border border-[#E5DDD0] shadow-raised">
                             <div class="relative aspect-[16/11] overflow-hidden">
-                                <img src="{{ asset('images/smart-kitchen-3d.jpg') }}"
-                                     alt="Dapur Pintar Modern Sage-Green SegarIn"
-                                     class="w-full h-full object-cover"
-                                     loading="eager" />
+                                <picture class="block w-full h-full">
+                                    <source srcset="{{ asset('images/smart-kitchen-3d.webp') }}" type="image/webp" />
+                                    <img src="{{ asset('images/smart-kitchen-3d.jpg') }}"
+                                         alt="Dapur Pintar Modern Sage-Green SegarIn"
+                                         class="w-full h-full object-cover"
+                                         loading="eager" />
+                                </picture>
                                 <div class="absolute inset-0 bg-gradient-to-tr from-[#39442B]/30 via-transparent to-[#F7F3EB]/15 pointer-events-none"></div>
 
                                 <div class="absolute top-3.5 left-3.5 right-3.5 flex flex-wrap items-center justify-between gap-2 z-20">
@@ -345,9 +351,13 @@
                 {{-- Bento Grid --}}
                 <div class="grid grid-cols-1 md:grid-cols-12 gap-5">
                     <div class="md:col-span-7 relative rounded-3xl overflow-hidden border border-[#E5DDD0] shadow-card group h-72 sm:h-80">
-                        <img src="{{ asset('images/editorial-fridge.jpg') }}"
-                             alt="Kulkas Terorganisir SegarIn"
-                             class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
+                        <picture class="block w-full h-full">
+                            <source srcset="{{ asset('images/editorial-fridge.webp') }}" type="image/webp" />
+                            <img src="{{ asset('images/editorial-fridge.jpg') }}"
+                                 alt="Kulkas Terorganisir SegarIn"
+                                 class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                                 loading="lazy" />
+                        </picture>
                         <div class="absolute inset-0 bg-gradient-to-t from-[#39442B]/80 via-transparent to-transparent"></div>
                         <div class="absolute bottom-5 left-5 right-5 text-[#FCFBF7]">
                             <span class="text-[10px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-full bg-[#FCFBF7]/20 backdrop-blur-xs">Zona Dingin · 2–4°C</span>
@@ -356,9 +366,13 @@
                     </div>
 
                     <div class="md:col-span-5 relative rounded-3xl overflow-hidden border border-[#E5DDD0] shadow-card group h-72 sm:h-80">
-                        <img src="{{ asset('images/editorial-pantry.jpg') }}"
-                             alt="Pantry Minimalis Tertata"
-                             class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
+                        <picture class="block w-full h-full">
+                            <source srcset="{{ asset('images/editorial-pantry.webp') }}" type="image/webp" />
+                            <img src="{{ asset('images/editorial-pantry.jpg') }}"
+                                 alt="Pantry Minimalis Tertata"
+                                 class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                                 loading="lazy" />
+                        </picture>
                         <div class="absolute inset-0 bg-gradient-to-t from-[#39442B]/80 via-transparent to-transparent"></div>
                         <div class="absolute bottom-5 left-5 right-5 text-[#FCFBF7]">
                             <span class="text-[10px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-full bg-[#FCFBF7]/20 backdrop-blur-xs">Pantry Kering</span>
@@ -367,9 +381,13 @@
                     </div>
 
                     <div class="md:col-span-5 relative rounded-3xl overflow-hidden border border-[#E5DDD0] shadow-card group h-64">
-                        <img src="{{ asset('images/editorial-produce.jpg') }}"
-                             alt="Bahan Segar Pilihan"
-                             class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
+                        <picture class="block w-full h-full">
+                            <source srcset="{{ asset('images/editorial-produce.webp') }}" type="image/webp" />
+                            <img src="{{ asset('images/editorial-produce.jpg') }}"
+                                 alt="Bahan Segar Pilihan"
+                                 class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                                 loading="lazy" />
+                        </picture>
                         <div class="absolute inset-0 bg-gradient-to-t from-[#39442B]/80 via-transparent to-transparent"></div>
                         <div class="absolute bottom-5 left-5 right-5 text-[#FCFBF7]">
                             <span class="text-[10px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-full bg-[#FCFBF7]/20 backdrop-blur-xs">Prioritas Olah</span>
@@ -378,9 +396,13 @@
                     </div>
 
                     <div class="md:col-span-7 relative rounded-3xl overflow-hidden border border-[#E5DDD0] shadow-card group h-64">
-                        <img src="{{ asset('images/smart-kitchen-3d.jpg') }}"
-                             alt="Ekosistem Dapur Keluarga"
-                             class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
+                        <picture class="block w-full h-full">
+                            <source srcset="{{ asset('images/smart-kitchen-3d.webp') }}" type="image/webp" />
+                            <img src="{{ asset('images/smart-kitchen-3d.jpg') }}"
+                                 alt="Ekosistem Dapur Keluarga"
+                                 class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                                 loading="lazy" />
+                        </picture>
                         <div class="absolute inset-0 bg-gradient-to-t from-[#39442B]/80 via-transparent to-transparent"></div>
                         <div class="absolute bottom-5 left-5 right-5 text-[#FCFBF7]">
                             <span class="text-[10px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-full bg-[#FCFBF7]/20 backdrop-blur-xs">Ekosistem Terpadu</span>

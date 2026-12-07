@@ -183,7 +183,7 @@ PROMPT;
             ->map(function (FoodItem $item): string {
                 $flag = match (true) {
                     $item->days_remaining < 0 => '[SUDAH KEDALUWARSA - JANGAN MASAK]',
-                    $item->days_remaining <= 3 => '[PRIORITAS SEGERA OLAH]',
+                    $item->days_remaining <= FoodItem::EXPIRING_SOON_DAYS => '[PRIORITAS SEGERA OLAH]',
                     default => '[AMAN]',
                 };
 
@@ -210,8 +210,8 @@ PROMPT;
     private function generateLocalAnswer(string $question, Collection $activeItems): array
     {
         $q = strtolower($question);
-        $safeItems = $activeItems->filter(fn (FoodItem $item): bool => $item->days_remaining > 3)->values();
-        $urgentItems = $activeItems->filter(fn (FoodItem $item): bool => $item->days_remaining >= 0 && $item->days_remaining <= 3)->values();
+        $safeItems = $activeItems->filter(fn (FoodItem $item): bool => $item->days_remaining > FoodItem::EXPIRING_SOON_DAYS)->values();
+        $urgentItems = $activeItems->filter(fn (FoodItem $item): bool => $item->days_remaining >= 0 && $item->days_remaining <= FoodItem::EXPIRING_SOON_DAYS)->values();
         $expiredItems = $activeItems->filter(fn (FoodItem $item): bool => $item->days_remaining < 0)->values();
 
         if (str_contains($q, 'nasi goreng')) {
@@ -380,7 +380,7 @@ PROMPT;
         $model = (string) config('services.gemini.model', 'gemini-3.5-flash-lite');
 
         $urgentItems = $activeItems
-            ->filter(fn (FoodItem $item): bool => $item->days_remaining >= 0 && $item->days_remaining <= 3)
+            ->filter(fn (FoodItem $item): bool => $item->days_remaining >= 0 && $item->days_remaining <= FoodItem::EXPIRING_SOON_DAYS)
             ->values();
 
         $savedValue = (float) $urgentItems->sum(fn (FoodItem $item): float => (float) ($item->purchase_price ?? 0));
@@ -523,7 +523,7 @@ PROMPT;
         }
 
         $urgentItems = $usableItems
-            ->filter(fn (FoodItem $item): bool => $item->days_remaining >= 0 && $item->days_remaining <= 3)
+            ->filter(fn (FoodItem $item): bool => $item->days_remaining >= 0 && $item->days_remaining <= FoodItem::EXPIRING_SOON_DAYS)
             ->values();
 
         $savedValue = (float) $urgentItems->sum(fn (FoodItem $item): float => (float) ($item->purchase_price ?? 0));

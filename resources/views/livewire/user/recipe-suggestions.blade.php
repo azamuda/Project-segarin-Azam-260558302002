@@ -94,7 +94,7 @@
                             </div>
 
                             <button type="button"
-                                    wire:click="cookRecipe(@js($sug['ingredients']), @js($sug['title']))"
+                                    wire:click="openCookModal(@js($sug['ingredients']), @js($sug['title']))"
                                     class="btn-press w-full py-2.5 rounded-full text-xs font-semibold text-[#FCFBF7] bg-[#556343] hover:bg-[#445035] transition-all flex items-center justify-center gap-1.5 shadow-xs">
                                 <span>Masak &amp; Potong Stok</span>
                                 <svg class="w-3.5 h-3.5 text-[#E8D3B0]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
@@ -213,7 +213,7 @@
                         <span>Mencegah Food-Waste</span>
                     </span>
 
-                    <button wire:click="cookRecipe(@js($recipe['matched_ingredients']), @js($recipe['title']))"
+                    <button wire:click="openCookModal(@js($recipe['matched_ingredients']), @js($recipe['title']))"
                             class="btn-press px-4 py-2 rounded-full text-xs font-semibold tracking-wide text-[#FCFBF7] bg-[#556343] hover:bg-[#445035] transition-all shadow-btn flex items-center gap-1.5">
                         <span>Olah &amp; Potong Stok</span>
                         <svg class="w-3.5 h-3.5 text-[#E8D3B0]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
@@ -227,4 +227,72 @@
             </div>
         @endforelse
     </div>
+
+    {{-- ── 3. Modal Konfirmasi Potong Stok Parsial / Habiskan ─────────────── --}}
+    @if($showCookModal)
+        <x-ui.modal id="recipe-cook-modal"
+                    title="Atur Pemotongan Stok: {{ $cookingRecipeTitle }}"
+                    closeAction="$set('showCookModal', false)"
+                    headerVariant="light">
+            <form wire:submit="confirmCook" class="p-6 space-y-4">
+                <p class="text-xs text-[#6B6A62] leading-relaxed">
+                    Beberapa bahan di dapur memiliki stok lebih dari 1 porsi. Pilih jumlah yang ingin dikurangi untuk resep ini agar sisa bahan tetap tercatat aktif.
+                </p>
+
+                <div class="space-y-3">
+                    @foreach($cookAdjustments as $idx => $adj)
+                        <div wire:key="cook-adj-{{ $adj['id'] }}" class="p-4 rounded-2xl bg-[#F7F3EB] border border-[#E5DDD0] space-y-2.5">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="font-serif font-bold text-sm text-[#2C3026]">{{ $adj['name'] }}</span>
+                                <span class="text-[11px] font-mono text-[#6B6A62]">Stok: {{ $adj['quantity_label'] }} {{ $adj['unit'] }}</span>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 items-center">
+                                <div>
+                                    <label for="cook-mode-{{ $idx }}" class="sr-only">Mode potong {{ $adj['name'] }}</label>
+                                    <select id="cook-mode-{{ $idx }}"
+                                            wire:model.live="cookAdjustments.{{ $idx }}.mode"
+                                            class="w-full text-xs rounded-xl bg-[#FCFBF7] border border-[#DDD4C6] px-3 py-2 text-[#2C3026] outline-none focus:border-[#556343]">
+                                        @if($adj['max_quantity'] > 1)
+                                            <option value="partial">Kurangi Sebagian</option>
+                                        @endif
+                                        <option value="all">Habiskan Semua</option>
+                                        <option value="skip">Jangan Potong Bahan Ini</option>
+                                    </select>
+                                </div>
+
+                                @if($adj['mode'] === 'partial')
+                                    <div>
+                                        <label for="cook-amount-{{ $idx }}" class="sr-only">Jumlah terpakai ({{ $adj['unit'] }})</label>
+                                        <div class="flex items-center gap-1.5">
+                                            <input id="cook-amount-{{ $idx }}"
+                                                   type="number"
+                                                   step="any"
+                                                   min="0.01"
+                                                   max="{{ $adj['max_quantity'] }}"
+                                                   wire:model="cookAdjustments.{{ $idx }}.amount"
+                                                   class="w-full text-xs rounded-xl bg-[#FCFBF7] border border-[#DDD4C6] px-3 py-2 text-[#2C3026] font-mono outline-none focus:border-[#556343]" />
+                                            <span class="text-xs text-[#6B6A62] shrink-0">{{ $adj['unit'] }}</span>
+                                        </div>
+                                        @error("cookAdjustments.{$idx}.amount")
+                                            <span class="text-[10px] text-[#A6443A] mt-1 block">{{ $message }}</span>
+                                        @enderror
+                                    </div>
+                                @endif
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+
+                <div class="pt-3 flex items-center justify-end gap-2.5 border-t border-[#EDE5D8]">
+                    <button type="button" wire:click="$set('showCookModal', false)" class="px-4 py-2 rounded-full text-xs font-semibold text-[#6B6A62] hover:bg-[#EFE8DC]">
+                        Batal
+                    </button>
+                    <button type="submit" class="btn-press px-5 py-2.5 rounded-full text-xs font-semibold text-[#FCFBF7] bg-[#556343] hover:bg-[#445035] shadow-btn">
+                        Konfirmasi &amp; Catat Masak
+                    </button>
+                </div>
+            </form>
+        </x-ui.modal>
+    @endif
 </div>
