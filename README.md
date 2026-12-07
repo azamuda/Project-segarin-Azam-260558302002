@@ -4,6 +4,8 @@
 
 **SegarIn** adalah aplikasi web manajemen stok bahan makanan dapur keluarga yang dirancang untuk membantu pengguna mencatat persediaan, memantau masa simpan bahan makanan secara terstruktur, merencanakan olahan menu sebelum bahan kedaluwarsa, serta menekan pemborosan pangan (*food waste*) di rumah tangga.
 
+> **Live Demo:** https://project-segarin-azam-260558302002.vercel.app
+
 ---
 
 ## Deskripsi Singkat Aplikasi
@@ -64,18 +66,25 @@ Bahan makanan yang tersimpan di kulkas, *freezer*, maupun rak dapur (*pantry*) s
 | **Interaktivitas UI** | Livewire 4 & Alpine.js |
 | **Styling** | Tailwind CSS v4 (`@tailwindcss/vite`) |
 | **Asset Bundler** | Vite 8 |
-| **Database** | SQLite |
+| **Database** | SQLite (Lokal) / PostgreSQL (Produksi) |
+| **Testing** | Pest 5 |
+| **Integrasi AI (Opsional)** | Google Gemini API (dengan fallback *Smart Local Engine*) |
+| **Deployment & Storage Produksi (Opsional)** | Vercel Serverless, PostgreSQL & Supabase Storage |
 
 ---
 
 ## Struktur Folder Project
 
 ```text
-segarin/
+Project-segarin-Azam-260558302002/
+├── api/
+│   └── index.php                   # Entrypoint serverless Vercel
 ├── app/
-│   ├── Console/Commands/           # Command Artisan kustom
+│   ├── Console/Commands/           # Command Artisan kustom (segarin:make-admin)
 │   ├── Http/
-│   │   ├── Controllers/            # LogoutController & AdminDashboardController
+│   │   ├── Controllers/
+│   │   │   ├── Admin/              # AdminDashboardController
+│   │   │   └── Auth/               # LogoutController
 │   │   └── Middleware/             # Middleware otorisasi admin (EnsureUserIsAdmin)
 │   ├── Livewire/
 │   │   ├── Auth/                   # Komponen Livewire autentikasi (Login & Register)
@@ -83,11 +92,13 @@ segarin/
 │   │   └── User/                   # Komponen Livewire pengguna (Dashboard, InventoryManager, dll.)
 │   ├── Models/                     # Model Eloquent (User, FoodItem, FoodUsage, ShoppingItem)
 │   ├── Providers/                  # Service provider aplikasi
-│   └── Services/                   # Layanan logika dapur, foto, dan perencana menu
+│   └── Services/                   # Layanan AI dapur, foto bahan, dan perencana menu
+├── bootstrap/                      # Inisialisasi aplikasi & provider Laravel
 ├── config/                         # File konfigurasi Laravel
 ├── database/
+│   ├── factories/                  # Model factory untuk pengujian
 │   ├── migrations/                 # Skema tabel users, food_items, shopping_items, food_usages
-│   └── seeders/                    # Seeder data awal aplikasi
+│   └── seeders/                    # Seeder data awal aplikasi (akun demo, admin, stok contoh)
 ├── public/
 │   └── images/                     # Aset gambar antarmuka
 ├── resources/
@@ -101,13 +112,17 @@ segarin/
 │       │   └── user/               # Tampilan seluruh komponen Livewire pengguna
 │       └── welcome.blade.php       # Halaman landing page SegarIn
 ├── routes/
+│   ├── console.php                 # Definisi rute/jadwal konsol Artisan
 │   └── web.php                     # Definisi seluruh rute web, autentikasi, user, dan admin
 ├── tests/
-│   ├── Feature/                    # Feature tests aplikasi
+│   ├── Feature/                    # Feature tests aplikasi (Pest)
 │   └── Unit/                       # Unit tests
 ├── .env.example                    # Template konfigurasi environment
 ├── composer.json                   # Daftar dependensi PHP / Laravel
 ├── package.json                    # Daftar dependensi Node.js / Vite / Tailwind CSS
+├── phpunit.xml                     # Konfigurasi runner pengujian Pest / PHPUnit
+├── vercel.json                     # Konfigurasi deployment Vercel
+├── vite.config.js                  # Konfigurasi Vite & Tailwind CSS
 └── README.md                       # Dokumentasi project
 ```
 
@@ -115,12 +130,12 @@ segarin/
 
 ## Cara Instalasi
 
-Pastikan perangkat Anda sudah terpasang **PHP >= 8.3**, **Composer**, serta **Node.js & NPM**.
+Pastikan perangkat Anda sudah terpasang **PHP >= 8.3**, **Composer**, serta **Node.js >= 20.19 (disarankan 22+) & NPM**.
 
 1. **Clone repository**
    ```bash
-   git clone <url-repository-github>
-   cd <nama-folder-project>
+   git clone https://github.com/azamuda/Project-segarin-Azam-260558302002.git
+   cd Project-segarin-Azam-260558302002
    ```
 
 2. **Install dependensi backend dan frontend**
@@ -134,7 +149,7 @@ Pastikan perangkat Anda sudah terpasang **PHP >= 8.3**, **Composer**, serta **No
    cp .env.example .env
    php artisan key:generate
    ```
-   *(Pada Windows PowerShell, gunakan `Copy-Item .env.example .env`. Pastikan konfigurasi `DB_CONNECTION=sqlite` aktif di dalam `.env`.)*
+   *(Pada Windows PowerShell, gunakan `Copy-Item .env.example .env`. Pastikan konfigurasi `DB_CONNECTION=sqlite` aktif di dalam `.env`. Variabel `GEMINI_API_KEY`, `GEMINI_MODEL`, dan `SUPABASE_*` bersifat **opsional** — jika dibiarkan kosong, fitur Perencana Menu & Asisten Dapur AI tetap berjalan menggunakan Smart Local Engine dan unggah foto tersimpan ke disk `public` lokal.)*
 
 4. **Siapkan database SQLite, jalankan migrasi & seeder, serta tautkan storage**
    - Linux / macOS:
@@ -158,6 +173,23 @@ Pastikan perangkat Anda sudah terpasang **PHP >= 8.3**, **Composer**, serta **No
 
 ---
 
+## Akun Demo & Administrator
+
+Perintah `php artisan migrate --seed` otomatis membuat dua akun uji siap pakai beserta contoh stok awal dapur:
+
+| Peran | Email | Kata Sandi |
+|---|---|---|
+| **User Keluarga** | `demo@segarin.id` | `password123` |
+| **Administrator** | `admin@segarin.id` | `password123` |
+
+Untuk menetapkan akun terdaftar lainnya sebagai Administrator melalui CLI, gunakan perintah Artisan kustom:
+
+```bash
+php artisan segarin:make-admin email@contoh.com
+```
+
+---
+
 ## Cara Menjalankan Project
 
 Jalankan server pengembangan Laravel dengan perintah:
@@ -176,4 +208,20 @@ Setelah server aktif, buka browser dan akses:
 
 ```text
 http://localhost:8000
+```
+
+### Menjalankan Pengujian Otomatis
+
+Untuk memverifikasi seluruh suite pengujian Pest (`Feature` & `Unit`), jalankan:
+
+```bash
+php artisan test
+```
+
+### Akses Live Demo
+
+Aplikasi juga dapat diakses langsung secara daring melalui deployment produksi di:
+
+```text
+https://project-segarin-azam-260558302002.vercel.app
 ```

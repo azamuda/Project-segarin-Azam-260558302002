@@ -1,8 +1,8 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "laravel/laravel",
+    "name": "azamuda/segarin",
     "type": "project",
-    "description": "The skeleton application for the Laravel framework.",
+    "description": "SegarIn - Sistem Manajemen Stok Dapur & Kontrol Kedaluwarsa berbasis Laravel 13 dan Livewire 4.",
     "keywords": [
         "laravel",
         "framework"
