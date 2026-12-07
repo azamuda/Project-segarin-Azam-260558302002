@@ -236,10 +236,12 @@
                         <div>
                             <label class="block text-xs font-semibold text-forest mb-1">Jumlah <span class="text-rose-500">*</span></label>
                             <input type="text" wire:model="quantity" class="w-full text-xs rounded-xl bg-linen border border-line px-3 py-2" placeholder="1">
+                            @error('quantity') <span class="text-[10px] text-rose-500 mt-1 block">{{ $message }}</span> @enderror
                         </div>
                         <div>
                             <label class="block text-xs font-semibold text-forest mb-1">Satuan</label>
                             <input type="text" wire:model="unit" class="w-full text-xs rounded-xl bg-linen border border-line px-3 py-2" placeholder="kg / ikat">
+                            @error('unit') <span class="text-[10px] text-rose-500 mt-1 block">{{ $message }}</span> @enderror
                         </div>
                         <div>
                             <label class="block text-xs font-semibold text-forest mb-1">Status Penggunaan</label>
@@ -254,16 +256,19 @@
                         <div>
                             <label class="block text-xs font-semibold text-forest mb-1">Tanggal Penggunaan</label>
                             <input type="date" wire:model="usedDate" class="w-full text-xs rounded-xl bg-linen border border-line px-3 py-2">
+                            @error('usedDate') <span class="text-[10px] text-rose-500 mt-1 block">{{ $message }}</span> @enderror
                         </div>
                         <div>
                             <label class="block text-xs font-semibold text-forest mb-1">Estimasi Harga (Rp)</label>
                             <input type="number" wire:model="estimatedCost" class="w-full text-xs rounded-xl bg-linen border border-line px-3 py-2" placeholder="0">
+                            @error('estimatedCost') <span class="text-[10px] text-rose-500 mt-1 block">{{ $message }}</span> @enderror
                         </div>
                     </div>
 
                     <div>
                         <label class="block text-xs font-semibold text-forest mb-1">Keterangan / Alasan</label>
                         <input type="text" wire:model="reason" class="w-full text-xs rounded-xl bg-linen border border-line px-3 py-2" placeholder="Contoh: Dimasak sop sayur / Berjamur di kulkas">
+                        @error('reason') <span class="text-[10px] text-rose-500 mt-1 block">{{ $message }}</span> @enderror
                     </div>
 
                     <div class="flex items-center justify-end gap-2 pt-3 border-t border-line-subtle">

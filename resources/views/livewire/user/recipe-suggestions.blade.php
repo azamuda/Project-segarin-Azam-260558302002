@@ -92,7 +92,7 @@
                             </div>
 
                             <button type="button"
-                                    wire:click="cookRecipe(@js($sug['ingredients']), '{{ addslashes($sug['title']) }}')"
+                                    wire:click="cookRecipe(@js($sug['ingredients']), @js($sug['title']))"
                                     class="btn-press w-full py-2 rounded-lg text-xs font-semibold text-linen bg-forest hover:bg-forest-light transition-all flex items-center justify-center gap-1.5">
                                 <span>Masak & Potong Stok</span>
                                 <svg class="w-3.5 h-3.5 text-copper-pale" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
@@ -207,7 +207,7 @@
                         <span>Mencegah Food-Waste</span>
                     </span>
 
-                    <button wire:click="cookRecipe(@js($recipe['matched_ingredients']), '{{ addslashes($recipe['title']) }}')"
+                    <button wire:click="cookRecipe(@js($recipe['matched_ingredients']), @js($recipe['title']))"
                             class="btn-press px-4 py-2 rounded-xl text-xs font-semibold tracking-wide text-linen bg-forest hover:bg-forest-light transition-all shadow-btn flex items-center gap-1.5">
                         <span>Olah & Potong Stok</span>
                         <svg class="w-3.5 h-3.5 text-copper" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>

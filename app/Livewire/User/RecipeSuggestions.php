@@ -106,7 +106,9 @@ class RecipeSuggestions extends Component
             ->where('status', 'active')
             ->get();
 
-        $expiringItems = $activeItems->filter(fn ($item) => $item->days_remaining >= 0 && $item->days_remaining <= 3);
+        $usableItems = $activeItems->filter(fn (FoodItem $item): bool => $item->days_remaining >= 0);
+
+        $expiringItems = $usableItems->filter(fn ($item) => $item->days_remaining <= 3);
 
         // Basis data kurasi resep cerdas anti-food waste
         $recipeTemplates = [
@@ -228,12 +230,12 @@ class RecipeSuggestions extends Component
             ],
         ];
 
-        $enrichedRecipes = collect($recipeTemplates)->map(function ($recipe) use ($activeItems) {
+        $enrichedRecipes = collect($recipeTemplates)->map(function ($recipe) use ($usableItems) {
             $available = [];
             $expiring = [];
 
             foreach ($recipe['matched_ingredients'] as $ing) {
-                $match = $activeItems->first(fn ($item) => str_contains(strtolower($item->name), strtolower($ing)));
+                $match = $usableItems->first(fn ($item) => str_contains(strtolower($item->name), strtolower($ing)));
                 if ($match) {
                     $available[] = $ing;
                     if ($match->days_remaining <= 3) {

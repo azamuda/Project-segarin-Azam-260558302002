@@ -38,7 +38,10 @@ class Dashboard extends Component
 
     public function markAsConsumed(int $itemId): void
     {
-        $item = FoodItem::where('user_id', auth()->id())->find($itemId);
+        $item = FoodItem::where('user_id', auth()->id())
+            ->where('status', 'active')
+            ->find($itemId);
+
         if ($item) {
             $item->update([
                 'consumed_at' => now(),
@@ -65,7 +68,10 @@ class Dashboard extends Component
 
     public function markAsWasted(int $itemId): void
     {
-        $item = FoodItem::where('user_id', auth()->id())->find($itemId);
+        $item = FoodItem::where('user_id', auth()->id())
+            ->where('status', 'active')
+            ->find($itemId);
+
         if ($item) {
             $item->update([
                 'consumed_at' => now(),

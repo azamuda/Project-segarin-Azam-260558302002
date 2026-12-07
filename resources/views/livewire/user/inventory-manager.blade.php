@@ -248,12 +248,19 @@
                             Mengunggah pratinjau foto...
                         </div>
                         @error('photo') <span class="text-[11px] text-rose-600 mt-1 block">{{ $message }}</span> @enderror
-                        @if($photo)
+                        @if($photo && method_exists($photo, 'isPreviewable') && $photo->isPreviewable())
                             <div class="mt-2 flex items-center gap-3">
                                 <img src="{{ $photo->temporaryUrl() }}" alt="Preview" class="w-14 h-14 rounded-xl object-cover border border-line">
                                 <div class="flex-1 min-w-0">
                                     <p class="text-xs text-emerald-700 font-medium truncate">✓ {{ $photo->getClientOriginalName() }}</p>
                                     <button type="button" wire:click="removePhoto" class="text-[11px] text-rose-600 hover:underline mt-0.5">Hapus foto</button>
+                                </div>
+                            </div>
+                        @elseif($photo)
+                            <div class="mt-2 flex items-center gap-3 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2">
+                                <div class="flex-1 min-w-0">
+                                    <p class="text-xs text-rose-700 font-medium truncate">Berkas {{ $photo->getClientOriginalName() }} tidak mendukung pratinjau gambar.</p>
+                                    <button type="button" wire:click="removePhoto" class="text-[11px] text-rose-600 hover:underline mt-0.5">Hapus berkas</button>
                                 </div>
                             </div>
                         @elseif($existingPhotoUrl)
@@ -289,11 +296,13 @@
                             <label class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">Jumlah <span class="text-rose-500">*</span></label>
                             <input type="text" wire:model="quantity" placeholder="Misal: 500, 2, 1"
                                    class="w-full px-3.5 py-2 text-sm rounded-xl bg-linen border border-line text-ink outline-none" />
+                            @error('quantity') <span class="text-[11px] text-rose-600 mt-1 block">{{ $message }}</span> @enderror
                         </div>
                         <div>
                             <label class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">Satuan <span class="text-rose-500">*</span></label>
                             <input type="text" wire:model="unit" placeholder="gram, ikat, liter, pcs"
                                    class="w-full px-3.5 py-2 text-sm rounded-xl bg-linen border border-line text-ink outline-none" />
+                            @error('unit') <span class="text-[11px] text-rose-600 mt-1 block">{{ $message }}</span> @enderror
                         </div>
                     </div>
 
@@ -303,11 +312,13 @@
                             <label class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">Harga Beli (Rp)</label>
                             <input type="number" wire:model="purchasePrice" placeholder="0"
                                    class="w-full px-3.5 py-2 text-sm rounded-xl bg-linen border border-line text-ink outline-none font-mono" />
+                            @error('purchasePrice') <span class="text-[11px] text-rose-600 mt-1 block">{{ $message }}</span> @enderror
                         </div>
                         <div>
                             <label class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">Tanggal Pembelian</label>
                             <input type="date" wire:model="purchaseDate"
                                    class="w-full px-3.5 py-2 text-sm rounded-xl bg-linen border border-line text-ink outline-none" />
+                            @error('purchaseDate') <span class="text-[11px] text-rose-600 mt-1 block">{{ $message }}</span> @enderror
                         </div>
                     </div>
 
@@ -334,6 +345,7 @@
                         <label class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">Catatan Tambahan (Opsional)</label>
                         <input type="text" wire:model="notes" placeholder="Misal: Beli di pasar induk, baru dibuka..."
                                class="w-full px-3.5 py-2 text-sm rounded-xl bg-linen border border-line text-ink outline-none" />
+                        @error('notes') <span class="text-[11px] text-rose-600 mt-1 block">{{ $message }}</span> @enderror
                     </div>
 
                     {{-- Submit Footer --}}

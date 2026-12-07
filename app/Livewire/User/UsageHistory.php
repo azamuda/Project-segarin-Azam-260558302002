@@ -40,7 +40,7 @@ class UsageHistory extends Component
 
     public string $reason = '';
 
-    public float $estimatedCost = 0;
+    public int|float|string|null $estimatedCost = 0;
 
     public string $usedDate = '';
 
@@ -86,6 +86,7 @@ class UsageHistory extends Component
     public function openModal(): void
     {
         $this->reset(['selectedFoodItemId', 'itemName', 'reason', 'estimatedCost']);
+        $this->resetValidation();
         $this->category = 'Sayuran';
         $this->quantity = '1';
         $this->unit = 'pcs';
@@ -108,28 +109,30 @@ class UsageHistory extends Component
         ]);
 
         DB::transaction(function () {
+            $linkedItem = $this->selectedFoodItemId
+                ? FoodItem::where('user_id', auth()->id())
+                    ->where('status', 'active')
+                    ->find($this->selectedFoodItemId)
+                : null;
+
             FoodUsage::create([
                 'user_id' => auth()->id(),
-                'food_item_id' => $this->selectedFoodItemId,
+                'food_item_id' => $linkedItem?->id,
                 'item_name' => $this->itemName,
-                'category' => $this->category,
+                'category' => FoodItem::normalizeCategory($this->category),
                 'quantity' => $this->quantity,
                 'unit' => $this->unit,
                 'type' => $this->type,
                 'reason' => $this->reason ?: ($this->type === 'consumed' ? 'Diolah untuk makanan keluarga' : 'Kedaluwarsa atau rusak'),
-                'estimated_cost' => $this->estimatedCost ?: 0,
+                'estimated_cost' => is_numeric($this->estimatedCost) ? (float) $this->estimatedCost : 0.0,
                 'used_at' => $this->usedDate.' '.now()->format('H:i:s'),
             ]);
 
-            // Jika terhubung dengan food item aktif, kurangi atau tandai status
-            if ($this->selectedFoodItemId) {
-                $item = FoodItem::where('user_id', auth()->id())->find($this->selectedFoodItemId);
-                if ($item) {
-                    $item->update([
-                        'consumed_at' => now(),
-                        'status' => $this->type === 'consumed' ? 'consumed' : 'wasted',
-                    ]);
-                }
+            if ($linkedItem) {
+                $linkedItem->update([
+                    'consumed_at' => now(),
+                    'status' => $this->type === 'consumed' ? 'consumed' : 'wasted',
+                ]);
             }
         });
 
@@ -140,7 +143,12 @@ class UsageHistory extends Component
 
     public function deleteUsage(int $id): void
     {
-        $usage = FoodUsage::where('user_id', auth()->id())->findOrFail($id);
+        $usage = FoodUsage::where('user_id', auth()->id())->find($id);
+
+        if (! $usage) {
+            return;
+        }
+
         $usage->delete();
         $this->dispatch('notify', message: 'Riwayat penggunaan berhasil dihapus.');
     }

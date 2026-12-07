@@ -56,7 +56,7 @@ class InventoryManager extends Component
 
     public string $unit = 'pcs';
 
-    public float $purchasePrice = 0;
+    public int|float|string|null $purchasePrice = 0;
 
     public string $purchaseDate = '';
 
@@ -101,7 +101,12 @@ class InventoryManager extends Component
 
     public function setExpiryPreset(int $days): void
     {
-        $base = $this->purchaseDate ? Carbon::parse($this->purchaseDate) : now();
+        try {
+            $base = $this->purchaseDate ? Carbon::parse($this->purchaseDate) : now();
+        } catch (\Throwable) {
+            $base = now();
+        }
+
         $this->expiryDate = $base->addDays($days)->format('Y-m-d');
     }
 
@@ -121,6 +126,7 @@ class InventoryManager extends Component
     public function openCreateModal(): void
     {
         $this->reset(['editingId', 'name', 'photo', 'existingPhotoPath', 'notes', 'purchasePrice']);
+        $this->resetValidation();
         $this->itemCategory = 'Sayuran';
         $this->itemStorage = 'Kulkas';
         $this->quantity = '1';
@@ -133,6 +139,7 @@ class InventoryManager extends Component
     public function openEditModal(int $id): void
     {
         $item = FoodItem::where('user_id', auth()->id())->findOrFail($id);
+        $this->resetValidation();
         $this->editingId = $item->id;
         $this->name = $item->name;
         $this->existingPhotoPath = $item->photo_path;
@@ -178,7 +185,7 @@ class InventoryManager extends Component
             'storage' => $this->itemStorage,
             'quantity' => $this->quantity,
             'unit' => $this->unit,
-            'purchase_price' => $this->purchasePrice ?: 0,
+            'purchase_price' => is_numeric($this->purchasePrice) ? (float) $this->purchasePrice : 0.0,
             'purchase_date' => $this->purchaseDate ?: null,
             'expiry_date' => $this->expiryDate,
             'notes' => $this->notes,
@@ -253,7 +260,14 @@ class InventoryManager extends Component
 
     public function markAsConsumed(int $id): void
     {
-        $item = FoodItem::where('user_id', auth()->id())->findOrFail($id);
+        $item = FoodItem::where('user_id', auth()->id())
+            ->where('status', 'active')
+            ->find($id);
+
+        if (! $item) {
+            return;
+        }
+
         $item->update([
             'consumed_at' => now(),
             'status' => 'consumed',
@@ -278,7 +292,14 @@ class InventoryManager extends Component
 
     public function markAsWasted(int $id, string $reason = 'Kedaluwarsa/Rusak'): void
     {
-        $item = FoodItem::where('user_id', auth()->id())->findOrFail($id);
+        $item = FoodItem::where('user_id', auth()->id())
+            ->where('status', 'active')
+            ->find($id);
+
+        if (! $item) {
+            return;
+        }
+
         $item->update([
             'consumed_at' => now(),
             'status' => 'wasted',
@@ -303,7 +324,12 @@ class InventoryManager extends Component
 
     public function deleteItem(int $id, FoodPhotoStorageService $photoStorage): void
     {
-        $item = FoodItem::where('user_id', auth()->id())->findOrFail($id);
+        $item = FoodItem::where('user_id', auth()->id())->find($id);
+
+        if (! $item) {
+            return;
+        }
+
         $name = $item->name;
         if ($item->photo_path) {
             $photoStorage->delete($item->photo_path);

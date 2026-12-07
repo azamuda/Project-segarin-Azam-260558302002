@@ -42,6 +42,8 @@ class Login extends Component
      */
     public function authenticate(): void
     {
+        $this->email = Str::lower(trim($this->email));
+
         $credentials = $this->validate([
             'email' => ['required', 'string', 'email'],
             'password' => ['required', 'string'],

@@ -276,7 +276,8 @@
         <div class="px-4 py-4 border-t border-[#E2D9C8] bg-[#E8DFCE]/55">
             <div class="flex items-center justify-between gap-2.5">
                 <div class="flex items-center gap-3 min-w-0">
-                    <div class="w-9 h-9 rounded-full flex items-center justify-center text-xs font-bold text-[#FCFBF7] bg-[#556343] uppercase shrink-0 shadow-xs">
+                    <div class="w-9 h-9 rounded-full flex items-center justify-center text-xs font-bold text-[#FCFBF7] bg-[#556343] uppercase shrink-0 shadow-xs"
+                         x-text="(userName || 'U').slice(0, 2)">
                         {{ substr(auth()->user()->name ?? 'U', 0, 2) }}
                     </div>
                     <div class="min-w-0">

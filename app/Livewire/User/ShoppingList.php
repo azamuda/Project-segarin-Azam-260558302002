@@ -54,7 +54,13 @@ class ShoppingList extends Component
 
     public function startEdit(int $id): void
     {
-        $item = ShoppingItem::where('user_id', auth()->id())->findOrFail($id);
+        $item = ShoppingItem::where('user_id', auth()->id())->find($id);
+
+        if (! $item) {
+            return;
+        }
+
+        $this->resetValidation();
         $this->editingId = $item->id;
         $this->editName = $item->name;
         $this->editCategory = $item->category;
@@ -64,17 +70,29 @@ class ShoppingList extends Component
     public function cancelEdit(): void
     {
         $this->reset(['editingId', 'editName', 'editCategory', 'editQuantity']);
+        $this->resetValidation();
     }
 
     public function updateItem(): void
     {
+        if (! $this->editingId) {
+            return;
+        }
+
         $this->validate([
             'editName' => 'required|string|max:100',
             'editQuantity' => 'required|string|max:50',
             'editCategory' => 'required|string',
         ]);
 
-        $item = ShoppingItem::where('user_id', auth()->id())->findOrFail($this->editingId);
+        $item = ShoppingItem::where('user_id', auth()->id())->find($this->editingId);
+
+        if (! $item) {
+            $this->cancelEdit();
+
+            return;
+        }
+
         $item->update([
             'name' => $this->editName,
             'category' => $this->editCategory,
@@ -87,7 +105,12 @@ class ShoppingList extends Component
 
     public function toggleItem(int $id): void
     {
-        $item = ShoppingItem::where('user_id', auth()->id())->findOrFail($id);
+        $item = ShoppingItem::where('user_id', auth()->id())->find($id);
+
+        if (! $item) {
+            return;
+        }
+
         $item->update([
             'is_purchased' => ! $item->is_purchased,
             'purchased_at' => ! $item->is_purchased ? now() : null,
@@ -97,7 +120,12 @@ class ShoppingList extends Component
 
     public function deleteItem(int $id): void
     {
-        $item = ShoppingItem::where('user_id', auth()->id())->findOrFail($id);
+        $item = ShoppingItem::where('user_id', auth()->id())->find($id);
+
+        if (! $item) {
+            return;
+        }
+
         $item->delete();
         $this->syncAppShell();
         $this->dispatch('notify', message: 'Item belanja telah dihapus.');
@@ -108,7 +136,11 @@ class ShoppingList extends Component
      */
     public function moveToInventory(int $id): void
     {
-        $shopItem = ShoppingItem::where('user_id', auth()->id())->findOrFail($id);
+        $shopItem = ShoppingItem::where('user_id', auth()->id())->find($id);
+
+        if (! $shopItem) {
+            return;
+        }
 
         $this->transferShoppingItemToFood($shopItem);
         $this->syncAppShell();
@@ -147,7 +179,7 @@ class ShoppingList extends Component
             'user_id' => auth()->id(),
             'name' => $shopItem->name,
             'category' => $normalizedCategory,
-            'storage' => FoodItem::defaultStorageForCategory($shopItem->category),
+            'storage' => FoodItem::defaultStorageForCategory($normalizedCategory),
             'quantity' => $qty,
             'unit' => $unit,
             'purchase_date' => now()->toDateString(),

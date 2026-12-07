@@ -453,7 +453,7 @@
                                 <p class="text-[11px] text-[#6B6A62] leading-relaxed">{{ $recipe['reason'] }}</p>
                             </div>
 
-                            <button wire:click="cookRecipe('{{ $recipe['ingredient'] }}')"
+                            <button wire:click="cookRecipe(@js($recipe['ingredient']))"
                                     class="mt-3 w-full py-2 rounded-full text-xs font-semibold text-[#FCFBF7] bg-[#556343] hover:bg-[#445035] transition-all flex items-center justify-center gap-1.5 shadow-xs btn-press">
                                 <span>Eksekusi &amp; Potong Stok</span>
                                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>

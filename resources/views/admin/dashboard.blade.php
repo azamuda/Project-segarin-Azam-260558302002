@@ -542,7 +542,8 @@
                                                 </button>
                                             </form>
                                             <form method="POST" action="{{ route('admin.users.destroy', $u) }}" class="inline"
-                                                  onsubmit="return confirm('Hapus pengguna {{ $u->name }} beserta seluruh data stoknya?');">
+                                                  data-confirm="Hapus pengguna {{ $u->name }} beserta seluruh data stoknya?"
+                                                  onsubmit="return confirm(this.dataset.confirm);">
                                                 @csrf
                                                 @method('DELETE')
                                                 <button type="submit"

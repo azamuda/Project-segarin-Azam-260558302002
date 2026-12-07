@@ -61,6 +61,7 @@
             <div class="w-full sm:w-36">
                 <input type="text" wire:model="quantity" placeholder="Jumlah (1 kg, 2 pack)"
                        class="w-full px-3 py-2.5 text-sm rounded-xl bg-linen border border-line text-ink outline-none focus:border-sage placeholder:text-ink-ghost" />
+                @error('quantity') <span class="text-[11px] text-rose-600 mt-1 block">{{ $message }}</span> @enderror
             </div>
 
             <div class="w-full sm:w-48">

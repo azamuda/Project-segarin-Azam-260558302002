@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\FoodItem;
 use App\Models\FoodUsage;
 use App\Models\User;
+use App\Services\FoodPhotoStorageService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -234,12 +235,20 @@ class AdminDashboardController extends Controller
     }
 
     /**
-     * Hapus akun pengguna.
+     * Hapus akun pengguna beserta foto inventaris terkait.
      */
-    public function destroyUser(User $user): RedirectResponse
+    public function destroyUser(User $user, FoodPhotoStorageService $photoStorage): RedirectResponse
     {
         if ($user->id === auth()->id()) {
             return back()->with('error', 'Anda tidak dapat menghapus akun Anda sendiri.');
+        }
+
+        $photoPaths = $user->foodItems()
+            ->whereNotNull('photo_path')
+            ->pluck('photo_path');
+
+        foreach ($photoPaths as $path) {
+            $photoStorage->delete($path);
         }
 
         $name = $user->name;
