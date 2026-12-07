@@ -9,23 +9,11 @@
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=plus-jakarta-sans:400,500,600,700|playfair-display:500,600,700" rel="stylesheet"/>
 
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @vite(['resources/css/app.css'])
     @livewireStyles
 </head>
 
 @php
-    $sidebarUrgentCount = 0;
-    $sidebarShoppingCount = 0;
-    if (auth()->check()) {
-        $sidebarUrgentCount = \App\Models\FoodItem::where('user_id', auth()->id())
-            ->where('status', 'active')
-            ->where('expiry_date', '<=', now()->addDays(3)->toDateString())
-            ->count();
-        $sidebarShoppingCount = \App\Models\ShoppingItem::where('user_id', auth()->id())
-            ->where('is_purchased', false)
-            ->count();
-    }
-
     $currentPageTitle = match (request()->route()?->getName()) {
         'dashboard' => 'Dashboard Persediaan',
         'inventory' => 'Inventaris Bahan Dapur',
@@ -41,7 +29,7 @@
 @endphp
 
 <body class="h-full font-sans antialiased bg-[#F7F3EB] text-[#2C3026] selection:bg-[#E8D3B0] selection:text-[#2C3026]"
-      x-data="{ sidebarOpen: false, urgentCount: {{ $sidebarUrgentCount }}, shoppingCount: {{ $sidebarShoppingCount }}, userName: @js(auth()->user()->name ?? 'Pengguna') }"
+      x-data="{ sidebarOpen: false, urgentCount: {{ $expiringCount ?? 0 }}, shoppingCount: {{ $pendingShoppingCount ?? 0 }}, userName: @js(auth()->user()->name ?? 'Pengguna') }"
       @shell-sync.window="urgentCount = $event.detail.urgentCount; shoppingCount = $event.detail.shoppingCount; if ($event.detail.userName) userName = $event.detail.userName;">
 <div class="min-h-full flex flex-col lg:flex-row">
 
@@ -72,7 +60,8 @@
                              border border-[#DDD4C6] bg-[#FCFBF7]">v1.0</span>
             </a>
             <button type="button" @click="sidebarOpen = false"
-                    class="lg:hidden p-1.5 text-[#6B6A62] hover:text-[#2C3026] rounded-xl hover:bg-[#E2D9C8]/50 transition-colors">
+                    aria-label="Tutup menu navigasi"
+                    class="lg:hidden p-2 text-[#6B6A62] hover:text-[#2C3026] rounded-xl hover:bg-[#E2D9C8]/50 transition-colors">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
                 </svg>
@@ -119,7 +108,7 @@
                 </div>
                 <span x-show="urgentCount > 0" x-text="urgentCount" x-cloak
                       class="text-[10px] font-bold px-2 py-0.5 rounded-full {{ request()->routeIs('inventory') ? 'bg-[#FCFBF7] text-[#556343]' : 'bg-[#F8EFE0] text-[#9C6B21] border border-[#9C6B21]/20' }}">
-                    {{ $sidebarUrgentCount }}
+                    {{ $expiringCount ?? 0 }}
                 </span>
             </a>
 
@@ -139,7 +128,7 @@
                 </div>
                 <span x-show="shoppingCount > 0" x-text="shoppingCount" x-cloak
                       class="text-[10px] font-bold px-2 py-0.5 rounded-full {{ request()->routeIs('shopping') ? 'bg-[#FCFBF7] text-[#556343]' : 'bg-[#FCFBF7] text-[#6B6A62] border border-[#E5DDD0]' }}">
-                    {{ $sidebarShoppingCount }}
+                    {{ $pendingShoppingCount ?? 0 }}
                 </span>
             </a>
 
@@ -292,7 +281,7 @@
 
                 <form method="POST" action="{{ route('logout') }}" class="shrink-0">
                     @csrf
-                    <button type="submit" title="Keluar dari akun"
+                    <button type="submit" title="Keluar dari akun" aria-label="Keluar dari akun"
                             class="p-2 text-[#6B6A62] hover:text-[#A6443A] rounded-full hover:bg-[#F7E6E4] transition-all duration-150">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75"
@@ -314,16 +303,17 @@
                 {{-- Kiri --}}
                 <div class="flex items-center gap-3 min-w-0">
                     <button type="button" @click="sidebarOpen = true"
+                            aria-label="Buka menu navigasi"
                             class="lg:hidden p-2 rounded-xl text-[#6B6A62] hover:bg-[#EFE8DC] transition-colors">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M4 6h16M4 12h16M4 18h16"/>
                         </svg>
                     </button>
                     <div class="min-w-0 flex items-center gap-3">
                         <div>
-                            <h1 class="text-lg font-serif font-bold text-[#2C3026] leading-tight truncate">
+                            <p class="text-lg font-serif font-bold text-[#2C3026] leading-tight truncate">
                                 {{ $currentPageTitle }}
-                            </h1>
+                            </p>
                             <p class="text-xs text-[#6B6A62] flex items-center gap-1.5">
                                 <span>{{ now()->translatedFormat('l, d F Y') }}</span>
                                 <span class="text-[#B2AFA5] hidden sm:inline">•</span>
@@ -342,9 +332,9 @@
                 {{-- Kanan: Pill Olive "+ Tambah Stok" & Outline Cream "Keluar" --}}
                 <div class="flex items-center gap-2.5">
                     @if(!request()->routeIs('inventory'))
-                        <a href="{{ route('inventory') }}" wire:navigate
+                        <a href="{{ route('inventory', ['create' => 1]) }}" wire:navigate
                            class="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold text-[#FCFBF7] bg-[#556343] hover:bg-[#445035] transition-all shadow-btn btn-press">
-                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
                             </svg>
                             <span>Tambah Stok</span>
@@ -385,13 +375,13 @@
              x-transition:leave="transition ease-in duration-200 transform"
              x-transition:leave-start="translate-y-0 opacity-100"
              x-transition:leave-end="-translate-y-4 opacity-0"
-             class="fixed top-5 right-5 z-50 max-w-sm bg-[#39442B] text-[#F7F3EB] px-4 py-3 rounded-full shadow-raised border border-[#556343] flex items-center gap-3 backdrop-blur-sm"
+             class="fixed top-5 left-4 right-4 sm:left-auto sm:right-5 z-50 sm:max-w-sm bg-[#39442B] text-[#F7F3EB] px-4 py-3 rounded-full shadow-raised border border-[#556343] flex items-center gap-3 backdrop-blur-sm"
              style="display: none;">
             <div class="w-6 h-6 rounded-full bg-[#556343] flex items-center justify-center text-[#FCFBF7] font-bold text-xs shrink-0">
                 ✓
             </div>
-            <span class="text-xs font-semibold text-[#FCFBF7] leading-snug" x-text="message"></span>
-            <button type="button" @click="show = false" class="ml-1 text-[#EFE8DC]/60 hover:text-[#FCFBF7] text-xs shrink-0">✕</button>
+            <span class="text-xs font-semibold text-[#FCFBF7] leading-snug flex-1" x-text="message"></span>
+            <button type="button" @click="show = false" aria-label="Tutup notifikasi" class="ml-1 p-1 text-[#EFE8DC]/60 hover:text-[#FCFBF7] text-xs shrink-0">✕</button>
         </div>
 
         {{-- Konten Halaman --}}

@@ -55,13 +55,16 @@
             @enderror
         </div>
 
-        <div class="flex items-center justify-between pt-1">
+        <div class="flex items-center justify-between gap-2 pt-1">
             <label class="inline-flex items-center gap-2 text-xs font-medium text-[#6B6A62]">
                 <input type="checkbox"
                        wire:model="remember"
                        class="h-4 w-4 rounded border-[#DDD4C6] text-[#556343] focus:ring-[#556343]/30" />
                 <span>Ingat saya di perangkat ini</span>
             </label>
+            <a href="{{ route('password.request') }}" wire:navigate class="text-xs font-semibold text-[#556343] underline decoration-[#556343]/40 underline-offset-4 hover:text-[#39442B]">
+                Lupa kata sandi?
+            </a>
         </div>
 
         <button id="login-submit-btn"
@@ -74,31 +77,33 @@
         </button>
     </form>
 
-    {{-- Demo Quick-Fill --}}
-    <div class="mt-6 border-t border-[#EFE8DC] pt-5">
-        <p class="mb-2.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#6B6A62]">
-            Akses Uji Coba Cepat
-        </p>
-        <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-            <button type="button"
-                    wire:click="fillDemo('demo@segarin.id', 'Akun Keluarga')"
-                    class="rounded-2xl border border-[#E2D9C8] bg-[#EFE8DC] px-3.5 py-2.5 text-left transition-colors hover:border-[#556343]/50 hover:bg-[#E6EFE6]/70">
-                <span class="block text-xs font-bold text-[#2C3026]">Demo User</span>
-                <span class="block text-[11px] text-[#6B6A62]">demo@segarin.id</span>
-            </button>
-            <button type="button"
-                    wire:click="fillDemo('admin@segarin.id', 'Akun Admin')"
-                    class="rounded-2xl border border-[#E2D9C8] bg-[#EFE8DC] px-3.5 py-2.5 text-left transition-colors hover:border-[#556343]/50 hover:bg-[#E6EFE6]/70">
-                <span class="block text-xs font-bold text-[#2C3026]">Demo Admin</span>
-                <span class="block text-[11px] text-[#6B6A62]">admin@segarin.id</span>
-            </button>
-        </div>
-        @if ($demoNotice)
-            <p id="demo-filled-notice" class="mt-2.5 rounded-xl bg-[#E6EFE6] px-3 py-2 text-xs font-medium text-[#3A5A40]">
-                {{ $demoNotice }}
+    @if(app()->environment(['local', 'staging', 'testing']))
+        {{-- Demo Quick-Fill --}}
+        <div class="mt-6 border-t border-[#EFE8DC] pt-5">
+            <p class="mb-2.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#6B6A62]">
+                Akses Uji Coba Cepat
             </p>
-        @endif
-    </div>
+            <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                <button type="button"
+                        wire:click="fillDemo('demo@segarin.id', 'Akun Keluarga')"
+                        class="rounded-2xl border border-[#E2D9C8] bg-[#EFE8DC] px-3.5 py-2.5 text-left transition-colors hover:border-[#556343]/50 hover:bg-[#E6EFE6]/70">
+                    <span class="block text-xs font-bold text-[#2C3026]">Demo User</span>
+                    <span class="block text-[11px] text-[#6B6A62]">demo@segarin.id</span>
+                </button>
+                <button type="button"
+                        wire:click="fillDemo('admin@segarin.id', 'Akun Admin')"
+                        class="rounded-2xl border border-[#E2D9C8] bg-[#EFE8DC] px-3.5 py-2.5 text-left transition-colors hover:border-[#556343]/50 hover:bg-[#E6EFE6]/70">
+                    <span class="block text-xs font-bold text-[#2C3026]">Demo Admin</span>
+                    <span class="block text-[11px] text-[#6B6A62]">admin@segarin.id</span>
+                </button>
+            </div>
+            @if ($demoNotice)
+                <p id="demo-filled-notice" class="mt-2.5 rounded-xl bg-[#E6EFE6] px-3 py-2 text-xs font-medium text-[#3A5A40]">
+                    {{ $demoNotice }}
+                </p>
+            @endif
+        </div>
+    @endif
 
     <p class="mt-6 text-center text-sm text-[#6B6A62]">
         Belum punya akun dapur?

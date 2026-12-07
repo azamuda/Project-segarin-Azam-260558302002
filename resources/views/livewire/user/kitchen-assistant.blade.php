@@ -28,9 +28,9 @@
                     </span>
                 </div>
 
-                <h2 class="font-serif text-2xl sm:text-3xl font-bold text-[#FCFBF7] leading-tight">
+                <h1 class="font-serif text-2xl sm:text-3xl font-bold text-[#FCFBF7] leading-tight">
                     Tanya Asisten Dapur AI
-                </h2>
+                </h1>
                 <p class="text-xs sm:text-sm text-[#EFE8DC]/85 leading-relaxed">
                     Tanyakan apa saja seputar resep masakan favorit, tips memasak &amp; penyimpanan bahan, hingga rekomendasi menu dari isi kulkas Anda agar bebas mubazir.
                 </p>

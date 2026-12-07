@@ -1,4 +1,4 @@
-<div class="space-y-7" wire:poll.5s="pollSensors">
+<div class="space-y-7">
 
     {{-- ── 1. Hero Banner Dashboard (Rounded-3xl + Floating Glassmorphic Suhu) ── --}}
     @if($showKitchenScene)
@@ -18,22 +18,37 @@
                         <span class="w-1.5 h-1.5 rounded-full bg-[#C7D3BA] animate-pulse"></span>
                         Smart Kitchen Monitoring
                     </span>
-                    <h2 class="font-serif text-xl sm:text-2xl lg:text-[1.7rem] font-bold text-[#FCFBF7] leading-tight">
+                    <h1 class="font-serif text-xl sm:text-2xl lg:text-[1.7rem] font-bold text-[#FCFBF7] leading-tight">
                         Dapur Anda Teratur, Makanan Tak Terbuang.
-                    </h2>
+                    </h1>
                     <p class="text-xs text-[#EFE8DC]/90 mt-1.5 leading-relaxed">
                         Pantau kondisi persediaan dapur Anda — Jangan sampai basi sebelum dimakan.
                     </p>
                 </div>
 
-                {{-- Floating Glassmorphism Widget: Panduan Suhu Ideal --}}
-                <div class="w-full md:w-auto md:self-start backdrop-blur-md bg-[#FCFBF7]/90 border border-[#E5DDD0] shadow-raised rounded-2xl p-3.5 sm:p-4 text-[#2C3026] shrink-0">
+                {{-- Floating Glassmorphism Widget: Panduan Suhu Ideal (Client-side Alpine Sensor Simulation) --}}
+                <div x-data="{
+                        temp: {{ $fridgeTemp }},
+                        humidity: {{ $humidity }},
+                        timer: null,
+                        init() {
+                            this.timer = setInterval(() => {
+                                const t = Date.now() / 1000;
+                                this.temp = (3.6 + Math.sin(t / 8) * 0.5).toFixed(1);
+                                this.humidity = Math.round(65 + Math.cos(t / 12) * 4);
+                            }, 5000);
+                        },
+                        destroy() {
+                            if (this.timer) clearInterval(this.timer);
+                        }
+                     }"
+                     class="w-full md:w-auto md:self-start backdrop-blur-md bg-[#FCFBF7]/90 border border-[#E5DDD0] shadow-raised rounded-2xl p-3.5 sm:p-4 text-[#2C3026] shrink-0">
                     <div class="flex items-center justify-between gap-4 mb-2.5 pb-2 border-b border-[#EDE5D8]">
                         <div class="flex items-center gap-2">
                             <span class="w-2 h-2 rounded-full bg-[#3A5A40] animate-pulse"></span>
-                            <h4 class="font-serif font-bold text-xs text-[#2C3026]">Panduan Suhu Ideal</h4>
+                            <h2 class="font-serif font-bold text-xs text-[#2C3026]">Panduan Suhu Ideal</h2>
                         </div>
-                        <button wire:click="toggleKitchenScene" title="Sembunyikan Banner Dapur" class="text-[10px] text-[#6B6A62] hover:text-[#2C3026]">
+                        <button type="button" wire:click="toggleKitchenScene" title="Sembunyikan Banner Dapur" aria-label="Sembunyikan banner dapur" class="p-1 text-[10px] text-[#6B6A62] hover:text-[#2C3026]">
                             ✕
                         </button>
                     </div>
@@ -42,14 +57,14 @@
                         <div class="p-2.5 rounded-xl bg-[#F7F3EB] border border-[#E5DDD0]">
                             <div class="text-[10px] text-[#6B6A62] mb-0.5">Suhu</div>
                             <div class="font-serif text-base font-bold text-[#556343] leading-none">
-                                {{ $fridgeTemp }}°C
+                                <span x-text="temp">{{ $fridgeTemp }}</span>°C
                             </div>
                         </div>
 
                         <div class="p-2.5 rounded-xl bg-[#F7F3EB] border border-[#E5DDD0]">
                             <div class="text-[10px] text-[#6B6A62] mb-0.5">Kelembaban</div>
                             <div class="font-serif text-base font-bold text-[#9C6B21] leading-none">
-                                {{ $humidity }}%
+                                <span x-text="humidity">{{ $humidity }}</span>%
                             </div>
                         </div>
 
@@ -71,9 +86,9 @@
                     <div class="w-5 h-px bg-[#9C6B21]/60"></div>
                     <span class="text-[9px] font-bold uppercase tracking-[0.2em] text-[#9C6B21]">Ringkasan Hari Ini</span>
                 </div>
-                <h2 class="font-serif text-2xl sm:text-3xl font-bold text-[#2C3026] leading-tight">
+                <h1 class="font-serif text-2xl sm:text-3xl font-bold text-[#2C3026] leading-tight">
                     Selamat datang, <span class="text-[#556343]">{{ auth()->user()->name }}</span>.
-                </h2>
+                </h1>
                 <p class="text-sm text-[#6B6A62] mt-1">Pantau kondisi persediaan dapur Anda hari ini — Jangan sampai basi sebelum dimakan.</p>
             </div>
 
@@ -253,86 +268,32 @@
                 {{-- Grid Cards Bahan Makanan --}}
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-5" wire:loading.class="opacity-60 transition-opacity">
                     @forelse($filteredItems as $item)
-                        @php
-                            $condition = $item->condition_status;
-                            $badgeStyle = match($condition) {
-                                'expired' => 'bg-[#F7E6E4] text-[#A6443A]',
-                                'expiring_soon' => 'bg-[#F8EFE0] text-[#9C6B21]',
-                                default => 'bg-[#E6EFE6] text-[#3A5A40]',
-                            };
-                        @endphp
-                        <div wire:key="food-item-{{ $item->id }}"
-                             class="rounded-2xl overflow-hidden border border-[#E5DDD0] bg-[#FCFBF7] shadow-xs hover:shadow-card transition-all flex flex-col justify-between group">
-                            
-                            {{-- Visual Header Card --}}
-                            <div class="p-4 relative h-28 flex flex-col justify-between overflow-hidden"
-                                 style="background: linear-gradient(145deg, {{ $item->card_color }}E6, {{ $item->card_color }});">
-                                @if($item->photo_url)
-                                    <img src="{{ $item->photo_url }}" alt="{{ $item->name }}"
-                                         class="absolute inset-0 w-full h-full object-cover opacity-55 group-hover:scale-105 transition-transform duration-500">
-                                    <div class="absolute inset-0 bg-gradient-to-t from-[#2C3026]/70 via-[#2C3026]/25 to-transparent"></div>
-                                @endif
-                                <div class="relative z-10 flex items-center justify-between gap-2">
-                                    <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-[#FCFBF7]/90 text-[#2C3026] font-mono">
-                                        {{ $item->quantity }} {{ $item->unit }}
-                                    </span>
-                                    <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full {{ $badgeStyle }}">
-                                        {{ $item->status_label }}
-                                    </span>
-                                </div>
-                                <div class="relative z-10 text-[11px] text-[#FCFBF7]/95 flex items-center justify-between gap-1.5">
-                                    <span class="flex items-center gap-1.5 font-medium truncate">
-                                        <svg class="w-3.5 h-3.5 text-[#E8D3B0] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
-                                        </svg>
-                                        <span>{{ $item->storage }}</span>
-                                    </span>
-                                    <span class="text-base leading-none">{{ $item->category_icon }}</span>
-                                </div>
-                            </div>
+                        <x-ui.food-card :item="$item" wireKeyPrefix="food-item">
+                            <x-slot:actions>
+                                <a href="{{ route('recipes', ['search' => $item->name]) }}" wire:navigate
+                                   class="text-xs font-semibold text-[#556343] hover:text-[#445035] transition-colors inline-flex items-center gap-1 whitespace-nowrap">
+                                    <span>Cari Resep</span>
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                                </a>
 
-                            {{-- Body Card --}}
-                            <div class="p-4 flex-1 flex flex-col justify-between bg-[#FCFBF7]">
-                                <div>
-                                    <h4 class="font-serif font-bold text-base text-[#2C3026] group-hover:text-[#556343] transition-colors">
-                                        {{ $item->name }}
-                                    </h4>
-                                    <div class="flex items-center justify-between gap-2 mt-0.5">
-                                        <p class="text-[11px] font-medium text-[#6B6A62]">{{ $item->category }}</p>
-                                        <span class="text-[10px] font-mono text-[#8C8A80]">Exp: {{ $item->expiry_date->format('d M Y') }}</span>
-                                    </div>
-                                    @if($item->notes)
-                                        <p class="text-[11px] text-[#8C8A80] italic mt-1.5 line-clamp-1">"{{ $item->notes }}"</p>
-                                    @endif
-                                </div>
-
-                                {{-- Action Buttons --}}
-                                <div class="mt-4 pt-3 border-t border-[#EDE5D8] flex items-center justify-between gap-2 flex-wrap">
-                                    <a href="{{ route('recipes', ['search' => $item->name]) }}" wire:navigate
-                                       class="text-xs font-semibold text-[#556343] hover:text-[#445035] transition-colors inline-flex items-center gap-1 whitespace-nowrap">
-                                        <span>Cari Resep</span>
-                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
-                                    </a>
-
-                                    <div class="flex items-center gap-1.5">
-                                        @if($condition === 'expired')
-                                            <button wire:click="markAsWasted({{ $item->id }})"
-                                                    wire:confirm="Catat {{ $item->name }} sebagai food waste?"
-                                                    title="Buang (Catat Waste)"
-                                                    class="px-2.5 py-1 rounded-full text-[11px] font-semibold text-[#A6443A] bg-[#F7E6E4] hover:bg-[#F1D5D1] transition-all whitespace-nowrap">
-                                                Buang
-                                            </button>
-                                        @endif
-
-                                        <button wire:click="markAsConsumed({{ $item->id }})"
-                                                class="btn-press px-3 py-1 rounded-full text-[11px] font-semibold text-[#3A5A40] hover:text-[#FCFBF7] bg-[#E6EFE6] hover:bg-[#556343] transition-all inline-flex items-center gap-1 whitespace-nowrap">
-                                            <span>Selesai Diolah</span>
-                                            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M5 13l4 4L19 7"/></svg>
+                                <div class="flex items-center gap-1.5">
+                                    @if($item->condition_status === 'expired')
+                                        <button wire:click="markAsWasted({{ $item->id }})"
+                                                wire:confirm="Catat {{ $item->name }} sebagai food waste?"
+                                                title="Buang (Catat Waste)"
+                                                class="px-2.5 py-1 rounded-full text-[11px] font-semibold text-[#A6443A] bg-[#F7E6E4] hover:bg-[#F1D5D1] transition-all whitespace-nowrap">
+                                            Buang
                                         </button>
-                                    </div>
+                                    @endif
+
+                                    <button wire:click="markAsConsumed({{ $item->id }})"
+                                            class="btn-press px-3 py-1 rounded-full text-[11px] font-semibold text-[#3A5A40] hover:text-[#FCFBF7] bg-[#E6EFE6] hover:bg-[#556343] transition-all inline-flex items-center gap-1 whitespace-nowrap">
+                                        <span>Selesai Diolah</span>
+                                        <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M5 13l4 4L19 7"/></svg>
+                                    </button>
                                 </div>
-                            </div>
-                        </div>
+                            </x-slot:actions>
+                        </x-ui.food-card>
                     @empty
                         @if($totalActive === 0)
                             <div class="col-span-full py-12 px-4 rounded-2xl bg-[#F7F3EB] border border-dashed border-[#DDD4C6] text-center space-y-4">

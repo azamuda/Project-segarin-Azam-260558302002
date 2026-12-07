@@ -4,10 +4,11 @@ namespace App\Livewire\User;
 
 use App\Livewire\Concerns\SyncsAppShell;
 use App\Models\FoodItem;
-use App\Models\FoodUsage;
 use App\Models\ShoppingItem;
+use App\Services\FoodInventoryService;
 use App\Services\FoodPhotoStorageService;
 use Carbon\Carbon;
+use Illuminate\Validation\Rule;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
@@ -63,6 +64,28 @@ class InventoryManager extends Component
     public string $expiryDate = '';
 
     public string $notes = '';
+
+    // State Modal Potong Stok Parsial
+    public bool $showConsumeModal = false;
+
+    public ?int $consumeItemId = null;
+
+    public string $consumeItemName = '';
+
+    public string $consumeItemUnit = 'pcs';
+
+    public float $consumeMaxAmount = 1;
+
+    public string $consumeAmount = '1';
+
+    public string $consumeMode = 'partial'; // partial, all
+
+    public function mount(): void
+    {
+        if (request()->boolean('create')) {
+            $this->openCreateModal();
+        }
+    }
 
     public function updatingSearch(): void
     {
@@ -158,16 +181,16 @@ class InventoryManager extends Component
     public function saveItem(FoodPhotoStorageService $photoStorage): void
     {
         $this->validate([
-            'name' => 'required|string|max:100',
-            'photo' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
-            'itemCategory' => 'required|string',
-            'itemStorage' => 'required|string',
-            'quantity' => 'required|string|max:20',
-            'unit' => 'required|string|max:20',
-            'purchasePrice' => 'nullable|numeric|min:0',
-            'purchaseDate' => 'nullable|date',
-            'expiryDate' => 'required|date',
-            'notes' => 'nullable|string|max:255',
+            'name' => ['required', 'string', 'max:100'],
+            'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'itemCategory' => ['required', 'string', Rule::in(FoodItem::CATEGORIES)],
+            'itemStorage' => ['required', 'string', Rule::in(FoodItem::STORAGE_LOCATIONS)],
+            'quantity' => ['required', 'string', 'max:20'],
+            'unit' => ['required', 'string', 'max:20'],
+            'purchasePrice' => ['nullable', 'numeric', 'min:0'],
+            'purchaseDate' => ['nullable', 'date'],
+            'expiryDate' => ['required', 'date'],
+            'notes' => ['nullable', 'string', 'max:255'],
         ]);
 
         if ($this->photo && ! $photoStorage->canStorePhotos()) {
@@ -258,68 +281,114 @@ class InventoryManager extends Component
         }
     }
 
-    public function markAsConsumed(int $id): void
+    public function openConsumeModal(int $id, FoodInventoryService $inventoryService): void
     {
         $item = FoodItem::where('user_id', auth()->id())
-            ->where('status', 'active')
+            ->active()
             ->find($id);
 
         if (! $item) {
             return;
         }
 
-        $item->update([
-            'consumed_at' => now(),
-            'status' => 'consumed',
-        ]);
+        $parsedQty = $inventoryService->parseNumericQuantity((string) $item->quantity);
+        if ($parsedQty === null || $parsedQty <= 1) {
+            $this->markAsConsumed($id, $inventoryService);
 
-        FoodUsage::create([
-            'user_id' => auth()->id(),
-            'food_item_id' => $item->id,
-            'item_name' => $item->name,
-            'category' => $item->category,
-            'quantity' => $item->quantity,
-            'unit' => $item->unit,
-            'type' => 'consumed',
-            'reason' => 'Diolah dari Inventaris Dapur',
-            'estimated_cost' => $item->purchase_price ?? 0,
-            'used_at' => now(),
-        ]);
+            return;
+        }
 
-        $this->syncAppShell();
-        $this->dispatch('notify', message: "✨ {$item->name} telah berhasil diolah/dikonsumsi!");
+        $this->resetValidation();
+        $this->consumeItemId = $item->id;
+        $this->consumeItemName = $item->name;
+        $this->consumeItemUnit = $item->unit;
+        $this->consumeMaxAmount = $parsedQty;
+        $this->consumeAmount = '1';
+        $this->consumeMode = 'partial';
+        $this->showConsumeModal = true;
     }
 
-    public function markAsWasted(int $id, string $reason = 'Kedaluwarsa/Rusak'): void
+    public function confirmConsume(FoodInventoryService $inventoryService): void
+    {
+        if (! $this->consumeItemId) {
+            return;
+        }
+
+        $item = FoodItem::where('user_id', auth()->id())
+            ->active()
+            ->find($this->consumeItemId);
+
+        if (! $item) {
+            $this->showConsumeModal = false;
+
+            return;
+        }
+
+        if ($this->consumeMode === 'all') {
+            $this->showConsumeModal = false;
+            $this->markAsConsumed($item->id, $inventoryService);
+
+            return;
+        }
+
+        $this->validate([
+            'consumeAmount' => ['required', 'numeric', 'gt:0', 'lte:'.$this->consumeMaxAmount],
+        ], [
+            'consumeAmount.required' => 'Jumlah yang diolah wajib diisi.',
+            'consumeAmount.numeric' => 'Jumlah harus berupa angka.',
+            'consumeAmount.gt' => 'Jumlah minimal lebih dari 0.',
+            'consumeAmount.lte' => 'Jumlah tidak boleh melebihi stok tersedia.',
+        ]);
+
+        $amount = (float) str_replace(',', '.', $this->consumeAmount);
+        $result = $inventoryService->consumeItem($item, $amount, 'Diolah sebagian dari Inventaris Dapur');
+
+        $this->showConsumeModal = false;
+        $this->reset(['consumeItemId', 'consumeItemName', 'consumeAmount']);
+
+        if ($result['processed']) {
+            $this->syncAppShell();
+            $message = $result['fully_consumed']
+                ? "✨ {$item->name} telah habis diolah/dikonsumsi!"
+                : "✨ {$result['used_quantity']} {$item->unit} {$item->name} diolah. Sisa stok: {$result['remaining_quantity']} {$item->unit}.";
+            $this->dispatch('notify', message: $message);
+        }
+    }
+
+    public function markAsConsumed(int $id, FoodInventoryService $inventoryService): void
     {
         $item = FoodItem::where('user_id', auth()->id())
-            ->where('status', 'active')
+            ->active()
             ->find($id);
 
         if (! $item) {
             return;
         }
 
-        $item->update([
-            'consumed_at' => now(),
-            'status' => 'wasted',
-        ]);
+        $result = $inventoryService->consumeItem($item, null, 'Diolah dari Inventaris Dapur');
 
-        FoodUsage::create([
-            'user_id' => auth()->id(),
-            'food_item_id' => $item->id,
-            'item_name' => $item->name,
-            'category' => $item->category,
-            'quantity' => $item->quantity,
-            'unit' => $item->unit,
-            'type' => 'wasted',
-            'reason' => $reason,
-            'estimated_cost' => $item->purchase_price ?? 0,
-            'used_at' => now(),
-        ]);
+        if ($result['processed']) {
+            $this->syncAppShell();
+            $this->dispatch('notify', message: "✨ {$item->name} telah berhasil diolah/dikonsumsi!");
+        }
+    }
 
-        $this->syncAppShell();
-        $this->dispatch('notify', message: "🗑️ {$item->name} dicatat sebagai food waste.");
+    public function markAsWasted(int $id, FoodInventoryService $inventoryService, string $reason = 'Kedaluwarsa/Rusak'): void
+    {
+        $item = FoodItem::where('user_id', auth()->id())
+            ->active()
+            ->find($id);
+
+        if (! $item) {
+            return;
+        }
+
+        $result = $inventoryService->wasteItem($item, null, $reason);
+
+        if ($result['processed']) {
+            $this->syncAppShell();
+            $this->dispatch('notify', message: "🗑️ {$item->name} dicatat sebagai food waste.");
+        }
     }
 
     public function deleteItem(int $id, FoodPhotoStorageService $photoStorage): void
@@ -343,18 +412,15 @@ class InventoryManager extends Component
     {
         $userId = auth()->id();
 
-        $today = now()->toDateString();
-        $threeDaysLater = now()->addDays(3)->toDateString();
-
         $query = FoodItem::query()
             ->where('user_id', $userId)
-            ->where('status', 'active')
+            ->active()
             ->when($this->search, fn ($q) => $q->whereLike('name', "%{$this->search}%"))
             ->when($this->category !== 'all', fn ($q) => $q->where('category', $this->category))
             ->when($this->storage !== 'all', fn ($q) => $q->where('storage', $this->storage))
-            ->when($this->statusFilter === 'safe', fn ($q) => $q->where('expiry_date', '>', $threeDaysLater))
-            ->when($this->statusFilter === 'expiring_soon', fn ($q) => $q->whereBetween('expiry_date', [$today, $threeDaysLater]))
-            ->when($this->statusFilter === 'expired', fn ($q) => $q->where('expiry_date', '<', $today));
+            ->when($this->statusFilter === 'safe', fn ($q) => $q->safe())
+            ->when($this->statusFilter === 'expiring_soon', fn ($q) => $q->expiringSoon())
+            ->when($this->statusFilter === 'expired', fn ($q) => $q->expired());
 
         match ($this->sortBy) {
             'expiry_desc' => $query->orderBy('expiry_date', 'desc'),

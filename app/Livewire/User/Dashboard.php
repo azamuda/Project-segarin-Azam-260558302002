@@ -4,8 +4,8 @@ namespace App\Livewire\User;
 
 use App\Livewire\Concerns\SyncsAppShell;
 use App\Models\FoodItem;
-use App\Models\FoodUsage;
 use App\Models\ShoppingItem;
+use App\Services\FoodInventoryService;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
@@ -36,96 +36,57 @@ class Dashboard extends Component
         $this->showKitchenScene = ! $this->showKitchenScene;
     }
 
-    public function markAsConsumed(int $itemId): void
+    public function markAsConsumed(int $itemId, FoodInventoryService $inventoryService): void
     {
         $item = FoodItem::where('user_id', auth()->id())
-            ->where('status', 'active')
+            ->active()
             ->find($itemId);
 
         if ($item) {
-            $item->update([
-                'consumed_at' => now(),
-                'status' => 'consumed',
-            ]);
+            $result = $inventoryService->consumeItem(
+                $item,
+                null,
+                'Diolah dari Pantauan Inventaris Dashboard'
+            );
 
-            FoodUsage::create([
-                'user_id' => auth()->id(),
-                'food_item_id' => $item->id,
-                'item_name' => $item->name,
-                'category' => $item->category,
-                'quantity' => $item->quantity,
-                'unit' => $item->unit,
-                'type' => 'consumed',
-                'reason' => 'Diolah dari Pantauan Inventaris Dashboard',
-                'estimated_cost' => $item->purchase_price ?? 0,
-                'used_at' => now(),
-            ]);
-
-            $this->syncAppShell();
-            $this->dispatch('notify', message: "✨ {$item->name} berhasil ditandai telah diolah & dicatat!");
+            if ($result['processed']) {
+                $this->syncAppShell();
+                $this->dispatch('notify', message: "✨ {$item->name} berhasil ditandai telah diolah & dicatat!");
+            }
         }
     }
 
-    public function markAsWasted(int $itemId): void
+    public function markAsWasted(int $itemId, FoodInventoryService $inventoryService): void
     {
         $item = FoodItem::where('user_id', auth()->id())
-            ->where('status', 'active')
+            ->active()
             ->find($itemId);
 
         if ($item) {
-            $item->update([
-                'consumed_at' => now(),
-                'status' => 'wasted',
-            ]);
+            $result = $inventoryService->wasteItem(
+                $item,
+                null,
+                'Kedaluwarsa / dibuang dari Dashboard'
+            );
 
-            FoodUsage::create([
-                'user_id' => auth()->id(),
-                'food_item_id' => $item->id,
-                'item_name' => $item->name,
-                'category' => $item->category,
-                'quantity' => $item->quantity,
-                'unit' => $item->unit,
-                'type' => 'wasted',
-                'reason' => 'Kedaluwarsa / dibuang dari Dashboard',
-                'estimated_cost' => $item->purchase_price ?? 0,
-                'used_at' => now(),
-            ]);
-
-            $this->syncAppShell();
-            $this->dispatch('notify', message: "🗑️ {$item->name} dicatat sebagai food waste.");
+            if ($result['processed']) {
+                $this->syncAppShell();
+                $this->dispatch('notify', message: "🗑️ {$item->name} dicatat sebagai food waste.");
+            }
         }
     }
 
-    public function cookRecipe(string $ingredientName): void
+    public function cookRecipe(string $ingredientName, FoodInventoryService $inventoryService): void
     {
-        $item = FoodItem::where('user_id', auth()->id())
-            ->where('status', 'active')
-            ->whereDate('expiry_date', '>=', now()->toDateString())
-            ->whereLike('name', "%{$ingredientName}%")
-            ->orderBy('expiry_date', 'asc')
-            ->first();
+        $deductedNames = $inventoryService->cookIngredients(
+            (int) auth()->id(),
+            [$ingredientName],
+            'Eksekusi Resep Olahan Segera'
+        );
 
-        if ($item) {
-            $item->update([
-                'consumed_at' => now(),
-                'status' => 'consumed',
-            ]);
-
-            FoodUsage::create([
-                'user_id' => auth()->id(),
-                'food_item_id' => $item->id,
-                'item_name' => $item->name,
-                'category' => $item->category,
-                'quantity' => $item->quantity,
-                'unit' => $item->unit,
-                'type' => 'consumed',
-                'reason' => 'Eksekusi Resep Olahan Segera',
-                'estimated_cost' => $item->purchase_price ?? 0,
-                'used_at' => now(),
-            ]);
-
+        if (count($deductedNames) > 0) {
             $this->syncAppShell();
-            $this->dispatch('notify', message: "🍳 Resep dimasak! {$item->name} telah dipotong dari stok dapur.");
+            $this->dispatch('notify', message: "🍳 Resep dimasak! {$deductedNames[0]} telah dipotong dari stok dapur.");
         } else {
             $this->dispatch('notify', message: 'Tidak ada stok layak konsumsi yang cocok untuk resep ini.');
         }
@@ -135,12 +96,12 @@ class Dashboard extends Component
     {
         $userId = auth()->id();
         $allItems = FoodItem::where('user_id', $userId)
-            ->where('status', 'active')
+            ->active()
             ->orderBy('expiry_date', 'asc')
             ->get();
 
-        $safeItems = $allItems->filter(fn ($item) => $item->days_remaining > 3);
-        $expiringItems = $allItems->filter(fn ($item) => $item->days_remaining >= 0 && $item->days_remaining <= 3);
+        $safeItems = $allItems->filter(fn ($item) => $item->days_remaining > FoodItem::EXPIRING_SOON_DAYS);
+        $expiringItems = $allItems->filter(fn ($item) => $item->days_remaining >= 0 && $item->days_remaining <= FoodItem::EXPIRING_SOON_DAYS);
         $expiredItems = $allItems->filter(fn ($item) => $item->days_remaining < 0);
 
         $filteredItems = match ($this->activeFilter) {

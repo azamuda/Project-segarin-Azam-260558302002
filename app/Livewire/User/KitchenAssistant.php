@@ -5,6 +5,7 @@ namespace App\Livewire\User;
 use App\Models\FoodItem;
 use App\Services\KitchenAiService;
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\Facades\RateLimiter;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
@@ -22,7 +23,15 @@ class KitchenAssistant extends Component
 
     public function mount(): void
     {
+        $saved = session($this->sessionKey());
+        if (is_array($saved) && count($saved) > 0) {
+            $this->messages = $saved;
+
+            return;
+        }
+
         $this->initWelcomeMessage();
+        $this->persistMessages();
     }
 
     /**
@@ -37,6 +46,16 @@ class KitchenAssistant extends Component
             'question.min' => 'Pertanyaan minimal terdiri dari 2 karakter.',
             'question.max' => 'Pertanyaan maksimal 500 karakter.',
         ]);
+
+        $throttleKey = 'ai-assistant:'.auth()->id();
+        if (RateLimiter::tooManyAttempts($throttleKey, 15)) {
+            $seconds = RateLimiter::availableIn($throttleKey);
+            $this->dispatch('notify', message: "Terlalu banyak permintaan ke Asisten AI. Silakan tunggu {$seconds} detik lagi.");
+
+            return;
+        }
+
+        RateLimiter::hit($throttleKey, 60);
 
         $cleanQuestion = trim($this->question);
 
@@ -56,7 +75,7 @@ class KitchenAssistant extends Component
         ];
 
         $activeItems = FoodItem::where('user_id', auth()->id())
-            ->where('status', 'active')
+            ->active()
             ->orderBy('expiry_date', 'asc')
             ->get();
 
@@ -69,6 +88,7 @@ class KitchenAssistant extends Component
             'time' => now()->format('H:i'),
         ];
 
+        $this->persistMessages();
         $this->reset('question');
     }
 
@@ -86,8 +106,10 @@ class KitchenAssistant extends Component
      */
     public function clearChat(): void
     {
+        session()->forget($this->sessionKey());
         $this->messages = [];
         $this->initWelcomeMessage();
+        $this->persistMessages();
         $this->reset('question');
         $this->resetValidation();
         $this->dispatch('notify', message: 'Percakapan dengan Asisten Dapur AI telah direset.');
@@ -96,10 +118,10 @@ class KitchenAssistant extends Component
     public function render(): View
     {
         $activeItems = FoodItem::where('user_id', auth()->id())
-            ->where('status', 'active')
+            ->active()
             ->get();
 
-        $urgentCount = $activeItems->filter(fn (FoodItem $item): bool => $item->days_remaining >= 0 && $item->days_remaining <= 3)->count();
+        $urgentCount = $activeItems->filter(fn (FoodItem $item): bool => $item->days_remaining >= 0 && $item->days_remaining <= FoodItem::EXPIRING_SOON_DAYS)->count();
         $expiredCount = $activeItems->filter(fn (FoodItem $item): bool => $item->days_remaining < 0)->count();
 
         $quickPrompts = [
@@ -121,15 +143,15 @@ class KitchenAssistant extends Component
     private function initWelcomeMessage(): void
     {
         $activeItems = FoodItem::where('user_id', auth()->id())
-            ->where('status', 'active')
+            ->active()
             ->get();
 
         $activeCount = $activeItems->count();
-        $urgentCount = $activeItems->filter(fn (FoodItem $item): bool => $item->days_remaining >= 0 && $item->days_remaining <= 3)->count();
+        $urgentCount = $activeItems->filter(fn (FoodItem $item): bool => $item->days_remaining >= 0 && $item->days_remaining <= FoodItem::EXPIRING_SOON_DAYS)->count();
 
         $intro = $activeCount > 0
             ? "Halo! Saya Asisten Dapur SegarIn. Saat ini terdapat {$activeCount} bahan aktif di dapur Anda"
-                .($urgentCount > 0 ? " ({$urgentCount} di antaranya perlu segera diolah dalam 3 hari)." : ' dan semuanya dalam pantauan baik.')
+                .($urgentCount > 0 ? ' ('.$urgentCount.' di antaranya perlu segera diolah dalam '.FoodItem::EXPIRING_SOON_DAYS.' hari).' : ' dan semuanya dalam pantauan baik.')
             : 'Halo! Saya Asisten Dapur SegarIn. Saat ini stok dapur Anda masih kosong, namun Anda tetap bisa bertanya seputar resep hemat dan tips penyimpanan bahan.';
 
         $this->messages[] = [
@@ -138,5 +160,15 @@ class KitchenAssistant extends Component
             'mode_label' => app(KitchenAiService::class)->isLiveAiConfigured() ? 'Gemini AI Siap' : 'Smart Local Engine',
             'time' => now()->format('H:i'),
         ];
+    }
+
+    private function sessionKey(): string
+    {
+        return 'kitchen_assistant_messages_'.auth()->id();
+    }
+
+    private function persistMessages(): void
+    {
+        session([$this->sessionKey() => $this->messages]);
     }
 }

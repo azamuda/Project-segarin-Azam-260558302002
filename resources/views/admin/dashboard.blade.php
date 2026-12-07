@@ -9,7 +9,7 @@
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=plus-jakarta-sans:400,500,600,700|playfair-display:500,600,700" rel="stylesheet"/>
 
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @vite(['resources/css/app.css'])
     @livewireStyles
 </head>
 
@@ -315,7 +315,7 @@
                     </div>
                     <div class="font-serif text-3xl sm:text-4xl font-bold text-[#FCFBF7] leading-none">{{ $activeCount }} <span class="text-sm font-sans font-medium text-[#EFE8DC]/75">bahan</span></div>
                     <div class="text-xs font-semibold text-[#FCFBF7] mt-2">Bahan Aktif Terpantau</div>
-                    <p class="text-[11px] text-[#EFE8DC]/70 mt-0.5 leading-snug">Total {{ $users->count() }} akun · {{ $totalInventory }} riwayat stok</p>
+                    <p class="text-[11px] text-[#EFE8DC]/70 mt-0.5 leading-snug">Total {{ $users->total() }} akun · {{ $totalInventory }} riwayat stok</p>
                 </div>
             </div>
 
@@ -343,22 +343,22 @@
                                 <button type="button" @click="galleryFilter = 'all'"
                                         :class="galleryFilter === 'all' ? 'bg-[#556343] text-[#FCFBF7] shadow-xs' : 'text-[#6B6A62] hover:text-[#2C3026]'"
                                         class="px-3 py-1.5 rounded-full transition-all">
-                                    Semua ({{ $activeCount }})
+                                    Semua ({{ $galleryCounts['all'] }})
                                 </button>
                                 <button type="button" @click="galleryFilter = 'expiring_soon'"
                                         :class="galleryFilter === 'expiring_soon' ? 'bg-[#556343] text-[#FCFBF7] shadow-xs' : 'text-[#6B6A62] hover:text-[#2C3026]'"
                                         class="px-2.5 py-1.5 rounded-full transition-all">
-                                    Segera Olah ({{ $expiringCount }})
+                                    Segera Olah ({{ $galleryCounts['expiring_soon'] }})
                                 </button>
                                 <button type="button" @click="galleryFilter = 'expired'"
                                         :class="galleryFilter === 'expired' ? 'bg-[#556343] text-[#FCFBF7] shadow-xs' : 'text-[#6B6A62] hover:text-[#2C3026]'"
                                         class="px-2.5 py-1.5 rounded-full transition-all">
-                                    Kedaluwarsa ({{ $expiredCount }})
+                                    Kedaluwarsa ({{ $galleryCounts['expired'] }})
                                 </button>
                                 <button type="button" @click="galleryFilter = 'safe'"
                                         :class="galleryFilter === 'safe' ? 'bg-[#556343] text-[#FCFBF7] shadow-xs' : 'text-[#6B6A62] hover:text-[#2C3026]'"
                                         class="px-2.5 py-1.5 rounded-full transition-all">
-                                    Aman ({{ $safeCount }})
+                                    Aman ({{ $galleryCounts['safe'] }})
                                 </button>
                             </div>
                         </div>
@@ -425,25 +425,25 @@
                     </div>
                 </div>
 
-                {{-- Kolom Kanan: Kurasi Resep & Tips Penyimpanan --}}
+                {{-- Kolom Kanan: Katalog Kurasi Resep & Tips Penyimpanan --}}
                 <div class="space-y-4">
                     <div class="p-6 rounded-3xl bg-[#FCFBF7] border border-[#E5DDD0] shadow-card space-y-4">
                         <div class="flex items-center justify-between pb-3 border-b border-[#EDE5D8]">
                             <div>
                                 <span class="text-[9px] font-bold uppercase tracking-[0.2em] text-[#9C6B21]">Manajemen Resep Cerdas</span>
-                                <h3 class="font-serif text-lg font-bold text-[#2C3026] leading-tight">Saran Olahan Segera</h3>
+                                <h3 class="font-serif text-lg font-bold text-[#2C3026] leading-tight">Katalog Kurasi Resep ({{ count($recipes) }})</h3>
                             </div>
                             <span class="text-[10px] font-bold text-[#9C6B21] px-2.5 py-0.5 rounded-full bg-[#F8EFE0]">
                                 Anti-Basi
                             </span>
                         </div>
 
-                        <div class="space-y-3">
+                        <div class="space-y-2.5 max-h-96 overflow-y-auto pr-1">
                             @foreach($recipes as $rec)
                                 <div class="p-3.5 rounded-2xl bg-[#F7F3EB] border border-[#E5DDD0] space-y-1.5">
                                     <div class="flex items-center justify-between gap-2">
                                         <h4 class="font-serif font-bold text-xs text-[#2C3026]">{{ $rec['title'] }}</h4>
-                                        <span class="text-[9px] font-semibold text-[#9C6B21] bg-[#F8EFE0] px-2 py-0.5 rounded-full">
+                                        <span class="text-[9px] font-semibold text-[#9C6B21] bg-[#F8EFE0] px-2 py-0.5 rounded-full shrink-0">
                                             {{ $rec['prep_time'] }}
                                         </span>
                                     </div>
@@ -456,16 +456,21 @@
                         </div>
 
                         <div class="space-y-2.5 pt-3 border-t border-[#EDE5D8]">
-                            <span class="text-[9px] font-bold uppercase tracking-[0.2em] text-[#556343] block">Manajemen Tips Penyimpanan</span>
-                            @foreach($storageTips as $tip)
-                                <div class="p-3.5 rounded-2xl bg-[#39442B] text-[#F7F3EB] border border-[#4B583A] text-xs">
-                                    <div class="flex items-center justify-between gap-2 mb-1">
-                                        <span class="font-bold text-[#E8D3B0]">{{ $tip['title'] }}</span>
-                                        <span class="text-[9px] px-2 py-0.5 rounded-full bg-[#2B3420]/70 text-[#EFE8DC]">{{ $tip['priority'] }}</span>
+                            <div>
+                                <span class="text-[9px] font-bold uppercase tracking-[0.2em] text-[#556343] block">Manajemen Tips Penyimpanan</span>
+                                <h4 class="font-serif text-base font-bold text-[#2C3026]">Katalog Kurasi Tips ({{ count($storageTips) }})</h4>
+                            </div>
+                            <div class="space-y-2.5 max-h-80 overflow-y-auto pr-1">
+                                @foreach($storageTips as $tip)
+                                    <div class="p-3.5 rounded-2xl bg-[#39442B] text-[#F7F3EB] border border-[#4B583A] text-xs">
+                                        <div class="flex items-center justify-between gap-2 mb-1">
+                                            <span class="font-bold text-[#E8D3B0]">{{ $tip['title'] }}</span>
+                                            <span class="text-[9px] px-2 py-0.5 rounded-full bg-[#2B3420]/70 text-[#EFE8DC] shrink-0">{{ $tip['priority'] }}</span>
+                                        </div>
+                                        <p class="text-[11px] text-[#EFE8DC]/85 leading-relaxed">{{ $tip['summary'] }}</p>
                                     </div>
-                                    <p class="text-[11px] text-[#EFE8DC]/85 leading-relaxed">{{ $tip['summary'] }}</p>
-                                </div>
-                            @endforeach
+                                @endforeach
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -473,7 +478,7 @@
             </div>
 
             {{-- ── 4. Manajemen Pengguna Terdaftar ─────────────────────────── --}}
-            <div id="manajemen-pengguna" x-data="{ userQuery: '' }" class="p-6 rounded-3xl bg-[#FCFBF7] border border-[#E5DDD0] shadow-card space-y-5">
+            <div id="manajemen-pengguna" x-data="{ userQuery: @js($userSearch) }" class="p-6 rounded-3xl bg-[#FCFBF7] border border-[#E5DDD0] shadow-card space-y-5">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[#EDE5D8]">
                     <div>
                         <span class="text-[9px] font-bold uppercase tracking-[0.2em] text-[#556343]">Otoritas Pengguna</span>
@@ -481,10 +486,23 @@
                         <p class="text-xs text-[#6B6A62] mt-0.5">Kelola hak akses dan pantau keaktifan dapur pengguna terdaftar.</p>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
-                        <input type="text" x-model="userQuery" placeholder="Cari nama / email..."
-                               class="px-3.5 py-2 text-xs rounded-xl bg-[#F7F3EB] border border-[#DDD4C6] text-[#2C3026] placeholder:text-[#B2AFA5] outline-none focus:border-[#556343] focus:ring-2 focus:ring-[#556343]/15" />
+                        <form method="GET" action="{{ route('admin.dashboard') }}#manajemen-pengguna" class="flex items-center gap-1.5">
+                            <input type="text" name="user_search" x-model="userQuery" value="{{ $userSearch }}" placeholder="Cari nama / email..."
+                                   aria-label="Cari nama atau email pengguna"
+                                   class="px-3.5 py-2 text-xs rounded-xl bg-[#F7F3EB] border border-[#DDD4C6] text-[#2C3026] placeholder:text-[#B2AFA5] outline-none focus:border-[#556343] focus:ring-2 focus:ring-[#556343]/15" />
+                            <button type="submit"
+                                    class="px-3 py-2 text-xs font-semibold rounded-xl bg-[#556343] text-[#FCFBF7] hover:bg-[#445035] transition-colors">
+                                Cari
+                            </button>
+                            @if($userSearch !== '')
+                                <a href="{{ route('admin.dashboard') }}#manajemen-pengguna"
+                                   class="px-2.5 py-2 text-xs font-semibold rounded-xl border border-[#DDD4C6] text-[#6B6A62] hover:text-[#2C3026]">
+                                    Reset
+                                </a>
+                            @endif
+                        </form>
                         <span class="text-xs font-semibold px-3.5 py-2 rounded-full bg-[#EFE8DC] border border-[#E2D9C8] text-[#2C3026]">
-                            Total {{ $users->count() }} Pengguna
+                            Total {{ $users->total() }} Pengguna
                         </span>
                     </div>
                 </div>
@@ -536,6 +554,7 @@
                                         @if($u->id !== auth()->id())
                                             <form method="POST" action="{{ route('admin.users.toggle-role', $u) }}" class="inline">
                                                 @csrf
+                                                @method('PATCH')
                                                 <button type="submit"
                                                         class="px-3 py-1 rounded-full text-[11px] font-semibold transition-all border border-[#DDD4C6] bg-[#F7F3EB] hover:bg-[#EFE8DC] text-[#2C3026]">
                                                     Ubah ke {{ $u->isAdmin() ? 'User' : 'Admin' }}
@@ -560,14 +579,20 @@
                         </tbody>
                     </table>
                 </div>
+
+                @if($users->hasPages())
+                    <div class="pt-3 border-t border-[#EDE5D8]">
+                        {{ $users->links() }}
+                    </div>
+                @endif
             </div>
 
-            {{-- ── 5. Data Master Kategori Bahan Makanan ──────────────────── --}}
+            {{-- ── 5. Katalog Kurasi Kategori Makanan ──────────────────── --}}
             <div id="kategori-master" class="p-6 rounded-3xl bg-[#FCFBF7] border border-[#E5DDD0] shadow-card space-y-4">
                 <div class="flex items-center justify-between pb-3 border-b border-[#EDE5D8]">
                     <div>
-                        <span class="text-[9px] font-bold uppercase tracking-[0.2em] text-[#9C6B21]">Struktur Taksonomi</span>
-                        <h3 class="font-serif text-xl font-bold text-[#2C3026]">Manajemen Kategori Makanan</h3>
+                        <span class="text-[9px] font-bold uppercase tracking-[0.2em] text-[#9C6B21]">Manajemen Kategori Makanan</span>
+                        <h3 class="font-serif text-xl font-bold text-[#2C3026]">Katalog Kurasi Kategori Makanan ({{ count($categories) }})</h3>
                     </div>
                 </div>
 

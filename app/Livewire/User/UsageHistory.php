@@ -5,7 +5,8 @@ namespace App\Livewire\User;
 use App\Livewire\Concerns\SyncsAppShell;
 use App\Models\FoodItem;
 use App\Models\FoodUsage;
-use Illuminate\Support\Facades\DB;
+use App\Services\FoodInventoryService;
+use Carbon\Carbon;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
@@ -95,7 +96,7 @@ class UsageHistory extends Component
         $this->showModal = true;
     }
 
-    public function saveUsage(): void
+    public function saveUsage(FoodInventoryService $inventoryService): void
     {
         $this->validate([
             'itemName' => 'required|string|max:100',
@@ -108,33 +109,38 @@ class UsageHistory extends Component
             'usedDate' => 'required|date',
         ]);
 
-        DB::transaction(function () {
-            $linkedItem = $this->selectedFoodItemId
-                ? FoodItem::where('user_id', auth()->id())
-                    ->where('status', 'active')
-                    ->find($this->selectedFoodItemId)
-                : null;
+        $linkedItem = $this->selectedFoodItemId
+            ? FoodItem::where('user_id', auth()->id())
+                ->active()
+                ->find($this->selectedFoodItemId)
+            : null;
 
+        $usedAt = Carbon::parse($this->usedDate.' '.now()->format('H:i:s'));
+        $reason = $this->reason ?: ($this->type === 'consumed' ? 'Diolah untuk makanan keluarga' : 'Kedaluwarsa atau rusak');
+        $overrideCost = is_numeric($this->estimatedCost) ? (float) $this->estimatedCost : null;
+
+        if ($linkedItem) {
+            $deductAmount = $inventoryService->parseNumericQuantity($this->quantity);
+
+            if ($this->type === 'consumed') {
+                $inventoryService->consumeItem($linkedItem, $deductAmount, $reason, $usedAt, $overrideCost);
+            } else {
+                $inventoryService->wasteItem($linkedItem, $deductAmount, $reason, $usedAt, $overrideCost);
+            }
+        } else {
             FoodUsage::create([
                 'user_id' => auth()->id(),
-                'food_item_id' => $linkedItem?->id,
+                'food_item_id' => null,
                 'item_name' => $this->itemName,
                 'category' => FoodItem::normalizeCategory($this->category),
                 'quantity' => $this->quantity,
                 'unit' => $this->unit,
                 'type' => $this->type,
-                'reason' => $this->reason ?: ($this->type === 'consumed' ? 'Diolah untuk makanan keluarga' : 'Kedaluwarsa atau rusak'),
-                'estimated_cost' => is_numeric($this->estimatedCost) ? (float) $this->estimatedCost : 0.0,
-                'used_at' => $this->usedDate.' '.now()->format('H:i:s'),
+                'reason' => $reason,
+                'estimated_cost' => $overrideCost ?? 0.0,
+                'used_at' => $usedAt,
             ]);
-
-            if ($linkedItem) {
-                $linkedItem->update([
-                    'consumed_at' => now(),
-                    'status' => $this->type === 'consumed' ? 'consumed' : 'wasted',
-                ]);
-            }
-        });
+        }
 
         $this->syncAppShell();
         $this->showModal = false;
@@ -171,7 +177,10 @@ class UsageHistory extends Component
         $totalWasted = FoodUsage::where('user_id', $userId)->where('type', 'wasted')->count();
         $totalLoss = FoodUsage::where('user_id', $userId)->where('type', 'wasted')->sum('estimated_cost');
 
-        $activeInventory = FoodItem::where('user_id', $userId)->where('status', 'active')->get();
+        $activeInventory = FoodItem::where('user_id', $userId)
+            ->active()
+            ->orderBy('expiry_date', 'asc')
+            ->get();
 
         return view('livewire.user.usage-history', [
             'usages' => $usages,

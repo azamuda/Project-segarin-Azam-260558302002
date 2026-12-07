@@ -73,22 +73,26 @@ class WasteStatistics extends Component
             ];
         })->sortByDesc(fn ($row) => $row['consumed'] + $row['wasted'])->values();
 
-        // 3. Tren Mingguan / Bulanan
+        // 3. Tren 7 Hari Terakhir (1 query GROUP BY menggantikan 14 query loop)
+        $sevenDaysAgo = now()->subDays(6)->startOfDay();
+        $dailyAggregates = FoodUsage::where('user_id', $userId)
+            ->where('used_at', '>=', $sevenDaysAgo)
+            ->selectRaw('DATE(used_at) as day, type, COUNT(*) as total_count, SUM(estimated_cost) as total_cost')
+            ->groupByRaw('DATE(used_at), type')
+            ->get()
+            ->groupBy('day');
+
         $recentDays = collect();
         for ($i = 6; $i >= 0; $i--) {
             $d = now()->subDays($i);
-            $dayName = $d->translatedFormat('D');
-            $cCount = FoodUsage::where('user_id', $userId)
-                ->where('type', 'consumed')
-                ->whereDate('used_at', $d->toDateString())
-                ->count();
-            $wCount = FoodUsage::where('user_id', $userId)
-                ->where('type', 'wasted')
-                ->whereDate('used_at', $d->toDateString())
-                ->count();
+            $dateKey = $d->toDateString();
+            $dayRows = $dailyAggregates->get($dateKey, collect());
+
+            $cCount = (int) ($dayRows->firstWhere('type', 'consumed')->total_count ?? 0);
+            $wCount = (int) ($dayRows->firstWhere('type', 'wasted')->total_count ?? 0);
 
             $recentDays->push([
-                'day' => $dayName,
+                'day' => $d->translatedFormat('D'),
                 'date' => $d->format('d/m'),
                 'consumed' => $cCount,
                 'wasted' => $wCount,

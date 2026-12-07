@@ -53,12 +53,15 @@
                     </h3>
                 </div>
 
+                @php
+                    $anchorBase = request()->routeIs('home') ? '' : route('home');
+                @endphp
                 <ul class="space-y-2.5 text-sm">
                     @foreach([
-                        '#beranda' => 'Beranda',
-                        '#fitur' => 'Fitur Inventaris',
-                        '#cara-kerja' => 'Cara Kerja',
-                        '#tentang' => 'Tentang SegarIn',
+                        $anchorBase.'#beranda' => 'Beranda',
+                        $anchorBase.'#fitur' => 'Fitur Inventaris',
+                        $anchorBase.'#cara-kerja' => 'Cara Kerja',
+                        $anchorBase.'#tentang' => 'Tentang SegarIn',
                     ] as $href => $label)
                     <li>
                         <a href="{{ $href }}"

@@ -9,7 +9,7 @@
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=plus-jakarta-sans:400,500,600,700|playfair-display:500,600,700,700i" rel="stylesheet"/>
 
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @vite(['resources/css/app.css'])
 </head>
 <body class="min-h-full font-sans antialiased bg-[#F7F3EB] text-[#2C3026] flex flex-col justify-between selection:bg-[#E6EFE6] selection:text-[#39442B]">
 

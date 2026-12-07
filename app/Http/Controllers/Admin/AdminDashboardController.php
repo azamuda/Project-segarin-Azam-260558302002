@@ -24,10 +24,10 @@ class AdminDashboardController extends Controller
         $regularUsers = User::where('role', 'user')->count();
 
         $totalInventory = FoodItem::count();
-        $activeInventory = FoodItem::where('status', 'active')->get();
+        $activeInventory = FoodItem::active()->get();
 
-        $safeCount = $activeInventory->filter(fn ($item) => $item->days_remaining > 3)->count();
-        $expiringCount = $activeInventory->filter(fn ($item) => $item->days_remaining >= 0 && $item->days_remaining <= 3)->count();
+        $safeCount = $activeInventory->filter(fn ($item) => $item->days_remaining > FoodItem::EXPIRING_SOON_DAYS)->count();
+        $expiringCount = $activeInventory->filter(fn ($item) => $item->days_remaining >= 0 && $item->days_remaining <= FoodItem::EXPIRING_SOON_DAYS)->count();
         $expiredCount = $activeInventory->filter(fn ($item) => $item->days_remaining < 0)->count();
         $activeCount = $activeInventory->count();
         $freshRate = $activeCount > 0
@@ -37,6 +37,11 @@ class AdminDashboardController extends Controller
         $totalUsages = FoodUsage::count();
         $totalWasted = FoodUsage::where('type', 'wasted')->count();
         $totalLoss = FoodUsage::where('type', 'wasted')->sum('estimated_cost');
+
+        // 2. Katalog Terpusat dari config/segarin.php (sinkron 100% dengan halaman User)
+        $catalogRecipes = config('segarin.recipes', []);
+        $catalogTips = config('segarin.storage_tips', []);
+        $catalogCategories = config('segarin.categories', []);
 
         $systemStats = [
             'total_users' => [
@@ -52,152 +57,70 @@ class AdminDashboardController extends Controller
                 'badge' => 'Aktif di Seluruh Dapur',
             ],
             'total_recipes' => [
-                'count' => 8,
+                'count' => count($catalogRecipes),
                 'title' => 'Resep Olahan Cerdas',
                 'description' => 'Panduan olahan anti-food-waste terverifikasi',
                 'badge' => 'Kurasi Admin',
             ],
             'storage_tips' => [
-                'count' => 7,
+                'count' => count($catalogTips),
                 'title' => 'Panduan Preservasi',
                 'description' => 'Pedoman penyimpanan di kulkas, freezer & pantry',
                 'badge' => 'Edukasi Terbit',
             ],
         ];
 
-        // 2. Data Manajemen Kategori Bahan Makanan (hitung dari stok aktif)
-        $categories = [
-            [
-                'id' => 1,
-                'name' => 'Sayuran',
-                'slug' => 'sayuran',
-                'icon' => '🥬',
-                'items_count' => FoodItem::where('status', 'active')->whereLike('category', '%Sayur%')->count(),
-                'default_storage' => 'Kulkas Bawah / Crisper Box',
-                'avg_shelf_life' => '4 - 7 Hari',
-                'status' => 'Aktif',
-            ],
-            [
-                'id' => 2,
-                'name' => 'Buah-buahan',
-                'slug' => 'buah',
-                'icon' => '🍎',
-                'items_count' => FoodItem::where('status', 'active')->whereLike('category', '%Buah%')->count(),
-                'default_storage' => 'Crisper Box / Suhu Ruang',
-                'avg_shelf_life' => '5 - 10 Hari',
-                'status' => 'Aktif',
-            ],
-            [
-                'id' => 3,
-                'name' => 'Daging & Ikan',
-                'slug' => 'daging',
-                'icon' => '🥩',
-                'items_count' => FoodItem::where('status', 'active')->where(function ($q) {
-                    $q->whereLike('category', '%Daging%')->orWhereLike('category', '%Ikan%');
-                })->count(),
-                'default_storage' => 'Freezer (-18°C)',
-                'avg_shelf_life' => '1 - 3 Bulan',
-                'status' => 'Aktif',
-            ],
-            [
-                'id' => 4,
-                'name' => 'Susu dan produk olahan',
-                'slug' => 'susu',
-                'icon' => '🥛',
-                'items_count' => FoodItem::where('status', 'active')->whereLike('category', '%Susu%')->count(),
-                'default_storage' => 'Rak Tengah Kulkas (1-4°C)',
-                'avg_shelf_life' => '5 - 14 Hari',
-                'status' => 'Aktif',
-            ],
-            [
-                'id' => 5,
-                'name' => 'Telur & Protein',
-                'slug' => 'protein',
-                'icon' => '🥚',
-                'items_count' => FoodItem::where('status', 'active')->where(function ($q) {
-                    $q->whereLike('category', '%Telur%')->orWhereLike('category', '%Protein%');
-                })->count(),
-                'default_storage' => 'Pantry Rak 2 / Rak Sejuk',
-                'avg_shelf_life' => '14 - 21 Hari',
-                'status' => 'Aktif',
-            ],
-            [
-                'id' => 6,
-                'name' => 'Bumbu dapur',
-                'slug' => 'bumbu',
-                'icon' => '🧄',
-                'items_count' => FoodItem::where('status', 'active')->whereLike('category', '%Bumbu%')->count(),
-                'default_storage' => 'Rak dapur / Wadah Kedap',
-                'avg_shelf_life' => '30 - 90 Hari',
-                'status' => 'Aktif',
-            ],
+        $categoryCounts = $activeInventory
+            ->groupBy(fn (FoodItem $item): string => FoodItem::normalizeCategory((string) $item->category))
+            ->map(fn ($group): int => $group->count());
+
+        $categories = collect($catalogCategories)->map(function (array $cat) use ($categoryCounts): array {
+            $cat['items_count'] = (int) ($categoryCounts[$cat['name']] ?? 0);
+
+            return $cat;
+        })->all();
+
+        $recipes = collect($catalogRecipes)->map(function (array $rec): array {
+            return [
+                'title' => $rec['title'],
+                'category' => $rec['category'],
+                'prep_time' => $rec['prep_time'],
+                'difficulty' => $rec['difficulty'],
+                'target_ingredients' => implode(', ', $rec['matched_ingredients'] ?? []),
+            ];
+        })->all();
+
+        $storageTips = collect($catalogTips)->map(function (array $tip): array {
+            return [
+                'title' => $tip['title'],
+                'target_category' => $tip['category_label'],
+                'priority' => $tip['priority'] ?? 'Standar',
+                'summary' => $tip['do'],
+            ];
+        })->all();
+
+        // 3. Galeri Item Aktif & Hitungan Tab Filter yang Konsisten dengan Item di Galeri
+        $galleryItems = FoodItem::with('user')->active()->orderBy('expiry_date', 'asc')->take(12)->get();
+
+        $galleryCounts = [
+            'all' => $galleryItems->count(),
+            'safe' => $galleryItems->filter(fn (FoodItem $item): bool => $item->condition_status === 'safe')->count(),
+            'expiring_soon' => $galleryItems->filter(fn (FoodItem $item): bool => $item->condition_status === 'expiring_soon')->count(),
+            'expired' => $galleryItems->filter(fn (FoodItem $item): bool => $item->condition_status === 'expired')->count(),
         ];
 
-        // 3. Resep Unggulan
-        $recipes = [
-            [
-                'title' => 'Tumis Bayam Bawang Putih Kilat',
-                'category' => 'Sayuran',
-                'prep_time' => '10 Menit',
-                'difficulty' => 'Mudah',
-                'target_ingredients' => 'Bayam Hijau, Bawang Putih',
-            ],
-            [
-                'title' => 'Sup Dada Ayam Sayur Bening',
-                'category' => 'Daging',
-                'prep_time' => '25 Menit',
-                'difficulty' => 'Sedang',
-                'target_ingredients' => 'Dada Ayam, Wortel',
-            ],
-            [
-                'title' => 'Sambal Tomat Ceri Goreng',
-                'category' => 'Buah & Bumbu',
-                'prep_time' => '15 Menit',
-                'difficulty' => 'Mudah',
-                'target_ingredients' => 'Tomat Ceri, Cabai Rawit',
-            ],
-            [
-                'title' => 'Orak-Arik Telur Sayur Praktis',
-                'category' => 'Telur & Protein',
-                'prep_time' => '12 Menit',
-                'difficulty' => 'Mudah',
-                'target_ingredients' => 'Telur Ayam, Wortel Parut',
-            ],
-        ];
-
-        // 4. Tips Penyimpanan Terkurasi
-        $storageTips = [
-            [
-                'title' => 'Bungkus Sayuran Daun dengan Tisu Dapur',
-                'target_category' => 'Sayuran',
-                'priority' => 'Tinggi',
-                'summary' => 'Serap kelembapan berlebih di Crisper Box agar daun hijau tidak cepat berlendir.',
-            ],
-            [
-                'title' => 'Pisahkan Buah Penghasil Gas Etilen',
-                'target_category' => 'Buah-buahan',
-                'priority' => 'Penting',
-                'summary' => 'Jauhkan pisang dan apel dari sayuran hijau untuk mencegah pelayuan dini.',
-            ],
-            [
-                'title' => 'Portioning Daging Sebelum Masuk Freezer',
-                'target_category' => 'Daging & Ikan',
-                'priority' => 'Sangat Penting',
-                'summary' => 'Bagi daging ke porsi sekali masak agar tidak mencairkan-membekukan ulang stok.',
-            ],
-            [
-                'title' => 'Jangan Simpan Susu di Pintu Kulkas',
-                'target_category' => 'Susu dan produk olahan',
-                'priority' => 'Standar',
-                'summary' => 'Taruh produk susu di rak tengah bersuhu stabil (1–4°C), bukan di pintu kulkas.',
-            ],
-        ];
-
-        // 5. Sample Item Aktif Seluruh Platform untuk Galeri
-        $galleryItems = FoodItem::with('user')->where('status', 'active')->orderBy('expiry_date', 'asc')->take(12)->get();
-
-        // 6. Data Pengguna
-        $users = User::withCount(['foodItems', 'usages'])->latest()->get();
+        // 4. Data Pengguna dengan Pencarian & Paginasi
+        $userSearch = trim((string) $request->query('user_search', ''));
+        $users = User::withCount(['foodItems', 'usages'])
+            ->when($userSearch !== '', function ($query) use ($userSearch) {
+                $query->where(function ($sub) use ($userSearch) {
+                    $sub->whereLike('name', "%{$userSearch}%")
+                        ->orWhereLike('email', "%{$userSearch}%");
+                });
+            })
+            ->latest()
+            ->paginate(15)
+            ->withQueryString();
 
         return view('admin.dashboard', [
             'admin' => $request->user(),
@@ -206,7 +129,9 @@ class AdminDashboardController extends Controller
             'recipes' => $recipes,
             'storageTips' => $storageTips,
             'galleryItems' => $galleryItems,
+            'galleryCounts' => $galleryCounts,
             'users' => $users,
+            'userSearch' => $userSearch,
             'safeCount' => $safeCount,
             'expiringCount' => $expiringCount,
             'expiredCount' => $expiredCount,

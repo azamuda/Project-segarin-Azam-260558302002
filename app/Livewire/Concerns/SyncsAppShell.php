@@ -19,8 +19,8 @@ trait SyncsAppShell
         }
 
         $urgentCount = FoodItem::where('user_id', $user->id)
-            ->where('status', 'active')
-            ->where('expiry_date', '<=', now()->addDays(3)->toDateString())
+            ->active()
+            ->whereDate('expiry_date', '<=', now()->addDays(FoodItem::EXPIRING_SOON_DAYS)->toDateString())
             ->count();
 
         $shoppingCount = ShoppingItem::where('user_id', $user->id)

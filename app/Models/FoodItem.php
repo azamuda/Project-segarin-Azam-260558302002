@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Services\FoodPhotoStorageService;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -13,6 +14,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class FoodItem extends Model
 {
     use HasFactory;
+
+    public const EXPIRING_SOON_DAYS = 3;
 
     public const CATEGORIES = [
         'Sayuran',
@@ -75,6 +78,42 @@ class FoodItem extends Model
     }
 
     /**
+     * Batasi query pada bahan makanan yang masih aktif di dapur.
+     */
+    public function scopeActive(Builder $query): Builder
+    {
+        return $query->where('status', 'active');
+    }
+
+    /**
+     * Batasi query pada bahan makanan yang sudah melewati tanggal kedaluwarsa.
+     */
+    public function scopeExpired(Builder $query): Builder
+    {
+        return $query->whereDate('expiry_date', '<', now()->toDateString());
+    }
+
+    /**
+     * Batasi query pada bahan makanan yang akan kedaluwarsa dalam rentang hari mendesak.
+     */
+    public function scopeExpiringSoon(Builder $query): Builder
+    {
+        $today = now()->toDateString();
+        $threshold = now()->addDays(self::EXPIRING_SOON_DAYS)->toDateString();
+
+        return $query->whereDate('expiry_date', '>=', $today)
+            ->whereDate('expiry_date', '<=', $threshold);
+    }
+
+    /**
+     * Batasi query pada bahan makanan yang masih aman lebih dari rentang hari mendesak.
+     */
+    public function scopeSafe(Builder $query): Builder
+    {
+        return $query->whereDate('expiry_date', '>', now()->addDays(self::EXPIRING_SOON_DAYS)->toDateString());
+    }
+
+    /**
      * URL publik foto bahan makanan (mendukung storage lokal maupun URL eksternal Supabase).
      */
     protected function photoUrl(): Attribute
@@ -113,7 +152,7 @@ class FoodItem extends Model
                 if ($days < 0) {
                     return 'expired';
                 }
-                if ($days <= 3) {
+                if ($days <= self::EXPIRING_SOON_DAYS) {
                     return 'expiring_soon';
                 }
 
@@ -141,7 +180,7 @@ class FoodItem extends Model
                 if ($days === 1) {
                     return 'Besok Kedaluwarsa';
                 }
-                if ($days <= 3) {
+                if ($days <= self::EXPIRING_SOON_DAYS) {
                     return "Segera Olah ({$days} hari lagi)";
                 }
 

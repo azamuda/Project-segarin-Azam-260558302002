@@ -2,8 +2,10 @@
 
 use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Http\Controllers\Auth\LogoutController;
+use App\Livewire\Auth\ForgotPassword;
 use App\Livewire\Auth\Login;
 use App\Livewire\Auth\Register;
+use App\Livewire\Auth\ResetPassword;
 use App\Livewire\User\Dashboard;
 use App\Livewire\User\InventoryManager;
 use App\Livewire\User\KitchenAssistant;
@@ -28,6 +30,8 @@ Route::get('/', function () {
 Route::middleware('guest')->group(function () {
     Route::get('/login', Login::class)->name('login');
     Route::get('/register', Register::class)->name('register');
+    Route::get('/forgot-password', ForgotPassword::class)->name('password.request');
+    Route::get('/reset-password/{token}', ResetPassword::class)->name('password.reset');
 });
 
 /**
@@ -51,8 +55,13 @@ Route::middleware('auth')->group(function () {
      * Rute khusus Administrator (dilindungi middleware 'admin').
      */
     Route::middleware('admin')->prefix('admin')->name('admin.')->group(function () {
+        Route::redirect('/', '/admin/dashboard');
         Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
-        Route::post('/users/{user}/toggle-role', [AdminDashboardController::class, 'toggleUserRole'])->name('users.toggle-role');
-        Route::delete('/users/{user}', [AdminDashboardController::class, 'destroyUser'])->name('users.destroy');
+        Route::match(['post', 'patch'], '/users/{user}/toggle-role', [AdminDashboardController::class, 'toggleUserRole'])
+            ->whereNumber('user')
+            ->name('users.toggle-role');
+        Route::delete('/users/{user}', [AdminDashboardController::class, 'destroyUser'])
+            ->whereNumber('user')
+            ->name('users.destroy');
     });
 });

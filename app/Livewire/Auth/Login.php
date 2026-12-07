@@ -29,6 +29,8 @@ class Login extends Component
      */
     public function fillDemo(string $email, string $roleLabel): void
     {
+        abort_unless(app()->environment(['local', 'staging', 'testing']), 403);
+
         $this->email = $email;
         $this->password = 'password123';
         $this->demoNotice = "{$roleLabel} ({$email}) siap digunakan. Klik Masuk ke SegarIn.";
