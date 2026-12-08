@@ -301,28 +301,28 @@
             <div class="px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
 
                 {{-- Kiri --}}
-                <div class="flex items-center gap-3 min-w-0">
+                <div class="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
                     <button type="button" @click="sidebarOpen = true"
                             aria-label="Buka menu navigasi"
-                            class="lg:hidden p-2 rounded-xl text-[#6B6A62] hover:bg-[#EFE8DC] transition-colors">
+                            class="lg:hidden shrink-0 p-2 rounded-xl text-[#6B6A62] hover:bg-[#EFE8DC] transition-colors">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M4 6h16M4 12h16M4 18h16"/>
                         </svg>
                     </button>
-                    <div class="min-w-0 flex items-center gap-3">
-                        <div>
-                            <p class="text-lg font-serif font-bold text-[#2C3026] leading-tight truncate">
+                    <div class="min-w-0 flex-1 flex items-center gap-3">
+                        <div class="min-w-0 flex-1">
+                            <p class="text-base sm:text-lg font-serif font-bold text-[#2C3026] leading-tight truncate">
                                 {{ $currentPageTitle }}
                             </p>
-                            <p class="text-xs text-[#6B6A62] flex items-center gap-1.5">
-                                <span>{{ now()->translatedFormat('l, d F Y') }}</span>
-                                <span class="text-[#B2AFA5] hidden sm:inline">•</span>
-                                <span class="text-xs font-medium text-[#556343] hidden sm:inline" x-text="userName">{{ auth()->user()->name }}</span>
+                            <p class="text-[11px] sm:text-xs text-[#6B6A62] flex items-center gap-1.5 min-w-0">
+                                <span class="truncate">{{ now()->translatedFormat('l, d F Y') }}</span>
+                                <span class="text-[#B2AFA5] hidden sm:inline shrink-0">•</span>
+                                <span class="text-xs font-medium text-[#556343] hidden sm:inline truncate" x-text="userName">{{ auth()->user()->name }}</span>
                             </p>
                         </div>
 
                         {{-- Soft Earthy Role Pill --}}
-                        <span class="hidden md:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider {{ auth()->user()->isAdmin() ? 'bg-[#F8EFE0] text-[#9C6B21] border border-[#9C6B21]/20' : 'bg-[#E6EFE6] text-[#3A5A40] border border-[#3A5A40]/20' }}">
+                        <span class="hidden md:inline-flex shrink-0 items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider {{ auth()->user()->isAdmin() ? 'bg-[#F8EFE0] text-[#9C6B21] border border-[#9C6B21]/20' : 'bg-[#E6EFE6] text-[#3A5A40] border border-[#3A5A40]/20' }}">
                             <span class="w-1.5 h-1.5 rounded-full {{ auth()->user()->isAdmin() ? 'bg-[#9C6B21]' : 'bg-[#3A5A40]' }}"></span>
                             <span>{{ strtoupper(auth()->user()->role ?? 'USER') }}</span>
                         </span>
@@ -330,7 +330,7 @@
                 </div>
 
                 {{-- Kanan: Pill Olive "+ Tambah Stok" & Outline Cream "Keluar" --}}
-                <div class="flex items-center gap-2.5">
+                <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
                     @if(!request()->routeIs('inventory'))
                         <a href="{{ route('inventory', ['create' => 1]) }}" wire:navigate
                            class="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold text-[#FCFBF7] bg-[#556343] hover:bg-[#445035] transition-all shadow-btn btn-press">

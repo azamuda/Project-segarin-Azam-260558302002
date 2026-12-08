@@ -104,4 +104,66 @@
 
     </div>
 
+    {{-- ── 4. Preferensi Pengingat Proaktif Kedaluwarsa ────────────────────── --}}
+    <div class="p-6 rounded-3xl bg-[#FCFBF7] border border-[#E5DDD0] shadow-card space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#EDE5D8]">
+            <div>
+                <span class="text-[9px] font-bold uppercase tracking-[0.2em] text-[#556343]">Notifikasi Otomatis</span>
+                <h3 class="font-serif text-base font-bold text-[#2C3026]">Pengingat Proaktif Kedaluwarsa</h3>
+                <p class="text-xs text-[#6B6A62] mt-0.5">
+                    Terima ringkasan email harian setiap pukul 07:30 WIB untuk bahan yang mendekati atau melewati kedaluwarsa.
+                </p>
+            </div>
+            <span class="inline-flex self-start sm:self-auto items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold {{ $urgentPreviewCount > 0 ? 'bg-[#F8EFE0] text-[#9C6B21] border border-[#9C6B21]/20' : 'bg-[#E6EFE6] text-[#3A5A40] border border-[#3A5A40]/20' }}">
+                {{ $urgentPreviewCount }} bahan dalam pantauan (H-{{ $expiryReminderDays }})
+            </span>
+        </div>
+
+        <form wire:submit.prevent="updateReminderPreferences" class="space-y-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
+                <label for="profile-expiry-enabled" class="flex items-start gap-3 p-3.5 rounded-2xl bg-[#F7F3EB] border border-[#E5DDD0] cursor-pointer">
+                    <input id="profile-expiry-enabled" type="checkbox" wire:model="expiryRemindersEnabled"
+                           class="mt-0.5 h-4 w-4 rounded border-[#DDD4C6] text-[#556343] focus:ring-[#556343]">
+                    <div>
+                        <span class="block text-xs font-semibold text-[#2C3026]">Aktifkan pengingat email harian</span>
+                        <span class="block text-[11px] text-[#6B6A62] mt-0.5">Kirim ringkasan otomatis bila ada bahan perlu segera diolah.</span>
+                    </div>
+                </label>
+
+                <div>
+                    <label for="profile-expiry-days" class="block text-xs font-semibold text-[#2C3026] mb-1.5">Ingatkan Sebelum Kedaluwarsa</label>
+                    <select id="profile-expiry-days" wire:model.live="expiryReminderDays"
+                            class="w-full text-xs rounded-xl bg-[#F7F3EB] border border-[#DDD4C6] px-3.5 py-2.5 text-[#2C3026] outline-none focus:border-[#556343]">
+                        @foreach($allowedReminderDays as $dayOption)
+                            <option value="{{ $dayOption }}">{{ $dayOption }} hari sebelum kedaluwarsa (H-{{ $dayOption }})</option>
+                        @endforeach
+                    </select>
+                    @error('expiryReminderDays') <span class="text-[10px] text-[#A6443A] mt-1 block">{{ $message }}</span> @enderror
+                </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2">
+                <p class="text-[11px] text-[#8C8A80]">
+                    @if($user->last_expiry_reminded_at)
+                        Pengingat terakhir dikirim: {{ $user->last_expiry_reminded_at->translatedFormat('d M Y, H:i') }} WIB
+                    @else
+                        Belum pernah mengirim ringkasan email pengingat.
+                    @endif
+                </p>
+
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <button type="button" wire:click="sendReminderNow" wire:loading.attr="disabled"
+                            class="px-4 py-2.5 rounded-full text-xs font-semibold text-[#2C3026] bg-[#EFE8DC] hover:bg-[#E5DDD0] border border-[#E2D9C8] transition-all disabled:opacity-60">
+                        <span wire:loading.remove wire:target="sendReminderNow">Kirim Ringkasan Sekarang</span>
+                        <span wire:loading wire:target="sendReminderNow">Mengirim...</span>
+                    </button>
+                    <button type="submit"
+                            class="btn-press px-5 py-2.5 rounded-full text-xs font-semibold text-[#FCFBF7] bg-[#556343] hover:bg-[#445035] shadow-btn transition-all">
+                        Simpan Preferensi
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+
 </div>

@@ -99,14 +99,14 @@ class UsageHistory extends Component
     public function saveUsage(FoodInventoryService $inventoryService): void
     {
         $this->validate([
-            'itemName' => 'required|string|max:100',
-            'category' => 'required|string',
-            'quantity' => 'required|string|max:20',
-            'unit' => 'required|string|max:20',
-            'type' => 'required|in:consumed,wasted',
-            'reason' => 'nullable|string|max:255',
-            'estimatedCost' => 'nullable|numeric|min:0',
-            'usedDate' => 'required|date',
+            'itemName' => ['required', 'string', 'max:100'],
+            'category' => ['required', 'string', 'max:100'],
+            'quantity' => ['required', 'string', 'max:20'],
+            'unit' => ['required', 'string', 'max:20'],
+            'type' => ['required', 'in:consumed,wasted'],
+            'reason' => ['nullable', 'string', 'max:255'],
+            'estimatedCost' => ['nullable', 'numeric', 'min:0'],
+            'usedDate' => ['required', 'date'],
         ]);
 
         $linkedItem = $this->selectedFoodItemId
@@ -162,9 +162,10 @@ class UsageHistory extends Component
     public function render()
     {
         $userId = auth()->id();
+        $cleanSearch = mb_substr(trim($this->search), 0, 100);
 
         $query = FoodUsage::where('user_id', $userId)
-            ->when($this->search, fn ($q) => $q->whereLike('item_name', "%{$this->search}%"))
+            ->when($cleanSearch !== '', fn ($q) => $q->whereLike('item_name', "%{$cleanSearch}%"))
             ->when($this->typeFilter !== 'all', fn ($q) => $q->where('type', $this->typeFilter))
             ->when($this->timeRange === '7_days', fn ($q) => $q->where('used_at', '>=', now()->subDays(7)))
             ->when($this->timeRange === '30_days', fn ($q) => $q->where('used_at', '>=', now()->subDays(30)))

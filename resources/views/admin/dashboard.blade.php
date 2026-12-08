@@ -160,25 +160,34 @@
         {{-- Topbar Warm Cream --}}
         <header class="sticky top-0 z-30 bg-[#F7F3EB]/92 backdrop-blur-md border-b border-[#E5DDD0]">
             <div class="px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-                <div class="flex items-center gap-3 min-w-0">
+                <div class="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
                     <button type="button" @click="sidebarOpen = true"
                             aria-label="Buka menu navigasi admin"
-                            class="lg:hidden p-2 rounded-xl text-[#6B6A62] hover:bg-[#EFE8DC] transition-colors">
+                            class="lg:hidden shrink-0 p-2 rounded-xl text-[#6B6A62] hover:bg-[#EFE8DC] transition-colors">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
                         </svg>
                     </button>
-                    <div>
-                        <h1 class="text-lg font-serif font-bold text-[#2C3026] leading-tight truncate">
+                    <div class="min-w-0 flex-1">
+                        <h1 class="text-base sm:text-lg font-serif font-bold text-[#2C3026] leading-tight truncate">
                             Panel Kontrol Administrator
                         </h1>
-                        <p class="text-xs text-[#6B6A62]">
+                        <p class="text-[11px] sm:text-xs text-[#6B6A62] truncate">
                             {{ now()->translatedFormat('l, d F Y') }} • {{ $admin->name }}
                         </p>
                     </div>
                 </div>
 
-                <div class="flex items-center gap-2.5">
+                <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
+                    <a href="{{ route('admin.reports.usage.csv') }}"
+                       aria-label="Ekspor CSV"
+                       class="inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-full text-xs font-semibold text-[#2C3026] bg-[#EFE8DC] hover:bg-[#E5DDD0] border border-[#E2D9C8] transition-colors shadow-xs">
+                        <svg class="w-3.5 h-3.5 text-[#556343]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                        </svg>
+                        <span><span class="hidden sm:inline">Ekspor </span>CSV</span>
+                    </a>
+
                     <a href="{{ route('dashboard') }}"
                        class="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold text-[#FCFBF7] bg-[#556343] hover:bg-[#445035] transition-colors shadow-btn">
                         <span>Buka Dashboard Dapur</span>
@@ -214,6 +223,17 @@
                 <div class="flex items-center gap-3 rounded-2xl p-4 text-xs font-semibold text-[#A6443A] bg-[#F7E6E4] border border-[#A6443A]/20">
                     <span>✕</span>
                     <span>{{ session('error') }}</span>
+                </div>
+            @endif
+
+            @if($errors->any())
+                <div class="rounded-2xl p-4 text-xs text-[#A6443A] bg-[#F7E6E4] border border-[#A6443A]/20 space-y-1">
+                    <p class="font-semibold">Periksa kembali data katalog yang Anda kirimkan:</p>
+                    <ul class="list-disc list-inside space-y-0.5">
+                        @foreach($errors->all() as $err)
+                            <li>{{ $err }}</li>
+                        @endforeach
+                    </ul>
                 </div>
             @endif
 
@@ -430,19 +450,21 @@
                 {{-- Kolom Kanan: Katalog Kurasi Resep & Tips Penyimpanan --}}
                 <div class="space-y-4">
                     <div class="p-6 rounded-3xl bg-[#FCFBF7] border border-[#E5DDD0] shadow-card space-y-4">
-                        <div class="flex items-center justify-between pb-3 border-b border-[#EDE5D8]">
+                        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#EDE5D8]">
                             <div>
                                 <span class="text-[9px] font-bold uppercase tracking-[0.2em] text-[#9C6B21]">Manajemen Resep Cerdas</span>
                                 <h3 class="font-serif text-lg font-bold text-[#2C3026] leading-tight">Katalog Kurasi Resep ({{ count($recipes) }})</h3>
                             </div>
-                            <span class="text-[10px] font-bold text-[#9C6B21] px-2.5 py-0.5 rounded-full bg-[#F8EFE0]">
-                                Anti-Basi
-                            </span>
+                            <button type="button"
+                                    @click="$dispatch('open-recipe-modal', { mode: 'create' })"
+                                    class="btn-press inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-[11px] font-semibold text-[#FCFBF7] bg-[#556343] hover:bg-[#445035] transition-colors shadow-xs">
+                                <span>+ Tambah Resep</span>
+                            </button>
                         </div>
 
                         <div class="space-y-2.5 max-h-96 overflow-y-auto pr-1">
-                            @foreach($recipes as $rec)
-                                <div class="p-3.5 rounded-2xl bg-[#F7F3EB] border border-[#E5DDD0] space-y-1.5">
+                            @forelse($recipes as $rec)
+                                <div class="p-3.5 rounded-2xl bg-[#F7F3EB] border border-[#E5DDD0] space-y-2">
                                     <div class="flex items-center justify-between gap-2">
                                         <h4 class="font-serif font-bold text-xs text-[#2C3026]">{{ $rec['title'] }}</h4>
                                         <span class="text-[9px] font-semibold text-[#9C6B21] bg-[#F8EFE0] px-2 py-0.5 rounded-full shrink-0">
@@ -450,28 +472,83 @@
                                         </span>
                                     </div>
                                     <p class="text-[11px] text-[#6B6A62]">Bahan utama: {{ $rec['target_ingredients'] }}</p>
-                                    <span class="inline-block text-[10px] text-[#3A5A40] font-semibold bg-[#E6EFE6] px-2 py-0.5 rounded-full">
-                                        Tingkat: {{ $rec['difficulty'] }}
-                                    </span>
+                                    <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                                        <span class="inline-block text-[10px] text-[#3A5A40] font-semibold bg-[#E6EFE6] px-2 py-0.5 rounded-full">
+                                            {{ $rec['category'] }} · {{ $rec['difficulty'] }}
+                                        </span>
+                                        @if(($rec['id'] ?? 0) > 0)
+                                            <div class="flex items-center gap-1.5">
+                                                <button type="button"
+                                                        @click="$dispatch('open-recipe-modal', @js(['mode' => 'edit', 'recipe' => $rec]))"
+                                                        class="px-2.5 py-1 rounded-full text-[10px] font-semibold border border-[#DDD4C6] bg-[#FCFBF7] hover:bg-[#EFE8DC] text-[#2C3026] transition-colors">
+                                                    Edit
+                                                </button>
+                                                <form method="POST"
+                                                      action="{{ route('admin.recipes.destroy', $rec['id']) }}"
+                                                      data-confirm="Hapus resep {{ $rec['title'] }} dari katalog?"
+                                                      onsubmit="return confirm(this.dataset.confirm);"
+                                                      class="inline">
+                                                    @csrf
+                                                    @method('DELETE')
+                                                    <button type="submit"
+                                                            class="px-2.5 py-1 rounded-full text-[10px] font-semibold bg-[#F7E6E4] hover:bg-[#F0D5D2] text-[#A6443A] transition-colors">
+                                                        Hapus
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        @endif
+                                    </div>
                                 </div>
-                            @endforeach
+                            @empty
+                                <p class="py-6 text-center text-xs text-[#8C8A80]">Belum ada resep kurasi di katalog.</p>
+                            @endforelse
                         </div>
 
                         <div class="space-y-2.5 pt-3 border-t border-[#EDE5D8]">
-                            <div>
-                                <span class="text-[9px] font-bold uppercase tracking-[0.2em] text-[#556343] block">Manajemen Tips Penyimpanan</span>
-                                <h4 class="font-serif text-base font-bold text-[#2C3026]">Katalog Kurasi Tips ({{ count($storageTips) }})</h4>
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div>
+                                    <span class="text-[9px] font-bold uppercase tracking-[0.2em] text-[#556343] block">Manajemen Tips Penyimpanan</span>
+                                    <h4 class="font-serif text-base font-bold text-[#2C3026]">Katalog Kurasi Tips ({{ count($storageTips) }})</h4>
+                                </div>
+                                <button type="button"
+                                        @click="$dispatch('open-tip-modal', { mode: 'create' })"
+                                        class="btn-press inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-[11px] font-semibold text-[#2C3026] bg-[#EFE8DC] hover:bg-[#E5DDD0] border border-[#E2D9C8] transition-colors">
+                                    <span>+ Tambah Tips</span>
+                                </button>
                             </div>
                             <div class="space-y-2.5 max-h-80 overflow-y-auto pr-1">
-                                @foreach($storageTips as $tip)
-                                    <div class="p-3.5 rounded-2xl bg-[#39442B] text-[#F7F3EB] border border-[#4B583A] text-xs">
-                                        <div class="flex items-center justify-between gap-2 mb-1">
+                                @forelse($storageTips as $tip)
+                                    <div class="p-3.5 rounded-2xl bg-[#39442B] text-[#F7F3EB] border border-[#4B583A] text-xs space-y-2">
+                                        <div class="flex items-center justify-between gap-2">
                                             <span class="font-bold text-[#E8D3B0]">{{ $tip['title'] }}</span>
                                             <span class="text-[9px] px-2 py-0.5 rounded-full bg-[#2B3420]/70 text-[#EFE8DC] shrink-0">{{ $tip['priority'] }}</span>
                                         </div>
                                         <p class="text-[11px] text-[#EFE8DC]/85 leading-relaxed">{{ $tip['summary'] }}</p>
+                                        @if(($tip['id'] ?? 0) > 0)
+                                            <div class="flex items-center justify-end gap-1.5 pt-1">
+                                                <button type="button"
+                                                        @click="$dispatch('open-tip-modal', @js(['mode' => 'edit', 'tip' => $tip]))"
+                                                        class="px-2.5 py-1 rounded-full text-[10px] font-semibold bg-[#4B583A] hover:bg-[#556343] text-[#FCFBF7] transition-colors">
+                                                    Edit
+                                                </button>
+                                                <form method="POST"
+                                                      action="{{ route('admin.tips.destroy', $tip['id']) }}"
+                                                      data-confirm="Hapus tips {{ $tip['title'] }} dari katalog?"
+                                                      onsubmit="return confirm(this.dataset.confirm);"
+                                                      class="inline">
+                                                    @csrf
+                                                    @method('DELETE')
+                                                    <button type="submit"
+                                                            class="px-2.5 py-1 rounded-full text-[10px] font-semibold bg-[#F7E6E4]/90 hover:bg-[#F7E6E4] text-[#A6443A] transition-colors">
+                                                        Hapus
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        @endif
                                     </div>
-                                @endforeach
+                                @empty
+                                    <p class="py-6 text-center text-xs text-[#8C8A80]">Belum ada panduan tips penyimpanan.</p>
+                                @endforelse
                             </div>
                         </div>
                     </div>
@@ -621,6 +698,308 @@
             <x-footer />
 
         </main>
+    </div>
+</div>
+
+{{-- ── Modal CRUD Resep Kurasi Admin ────────────────────────────────────── --}}
+<div x-data="{
+        open: false,
+        isEdit: false,
+        formAction: '{{ route('admin.recipes.store') }}',
+        title: '',
+        category: 'Sayuran',
+        prep_time: '15 Menit',
+        difficulty: 'Mudah',
+        keyword: '',
+        ingredients: '',
+        description: '',
+        steps: '',
+        openModal(payload) {
+            this.isEdit = payload?.mode === 'edit' && payload?.recipe?.id;
+            if (this.isEdit) {
+                const r = payload.recipe;
+                this.formAction = '{{ url('/admin/recipes') }}/' + r.id;
+                this.title = r.title ?? '';
+                this.category = r.category ?? 'Sayuran';
+                this.prep_time = r.prep_time ?? '15 Menit';
+                this.difficulty = r.difficulty ?? 'Mudah';
+                this.keyword = r.keyword ?? '';
+                this.ingredients = Array.isArray(r.matched_ingredients) ? r.matched_ingredients.join(', ') : (r.target_ingredients ?? '');
+                this.description = r.description ?? '';
+                this.steps = Array.isArray(r.steps) ? r.steps.join('\n') : '';
+            } else {
+                this.formAction = '{{ route('admin.recipes.store') }}';
+                this.title = '';
+                this.category = 'Sayuran';
+                this.prep_time = '15 Menit';
+                this.difficulty = 'Mudah';
+                this.keyword = '';
+                this.ingredients = '';
+                this.description = '';
+                this.steps = '';
+            }
+            this.open = true;
+            this.$nextTick(() => {
+                const el = this.$el.querySelector('input:not([type=hidden]), select, textarea, button');
+                if (el) el.focus();
+            });
+        }
+     }"
+     @open-recipe-modal.window="openModal($event.detail)"
+     @keydown.escape.window="if (open) open = false"
+     @keydown.tab="
+        if (!open) return;
+        const focusables = Array.from($el.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]):not([type=hidden]), select:not([disabled]), textarea:not([disabled]), [tabindex]')).filter(el => el.offsetParent !== null && el.tabIndex !== -1);
+        if (focusables.length === 0) { $event.preventDefault(); return; }
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if ($event.shiftKey && (document.activeElement === first || !$el.contains(document.activeElement))) {
+            $event.preventDefault();
+            last.focus();
+        } else if (!$event.shiftKey && (document.activeElement === last || !$el.contains(document.activeElement))) {
+            $event.preventDefault();
+            first.focus();
+        }
+     "
+     x-show="open"
+     role="dialog"
+     aria-modal="true"
+     aria-labelledby="admin-recipe-modal-title"
+     class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#39442B]/60 backdrop-blur-xs"
+     style="display: none;">
+    <div @click.outside="open = false" class="w-full max-w-lg bg-[#FCFBF7] rounded-3xl border border-[#E5DDD0] shadow-raised overflow-hidden max-h-[90vh] flex flex-col">
+        <div class="px-6 py-4 bg-[#556343] text-[#FCFBF7] flex items-center justify-between border-b border-[#FCFBF7]/10 shrink-0">
+            <h3 id="admin-recipe-modal-title" class="font-serif font-bold text-lg" x-text="isEdit ? 'Ubah Resep Kurasi' : 'Tambah Resep Kurasi'"></h3>
+            <button type="button" @click="open = false" aria-label="Tutup modal resep" class="p-2 -mr-2 rounded-full text-[#FCFBF7]/80 hover:text-[#FCFBF7] hover:bg-[#FCFBF7]/10 transition-colors">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+            </button>
+        </div>
+
+        <form :action="formAction" method="POST" class="p-6 space-y-4 overflow-y-auto flex-1 text-xs">
+            @csrf
+            <template x-if="isEdit">
+                <input type="hidden" name="_method" value="PATCH">
+            </template>
+
+            <div>
+                <label for="admin-recipe-title" class="block font-semibold text-[#2C3026] mb-1">Judul Resep</label>
+                <input id="admin-recipe-title" type="text" name="title" x-model="title" required maxlength="150"
+                       placeholder="Misal: Tumis Kangkung Terasi"
+                       class="w-full rounded-xl bg-[#F7F3EB] border border-[#DDD4C6] px-3.5 py-2.5 text-[#2C3026] outline-none focus:border-[#556343]" />
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                    <label for="admin-recipe-category" class="block font-semibold text-[#2C3026] mb-1">Kategori Menu</label>
+                    <input id="admin-recipe-category" type="text" name="category" x-model="category" required maxlength="80"
+                           placeholder="Sayuran / Protein Nabati"
+                           class="w-full rounded-xl bg-[#F7F3EB] border border-[#DDD4C6] px-3 py-2.5 text-[#2C3026] outline-none focus:border-[#556343]" />
+                </div>
+                <div>
+                    <label for="admin-recipe-prep" class="block font-semibold text-[#2C3026] mb-1">Waktu Masak</label>
+                    <input id="admin-recipe-prep" type="text" name="prep_time" x-model="prep_time" required maxlength="50"
+                           placeholder="15 Menit"
+                           class="w-full rounded-xl bg-[#F7F3EB] border border-[#DDD4C6] px-3 py-2.5 text-[#2C3026] outline-none focus:border-[#556343]" />
+                </div>
+                <div>
+                    <label for="admin-recipe-difficulty" class="block font-semibold text-[#2C3026] mb-1">Tingkat Kesulitan</label>
+                    <select id="admin-recipe-difficulty" name="difficulty" x-model="difficulty" required
+                            class="w-full rounded-xl bg-[#F7F3EB] border border-[#DDD4C6] px-3 py-2.5 text-[#2C3026] outline-none focus:border-[#556343]">
+                        @foreach($recipeDifficulties as $diff)
+                            <option value="{{ $diff }}">{{ $diff }}</option>
+                        @endforeach
+                    </select>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                    <label for="admin-recipe-ingredients" class="block font-semibold text-[#2C3026] mb-1">Bahan Utama (pisahkan dengan koma)</label>
+                    <input id="admin-recipe-ingredients" type="text" name="ingredients" x-model="ingredients" required maxlength="1000"
+                           placeholder="Bayam, Bawang Putih"
+                           class="w-full rounded-xl bg-[#F7F3EB] border border-[#DDD4C6] px-3.5 py-2.5 text-[#2C3026] outline-none focus:border-[#556343]" />
+                </div>
+                <div>
+                    <label for="admin-recipe-keyword" class="block font-semibold text-[#2C3026] mb-1">Kata Kunci Utama (Opsional)</label>
+                    <input id="admin-recipe-keyword" type="text" name="keyword" x-model="keyword" maxlength="80"
+                           placeholder="Bayam"
+                           class="w-full rounded-xl bg-[#F7F3EB] border border-[#DDD4C6] px-3.5 py-2.5 text-[#2C3026] outline-none focus:border-[#556343]" />
+                </div>
+            </div>
+
+            <div>
+                <label for="admin-recipe-description" class="block font-semibold text-[#2C3026] mb-1">Deskripsi Singkat</label>
+                <textarea id="admin-recipe-description" name="description" x-model="description" rows="2" required maxlength="600"
+                          placeholder="Penjelasan manfaat resep untuk menyelamatkan bahan..."
+                          class="w-full rounded-xl bg-[#F7F3EB] border border-[#DDD4C6] px-3.5 py-2.5 text-[#2C3026] outline-none focus:border-[#556343]"></textarea>
+            </div>
+
+            <div>
+                <label for="admin-recipe-steps" class="block font-semibold text-[#2C3026] mb-1">Langkah Memasak (1 baris per langkah)</label>
+                <textarea id="admin-recipe-steps" name="steps" x-model="steps" rows="4" required maxlength="3000"
+                          placeholder="Panaskan minyak zaitun&#10;Tumis bawang putih hingga harum"
+                          class="w-full rounded-xl bg-[#F7F3EB] border border-[#DDD4C6] px-3.5 py-2.5 text-[#2C3026] outline-none focus:border-[#556343]"></textarea>
+            </div>
+
+            <div class="pt-3 flex items-center justify-end gap-2 border-t border-[#EDE5D8]">
+                <button type="button" @click="open = false" class="px-4 py-2 rounded-full font-semibold text-[#6B6A62] hover:text-[#2C3026]">Batal</button>
+                <button type="submit" class="btn-press px-5 py-2.5 rounded-full font-semibold text-[#FCFBF7] bg-[#556343] hover:bg-[#445035] shadow-btn">
+                    <span x-text="isEdit ? 'Simpan Perubahan' : 'Simpan Resep'"></span>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{{-- ── Modal CRUD Tips Penyimpanan Admin ────────────────────────────────── --}}
+<div x-data="{
+        open: false,
+        isEdit: false,
+        formAction: '{{ route('admin.tips.store') }}',
+        title: '',
+        category: 'sayuran',
+        storage: '',
+        duration: '',
+        priority: 'Standar',
+        temp: '',
+        do_guidance: '',
+        dont_guidance: '',
+        openModal(payload) {
+            this.isEdit = payload?.mode === 'edit' && payload?.tip?.id;
+            if (this.isEdit) {
+                const t = payload.tip;
+                this.formAction = '{{ url('/admin/tips') }}/' + t.id;
+                this.title = t.title ?? '';
+                this.category = t.category ?? 'sayuran';
+                this.storage = t.storage ?? '';
+                this.duration = t.duration ?? '';
+                this.priority = t.priority ?? 'Standar';
+                this.temp = t.temp ?? '';
+                this.do_guidance = t.do_guidance ?? '';
+                this.dont_guidance = t.dont_guidance ?? '';
+            } else {
+                this.formAction = '{{ route('admin.tips.store') }}';
+                this.title = '';
+                this.category = 'sayuran';
+                this.storage = 'Crisper Box';
+                this.duration = '5 - 7 Hari';
+                this.priority = 'Standar';
+                this.temp = '2°C - 5°C';
+                this.do_guidance = '';
+                this.dont_guidance = '';
+            }
+            this.open = true;
+            this.$nextTick(() => {
+                const el = this.$el.querySelector('input:not([type=hidden]), select, textarea, button');
+                if (el) el.focus();
+            });
+        }
+     }"
+     @open-tip-modal.window="openModal($event.detail)"
+     @keydown.escape.window="if (open) open = false"
+     @keydown.tab="
+        if (!open) return;
+        const focusables = Array.from($el.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]):not([type=hidden]), select:not([disabled]), textarea:not([disabled]), [tabindex]')).filter(el => el.offsetParent !== null && el.tabIndex !== -1);
+        if (focusables.length === 0) { $event.preventDefault(); return; }
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if ($event.shiftKey && (document.activeElement === first || !$el.contains(document.activeElement))) {
+            $event.preventDefault();
+            last.focus();
+        } else if (!$event.shiftKey && (document.activeElement === last || !$el.contains(document.activeElement))) {
+            $event.preventDefault();
+            first.focus();
+        }
+     "
+     x-show="open"
+     role="dialog"
+     aria-modal="true"
+     aria-labelledby="admin-tip-modal-title"
+     class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#39442B]/60 backdrop-blur-xs"
+     style="display: none;">
+    <div @click.outside="open = false" class="w-full max-w-lg bg-[#FCFBF7] rounded-3xl border border-[#E5DDD0] shadow-raised overflow-hidden max-h-[90vh] flex flex-col">
+        <div class="px-6 py-4 bg-[#39442B] text-[#FCFBF7] flex items-center justify-between border-b border-[#FCFBF7]/10 shrink-0">
+            <h3 id="admin-tip-modal-title" class="font-serif font-bold text-lg" x-text="isEdit ? 'Ubah Tips Penyimpanan' : 'Tambah Tips Penyimpanan'"></h3>
+            <button type="button" @click="open = false" aria-label="Tutup modal tips" class="p-2 -mr-2 rounded-full text-[#FCFBF7]/80 hover:text-[#FCFBF7] hover:bg-[#FCFBF7]/10 transition-colors">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+            </button>
+        </div>
+
+        <form :action="formAction" method="POST" class="p-6 space-y-4 overflow-y-auto flex-1 text-xs">
+            @csrf
+            <template x-if="isEdit">
+                <input type="hidden" name="_method" value="PATCH">
+            </template>
+
+            <div>
+                <label for="admin-tip-title" class="block font-semibold text-[#2C3026] mb-1">Judul Panduan</label>
+                <input id="admin-tip-title" type="text" name="title" x-model="title" required maxlength="150"
+                       placeholder="Misal: Cara Menyimpan Daun Kemangi"
+                       class="w-full rounded-xl bg-[#F7F3EB] border border-[#DDD4C6] px-3.5 py-2.5 text-[#2C3026] outline-none focus:border-[#556343]" />
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                    <label for="admin-tip-category" class="block font-semibold text-[#2C3026] mb-1">Kategori</label>
+                    <select id="admin-tip-category" name="category" x-model="category" required
+                            class="w-full rounded-xl bg-[#F7F3EB] border border-[#DDD4C6] px-3 py-2.5 text-[#2C3026] outline-none focus:border-[#556343]">
+                        @foreach($tipCategories as $key => $label)
+                            <option value="{{ $key }}">{{ $label }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div>
+                    <label for="admin-tip-priority" class="block font-semibold text-[#2C3026] mb-1">Prioritas</label>
+                    <select id="admin-tip-priority" name="priority" x-model="priority" required
+                            class="w-full rounded-xl bg-[#F7F3EB] border border-[#DDD4C6] px-3 py-2.5 text-[#2C3026] outline-none focus:border-[#556343]">
+                        @foreach($tipPriorities as $prio)
+                            <option value="{{ $prio }}">{{ $prio }}</option>
+                        @endforeach
+                    </select>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                    <label for="admin-tip-storage" class="block font-semibold text-[#2C3026] mb-1">Lokasi Simpan</label>
+                    <input id="admin-tip-storage" type="text" name="storage" x-model="storage" required maxlength="120"
+                           class="w-full rounded-xl bg-[#F7F3EB] border border-[#DDD4C6] px-3 py-2.5 text-[#2C3026] outline-none focus:border-[#556343]" />
+                </div>
+                <div>
+                    <label for="admin-tip-duration" class="block font-semibold text-[#2C3026] mb-1">Estimasi Tahan</label>
+                    <input id="admin-tip-duration" type="text" name="duration" x-model="duration" required maxlength="80"
+                           class="w-full rounded-xl bg-[#F7F3EB] border border-[#DDD4C6] px-3 py-2.5 text-[#2C3026] outline-none focus:border-[#556343]" />
+                </div>
+                <div>
+                    <label for="admin-tip-temp" class="block font-semibold text-[#2C3026] mb-1">Suhu Ideal</label>
+                    <input id="admin-tip-temp" type="text" name="temp" x-model="temp" required maxlength="60"
+                           class="w-full rounded-xl bg-[#F7F3EB] border border-[#DDD4C6] px-3 py-2.5 text-[#2C3026] outline-none focus:border-[#556343]" />
+                </div>
+            </div>
+
+            <div>
+                <label for="admin-tip-do" class="block font-semibold text-[#3A5A40] mb-1">Langkah Dianjurkan (Do)</label>
+                <textarea id="admin-tip-do" name="do_guidance" x-model="do_guidance" rows="2" required maxlength="1000"
+                          class="w-full rounded-xl bg-[#F7F3EB] border border-[#DDD4C6] px-3.5 py-2.5 text-[#2C3026] outline-none focus:border-[#556343]"></textarea>
+            </div>
+
+            <div>
+                <label for="admin-tip-dont" class="block font-semibold text-[#A6443A] mb-1">Hindari Kesalahan (Don't)</label>
+                <textarea id="admin-tip-dont" name="dont_guidance" x-model="dont_guidance" rows="2" required maxlength="1000"
+                          class="w-full rounded-xl bg-[#F7F3EB] border border-[#DDD4C6] px-3.5 py-2.5 text-[#2C3026] outline-none focus:border-[#556343]"></textarea>
+            </div>
+
+            <div class="pt-3 flex items-center justify-end gap-2 border-t border-[#EDE5D8]">
+                <button type="button" @click="open = false" class="px-4 py-2 rounded-full font-semibold text-[#6B6A62] hover:text-[#2C3026]">Batal</button>
+                <button type="submit" class="btn-press px-5 py-2.5 rounded-full font-semibold text-[#FCFBF7] bg-[#39442B] hover:bg-[#2B3420] shadow-btn">
+                    <span x-text="isEdit ? 'Simpan Perubahan' : 'Simpan Tips'"></span>
+                </button>
+            </div>
+        </form>
     </div>
 </div>
 

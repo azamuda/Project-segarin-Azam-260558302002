@@ -56,23 +56,23 @@
                         </button>
                     </div>
 
-                    <div class="grid grid-cols-3 gap-2.5 text-left">
-                        <div class="p-2.5 rounded-xl bg-[#F7F3EB] border border-[#E5DDD0]">
-                            <div class="text-[10px] text-[#6B6A62] mb-0.5">Suhu</div>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-2.5 text-left">
+                        <div class="p-2.5 rounded-xl bg-[#F7F3EB] border border-[#E5DDD0] min-w-0">
+                            <div class="text-[10px] text-[#6B6A62] mb-0.5 truncate">Suhu</div>
                             <div class="font-serif text-base font-bold text-[#556343] leading-none">
                                 <span x-text="temp">{{ $fridgeTemp }}</span>°C
                             </div>
                         </div>
 
-                        <div class="p-2.5 rounded-xl bg-[#F7F3EB] border border-[#E5DDD0]">
-                            <div class="text-[10px] text-[#6B6A62] mb-0.5">Kelembaban</div>
+                        <div class="p-2.5 rounded-xl bg-[#F7F3EB] border border-[#E5DDD0] min-w-0">
+                            <div class="text-[10px] text-[#6B6A62] mb-0.5 truncate">Kelembaban</div>
                             <div class="font-serif text-base font-bold text-[#9C6B21] leading-none">
                                 <span x-text="humidity">{{ $humidity }}</span>%
                             </div>
                         </div>
 
-                        <div class="p-2.5 rounded-xl bg-[#F7F3EB] border border-[#E5DDD0]">
-                            <div class="text-[10px] text-[#6B6A62] mb-0.5">Tanggal</div>
+                        <div class="col-span-2 sm:col-span-1 p-2.5 rounded-xl bg-[#F7F3EB] border border-[#E5DDD0] min-w-0">
+                            <div class="text-[10px] text-[#6B6A62] mb-0.5 truncate">Tanggal</div>
                             <div class="text-[11px] font-semibold text-[#2C3026] leading-tight">
                                 {{ now()->translatedFormat('d M Y') }}
                             </div>

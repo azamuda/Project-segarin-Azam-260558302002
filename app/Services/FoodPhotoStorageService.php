@@ -56,7 +56,7 @@ class FoodPhotoStorageService
      */
     public function delete(?string $path): void
     {
-        if (blank($path)) {
+        if (blank($path) || str_contains($path, '..')) {
             return;
         }
 
@@ -68,6 +68,10 @@ class FoodPhotoStorageService
             return;
         }
 
+        if (! str_starts_with($path, 'food-photos/')) {
+            return;
+        }
+
         Storage::disk('public')->delete($path);
     }
 
@@ -76,7 +80,7 @@ class FoodPhotoStorageService
      */
     public function resolveUrl(?string $path): ?string
     {
-        if (blank($path)) {
+        if (blank($path) || str_contains($path, '..')) {
             return null;
         }
 
@@ -84,7 +88,7 @@ class FoodPhotoStorageService
             return $path;
         }
 
-        return asset('storage/'.$path);
+        return asset('storage/'.ltrim($path, '/'));
     }
 
     /**
@@ -92,27 +96,39 @@ class FoodPhotoStorageService
      */
     private function storeToSupabase(UploadedFile $photo): string
     {
+        $mimeType = (string) $photo->getMimeType();
+        $allowedMimes = [
+            'image/jpeg' => 'jpg',
+            'image/png' => 'png',
+            'image/webp' => 'webp',
+        ];
+
+        if (! isset($allowedMimes[$mimeType])) {
+            throw new RuntimeException('Format berkas foto tidak didukung.');
+        }
+
         $baseUrl = rtrim((string) config('services.supabase.url'), '/');
         $serviceKey = (string) config('services.supabase.service_key');
-        $bucket = (string) config('services.supabase.bucket', 'food-photos');
-        $extension = $photo->guessExtension() ?: 'jpg';
+        $bucket = rawurlencode((string) config('services.supabase.bucket', 'food-photos'));
+        $extension = $allowedMimes[$mimeType];
         $objectPath = 'food-photos/'.Str::uuid().'.'.$extension;
         $endpoint = "{$baseUrl}/storage/v1/object/{$bucket}/{$objectPath}";
 
         try {
-            $response = Http::withHeaders([
-                'Authorization' => "Bearer {$serviceKey}",
-                'apikey' => $serviceKey,
-                'x-upsert' => 'true',
-            ])
-                ->withBody($photo->get(), $photo->getMimeType() ?: 'application/octet-stream')
+            $response = Http::connectTimeout(5)
                 ->timeout(15)
+                ->withHeaders([
+                    'Authorization' => "Bearer {$serviceKey}",
+                    'apikey' => $serviceKey,
+                    'x-upsert' => 'true',
+                ])
+                ->withBody($photo->get(), $mimeType)
                 ->post($endpoint);
 
             if (! $response->successful()) {
                 Log::warning('Supabase Storage upload failed', [
                     'status' => $response->status(),
-                    'body' => $response->body(),
+                    'body' => mb_substr($response->body(), 0, 300),
                 ]);
 
                 throw new RuntimeException('Gagal mengunggah foto ke Supabase Storage.');
@@ -121,7 +137,7 @@ class FoodPhotoStorageService
             throw $e;
         } catch (Throwable $e) {
             Log::warning('Supabase Storage upload exception', [
-                'message' => $e->getMessage(),
+                'error' => mb_substr(str_replace($serviceKey, '[REDACTED]', $e->getMessage()), 0, 300),
             ]);
 
             throw new RuntimeException('Gagal mengunggah foto ke Supabase Storage.');
@@ -137,7 +153,7 @@ class FoodPhotoStorageService
     {
         $baseUrl = rtrim((string) config('services.supabase.url'), '/');
         $serviceKey = (string) config('services.supabase.service_key');
-        $bucket = (string) config('services.supabase.bucket', 'food-photos');
+        $bucket = rawurlencode((string) config('services.supabase.bucket', 'food-photos'));
         $prefix = "{$baseUrl}/storage/v1/object/public/{$bucket}/";
 
         if (! str_starts_with($publicUrl, $prefix)) {
@@ -145,16 +161,17 @@ class FoodPhotoStorageService
         }
 
         $objectPath = substr($publicUrl, strlen($prefix));
-        if ($objectPath === '') {
+        if ($objectPath === '' || preg_match('/^food-photos\/[A-Za-z0-9._-]+$/', $objectPath) !== 1) {
             return;
         }
 
         try {
-            $response = Http::withHeaders([
-                'Authorization' => "Bearer {$serviceKey}",
-                'apikey' => $serviceKey,
-            ])
+            $response = Http::connectTimeout(5)
                 ->timeout(10)
+                ->withHeaders([
+                    'Authorization' => "Bearer {$serviceKey}",
+                    'apikey' => $serviceKey,
+                ])
                 ->delete("{$baseUrl}/storage/v1/object/{$bucket}/{$objectPath}");
 
             if (! $response->successful()) {
@@ -165,7 +182,7 @@ class FoodPhotoStorageService
             }
         } catch (Throwable $e) {
             Log::warning('Supabase Storage delete exception', [
-                'message' => $e->getMessage(),
+                'error' => mb_substr(str_replace($serviceKey, '[REDACTED]', $e->getMessage()), 0, 300),
             ]);
         }
     }

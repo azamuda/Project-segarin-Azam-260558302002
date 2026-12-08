@@ -42,9 +42,11 @@
         "APP_ROUTES_CACHE": "/tmp/routes.php",
         "APP_SERVICES_CACHE": "/tmp/services.php",
         "VIEW_COMPILED_PATH": "/tmp/storage/framework/views",
-        "CACHE_STORE": "array",
+        "CACHE_STORE": "failover",
         "SESSION_DRIVER": "cookie",
+        "SESSION_ENCRYPT": "true",
         "SESSION_SECURE_COOKIE": "true",
+        "TRUSTED_PROXIES": "*",
         "QUEUE_CONNECTION": "sync",
         "LOG_CHANNEL": "stderr"
     }

@@ -29,13 +29,18 @@ class ForgotPassword extends Component
         $this->email = Str::lower(trim($this->email));
 
         $this->validate([
-            'email' => ['required', 'string', 'email'],
+            'email' => ['required', 'string', 'email', 'max:255'],
         ]);
 
-        $throttleKey = 'password-reset:'.$this->email.'|'.(request()->ip() ?? 'unknown');
+        $ip = request()->ip() ?? 'unknown';
+        $ipKey = 'password-reset-ip:'.$ip;
+        $throttleKey = 'password-reset:'.$this->email.'|'.$ip;
 
-        if (RateLimiter::tooManyAttempts($throttleKey, 5)) {
-            $seconds = RateLimiter::availableIn($throttleKey);
+        if (RateLimiter::tooManyAttempts($throttleKey, 5) || RateLimiter::tooManyAttempts($ipKey, 15)) {
+            $seconds = max(
+                RateLimiter::availableIn($throttleKey),
+                RateLimiter::availableIn($ipKey)
+            );
 
             throw ValidationException::withMessages([
                 'email' => "Terlalu banyak permintaan reset kata sandi. Silakan coba lagi dalam {$seconds} detik.",
@@ -43,11 +48,12 @@ class ForgotPassword extends Component
         }
 
         RateLimiter::hit($throttleKey, 60);
+        RateLimiter::hit($ipKey, 60);
 
         $status = Password::sendResetLink(['email' => $this->email]);
 
-        if ($status === Password::RESET_LINK_SENT) {
-            $this->statusMessage = __($status);
+        if (in_array($status, [Password::RESET_LINK_SENT, Password::INVALID_USER], true)) {
+            $this->statusMessage = 'Jika alamat email tersebut terdaftar di SegarIn, tautan pengaturan ulang kata sandi telah dikirimkan.';
             $this->resetValidation();
 
             return;

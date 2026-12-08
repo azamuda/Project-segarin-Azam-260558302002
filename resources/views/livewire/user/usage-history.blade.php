@@ -15,13 +15,23 @@
             </p>
         </div>
 
-        <button wire:click="openModal"
-                class="btn-press inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-semibold tracking-wider text-[#FCFBF7] bg-[#556343] hover:bg-[#445035] shadow-btn transition-all duration-150 self-start sm:self-auto">
-            <svg class="w-4 h-4 text-[#E8D3B0]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
-            </svg>
-            <span>Catat Penggunaan Bahan</span>
-        </button>
+        <div class="flex flex-wrap items-center gap-2.5 self-start sm:self-auto">
+            <a href="{{ route('reports.usage.csv', array_filter(['period' => $timeRange, 'type' => $typeFilter, 'search' => trim($search) !== '' ? trim($search) : null], fn ($v) => $v !== null)) }}"
+               class="btn-press inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full text-xs font-semibold text-[#2C3026] bg-[#EFE8DC] hover:bg-[#E5DDD0] border border-[#E2D9C8] transition-all shadow-xs">
+                <svg class="w-4 h-4 text-[#556343]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                </svg>
+                <span>Ekspor CSV</span>
+            </a>
+
+            <button wire:click="openModal"
+                    class="btn-press inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-semibold tracking-wider text-[#FCFBF7] bg-[#556343] hover:bg-[#445035] shadow-btn transition-all duration-150">
+                <svg class="w-4 h-4 text-[#E8D3B0]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+                </svg>
+                <span>Catat Penggunaan Bahan</span>
+            </button>
+        </div>
     </div>
 
     {{-- ── 2. Stat Cards Ringkasan ───────────────────────────────────────── --}}

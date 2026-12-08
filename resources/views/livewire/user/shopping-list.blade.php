@@ -73,6 +73,7 @@
                         <option value="{{ $cat }}">{{ $cat }}</option>
                     @endforeach
                 </select>
+                @error('category') <span class="text-[11px] text-[#A6443A] mt-1 block">{{ $message }}</span> @enderror
             </div>
 
             <button type="submit"
@@ -221,6 +222,7 @@
                                 <option value="{{ $cat }}">{{ $cat }}</option>
                             @endforeach
                         </select>
+                        @error('editCategory') <span class="text-[10px] text-[#A6443A] mt-1 block">{{ $message }}</span> @enderror
                     </div>
                 </div>
 

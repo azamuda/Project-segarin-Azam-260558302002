@@ -5,7 +5,9 @@ namespace App\Livewire\User;
 use App\Livewire\Concerns\SyncsAppShell;
 use App\Models\FoodItem;
 use App\Models\ShoppingItem;
+use Illuminate\Validation\Rule;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
@@ -22,6 +24,7 @@ class ShoppingList extends Component
     public string $quantity = '1 ikat';
 
     // Edit state
+    #[Locked]
     public ?int $editingId = null;
 
     public string $editName = '';
@@ -33,9 +36,9 @@ class ShoppingList extends Component
     public function addItem(): void
     {
         $this->validate([
-            'name' => 'required|string|max:100',
-            'quantity' => 'required|string|max:50',
-            'category' => 'required|string',
+            'name' => ['required', 'string', 'max:100'],
+            'quantity' => ['required', 'string', 'max:50'],
+            'category' => ['required', 'string', Rule::in(FoodItem::CATEGORIES)],
         ]);
 
         ShoppingItem::create([
@@ -63,7 +66,7 @@ class ShoppingList extends Component
         $this->resetValidation();
         $this->editingId = $item->id;
         $this->editName = $item->name;
-        $this->editCategory = $item->category;
+        $this->editCategory = FoodItem::normalizeCategory($item->category);
         $this->editQuantity = $item->quantity;
     }
 
@@ -80,9 +83,9 @@ class ShoppingList extends Component
         }
 
         $this->validate([
-            'editName' => 'required|string|max:100',
-            'editQuantity' => 'required|string|max:50',
-            'editCategory' => 'required|string',
+            'editName' => ['required', 'string', 'max:100'],
+            'editQuantity' => ['required', 'string', 'max:50'],
+            'editCategory' => ['required', 'string', Rule::in(FoodItem::CATEGORIES)],
         ]);
 
         $item = ShoppingItem::where('user_id', auth()->id())->find($this->editingId);

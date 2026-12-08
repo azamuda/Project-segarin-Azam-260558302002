@@ -7,6 +7,7 @@ use App\Models\FoodItem;
 use App\Models\ShoppingItem;
 use App\Services\FoodInventoryService;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
@@ -18,8 +19,10 @@ class Dashboard extends Component
 
     public string $activeFilter = 'all'; // all, expiring_soon, expired, safe
 
+    #[Locked]
     public float $fridgeTemp = 3.8;
 
+    #[Locked]
     public int $humidity = 64;
 
     public bool $showKitchenScene = true;
@@ -71,9 +74,14 @@ class Dashboard extends Component
 
     public function cookRecipe(string $ingredientName, FoodInventoryService $inventoryService): void
     {
+        $cleanIngredient = mb_substr(trim($ingredientName), 0, 100);
+        if ($cleanIngredient === '') {
+            return;
+        }
+
         $deductedNames = $inventoryService->cookIngredients(
             (int) auth()->id(),
-            [$ingredientName],
+            [$cleanIngredient],
             'Eksekusi Resep Olahan Segera'
         );
 

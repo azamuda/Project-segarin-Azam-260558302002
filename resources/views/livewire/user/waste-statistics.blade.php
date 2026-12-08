@@ -15,19 +15,29 @@
             </p>
         </div>
 
-        {{-- Filter Tab Periode --}}
-        <div class="flex flex-wrap items-center gap-1 p-1 rounded-full bg-[#EFE8DC] border border-[#E2D9C8] shadow-xs self-start sm:self-auto">
-            @foreach([
-                'week' => 'Minggu Ini',
-                'month' => 'Bulan Ini',
-                'year' => 'Tahun Ini',
-                'all' => 'Semua'
-            ] as $key => $label)
-                <button wire:click="$set('period', '{{ $key }}')"
-                        class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all {{ $period === $key ? 'bg-[#556343] text-[#FCFBF7] shadow-xs' : 'text-[#6B6A62] hover:text-[#2C3026]' }}">
-                    {{ $label }}
-                </button>
-            @endforeach
+        {{-- Filter Tab Periode & Ekspor CSV --}}
+        <div class="flex flex-wrap items-center gap-2.5 self-start sm:self-auto">
+            <div class="flex flex-wrap items-center gap-1 p-1 rounded-full bg-[#EFE8DC] border border-[#E2D9C8] shadow-xs">
+                @foreach([
+                    'week' => 'Minggu Ini',
+                    'month' => 'Bulan Ini',
+                    'year' => 'Tahun Ini',
+                    'all' => 'Semua'
+                ] as $key => $label)
+                    <button wire:click="$set('period', '{{ $key }}')"
+                            class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all {{ $period === $key ? 'bg-[#556343] text-[#FCFBF7] shadow-xs' : 'text-[#6B6A62] hover:text-[#2C3026]' }}">
+                        {{ $label }}
+                    </button>
+                @endforeach
+            </div>
+
+            <a href="{{ route('reports.usage.csv', ['period' => $period]) }}"
+               class="btn-press inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold text-[#2C3026] bg-[#EFE8DC] hover:bg-[#E5DDD0] border border-[#E2D9C8] transition-all shadow-xs">
+                <svg class="w-3.5 h-3.5 text-[#556343]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                </svg>
+                <span>Unduh CSV</span>
+            </a>
         </div>
     </div>
 

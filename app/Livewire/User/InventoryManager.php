@@ -10,6 +10,7 @@ use App\Services\FoodPhotoStorageService;
 use Carbon\Carbon;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
 use Livewire\Component;
@@ -41,12 +42,14 @@ class InventoryManager extends Component
     // State Modal Form Tambah / Edit
     public bool $showModal = false;
 
+    #[Locked]
     public ?int $editingId = null;
 
     public string $name = '';
 
     public $photo = null;
 
+    #[Locked]
     public ?string $existingPhotoPath = null;
 
     public string $itemCategory = 'Sayuran';
@@ -68,12 +71,16 @@ class InventoryManager extends Component
     // State Modal Potong Stok Parsial
     public bool $showConsumeModal = false;
 
+    #[Locked]
     public ?int $consumeItemId = null;
 
+    #[Locked]
     public string $consumeItemName = '';
 
+    #[Locked]
     public string $consumeItemUnit = 'pcs';
 
+    #[Locked]
     public float $consumeMaxAmount = 1;
 
     public string $consumeAmount = '1';
@@ -167,8 +174,12 @@ class InventoryManager extends Component
         $this->name = $item->name;
         $this->existingPhotoPath = $item->photo_path;
         $this->photo = null;
-        $this->itemCategory = $item->category;
-        $this->itemStorage = $item->storage;
+        $normalizedCategory = FoodItem::normalizeCategory($item->category);
+
+        $this->itemCategory = $normalizedCategory;
+        $this->itemStorage = in_array($item->storage, FoodItem::STORAGE_LOCATIONS, true)
+            ? $item->storage
+            : FoodItem::defaultStorageForCategory($normalizedCategory);
         $this->quantity = (string) $item->quantity;
         $this->unit = $item->unit;
         $this->purchasePrice = (float) ($item->purchase_price ?? 0);
@@ -196,7 +207,7 @@ class InventoryManager extends Component
         if ($this->photo && ! $photoStorage->canStorePhotos()) {
             $this->addError(
                 'photo',
-                'Unggah foto di Vercel memerlukan konfigurasi Supabase Storage (SUPABASE_URL & SUPABASE_SERVICE_ROLE_KEY). Kosongkan foto untuk menyimpan bahan tanpa gambar.'
+                'Layanan penyimpanan foto sedang tidak tersedia saat ini. Kosongkan foto untuk menyimpan bahan tanpa gambar.'
             );
 
             return;
@@ -331,8 +342,10 @@ class InventoryManager extends Component
             return;
         }
 
+        $maxAmount = $inventoryService->parseNumericQuantity((string) $item->quantity) ?? 1.0;
+
         $this->validate([
-            'consumeAmount' => ['required', 'numeric', 'gt:0', 'lte:'.$this->consumeMaxAmount],
+            'consumeAmount' => ['required', 'numeric', 'gt:0', 'lte:'.$maxAmount],
         ], [
             'consumeAmount.required' => 'Jumlah yang diolah wajib diisi.',
             'consumeAmount.numeric' => 'Jumlah harus berupa angka.',
@@ -383,7 +396,8 @@ class InventoryManager extends Component
             return;
         }
 
-        $result = $inventoryService->wasteItem($item, null, $reason);
+        $cleanReason = mb_substr(trim($reason), 0, 255);
+        $result = $inventoryService->wasteItem($item, null, $cleanReason !== '' ? $cleanReason : 'Kedaluwarsa/Rusak');
 
         if ($result['processed']) {
             $this->syncAppShell();
@@ -411,11 +425,12 @@ class InventoryManager extends Component
     public function render()
     {
         $userId = auth()->id();
+        $cleanSearch = mb_substr(trim($this->search), 0, 100);
 
         $query = FoodItem::query()
             ->where('user_id', $userId)
             ->active()
-            ->when($this->search, fn ($q) => $q->whereLike('name', "%{$this->search}%"))
+            ->when($cleanSearch !== '', fn ($q) => $q->whereLike('name', "%{$cleanSearch}%"))
             ->when($this->category !== 'all', fn ($q) => $q->where('category', $this->category))
             ->when($this->storage !== 'all', fn ($q) => $q->where('storage', $this->storage))
             ->when($this->statusFilter === 'safe', fn ($q) => $q->safe())

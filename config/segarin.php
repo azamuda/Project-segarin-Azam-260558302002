@@ -4,7 +4,7 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Katalog Kategori Bahan Makanan Resmi SegarIn (9 Kategori Utama)
+    | Katalog Kategori Bahan Makanan Resmi SegarIn (10 Kategori Utama)
     |--------------------------------------------------------------------------
     */
     'categories' => [
@@ -87,6 +87,15 @@ return [
             'icon' => '🥫',
             'default_storage' => 'Rak dapur / Lemari penyimpanan',
             'avg_shelf_life' => '1 - 6 Bulan',
+            'status' => 'Aktif',
+        ],
+        [
+            'id' => 10,
+            'name' => 'Lainnya',
+            'slug' => 'lainnya',
+            'icon' => '🧺',
+            'default_storage' => 'Rak dapur / Kulkas',
+            'avg_shelf_life' => '7 - 30 Hari',
             'status' => 'Aktif',
         ],
     ],

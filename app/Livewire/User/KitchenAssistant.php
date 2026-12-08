@@ -7,6 +7,7 @@ use App\Services\KitchenAiService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\RateLimiter;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
@@ -19,15 +20,27 @@ class KitchenAssistant extends Component
     /**
      * @var array<int, array{role: string, content: string, mode_label?: string, time: string}>
      */
+    #[Locked]
     public array $messages = [];
 
     public function mount(): void
     {
         $saved = session($this->sessionKey());
         if (is_array($saved) && count($saved) > 0) {
-            $this->messages = $saved;
+            $sanitized = collect($saved)
+                ->filter(fn (mixed $msg): bool => is_array($msg)
+                    && in_array($msg['role'] ?? '', ['user', 'assistant'], true)
+                    && is_string($msg['content'] ?? null)
+                    && is_string($msg['time'] ?? null))
+                ->take(-20)
+                ->values()
+                ->all();
 
-            return;
+            if (count($sanitized) > 0) {
+                $this->messages = $sanitized;
+
+                return;
+            }
         }
 
         $this->initWelcomeMessage();
@@ -169,6 +182,10 @@ class KitchenAssistant extends Component
 
     private function persistMessages(): void
     {
+        if (count($this->messages) > 20) {
+            $this->messages = array_values(array_slice($this->messages, -20));
+        }
+
         session([$this->sessionKey() => $this->messages]);
     }
 }

@@ -1,7 +1,9 @@
 <?php
 
+use App\Http\Controllers\Admin\AdminCatalogController;
 use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Http\Controllers\Auth\LogoutController;
+use App\Http\Controllers\FoodWasteReportController;
 use App\Livewire\Auth\ForgotPassword;
 use App\Livewire\Auth\Login;
 use App\Livewire\Auth\Register;
@@ -48,6 +50,9 @@ Route::middleware('auth')->group(function () {
     Route::get('/statistics', WasteStatistics::class)->name('statistics');
     Route::get('/tips', StorageTips::class)->name('tips');
     Route::get('/profile', UserProfile::class)->name('profile');
+    Route::get('/reports/usage/export', [FoodWasteReportController::class, 'exportUser'])
+        ->middleware('throttle:20,1')
+        ->name('reports.usage.csv');
 
     Route::post('/logout', LogoutController::class)->name('logout');
 
@@ -57,11 +62,30 @@ Route::middleware('auth')->group(function () {
     Route::middleware('admin')->prefix('admin')->name('admin.')->group(function () {
         Route::redirect('/', '/admin/dashboard');
         Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
+        Route::get('/reports/usage/export', [FoodWasteReportController::class, 'exportAdmin'])
+            ->middleware('throttle:20,1')
+            ->name('reports.usage.csv');
         Route::match(['post', 'patch'], '/users/{user}/toggle-role', [AdminDashboardController::class, 'toggleUserRole'])
             ->whereNumber('user')
             ->name('users.toggle-role');
         Route::delete('/users/{user}', [AdminDashboardController::class, 'destroyUser'])
             ->whereNumber('user')
             ->name('users.destroy');
+
+        Route::post('/recipes', [AdminCatalogController::class, 'storeRecipe'])->name('recipes.store');
+        Route::patch('/recipes/{curatedRecipe}', [AdminCatalogController::class, 'updateRecipe'])
+            ->whereNumber('curatedRecipe')
+            ->name('recipes.update');
+        Route::delete('/recipes/{curatedRecipe}', [AdminCatalogController::class, 'destroyRecipe'])
+            ->whereNumber('curatedRecipe')
+            ->name('recipes.destroy');
+
+        Route::post('/tips', [AdminCatalogController::class, 'storeTip'])->name('tips.store');
+        Route::patch('/tips/{storageTip}', [AdminCatalogController::class, 'updateTip'])
+            ->whereNumber('storageTip')
+            ->name('tips.update');
+        Route::delete('/tips/{storageTip}', [AdminCatalogController::class, 'destroyTip'])
+            ->whereNumber('storageTip')
+            ->name('tips.destroy');
     });
 });

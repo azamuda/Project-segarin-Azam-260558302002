@@ -3,20 +3,27 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\CuratedRecipe;
 use App\Models\FoodItem;
 use App\Models\FoodUsage;
+use App\Models\StorageTip;
 use App\Models\User;
+use App\Services\CatalogService;
 use App\Services\FoodPhotoStorageService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
 
 class AdminDashboardController extends Controller
 {
     /**
      * Tampilkan antarmuka Dashboard Administrator SegarIn.
      */
-    public function index(Request $request): View
+    public function index(Request $request, CatalogService $catalogService): View
     {
         // 1. Statistik Nyata dari Database
         $totalUsers = User::count();
@@ -36,9 +43,9 @@ class AdminDashboardController extends Controller
         $totalWasted = FoodUsage::where('type', 'wasted')->count();
         $totalLoss = FoodUsage::where('type', 'wasted')->sum('estimated_cost');
 
-        // 2. Katalog Terpusat dari config/segarin.php (sinkron 100% dengan halaman User)
-        $catalogRecipes = config('segarin.recipes', []);
-        $catalogTips = config('segarin.storage_tips', []);
+        // 2. Katalog Dinamis dari Database (sinkron 100% dengan halaman User)
+        $catalogRecipes = $catalogService->getRecipes();
+        $catalogTips = $catalogService->getStorageTips();
         $catalogCategories = config('segarin.categories', []);
 
         $systemStats = [
@@ -86,21 +93,36 @@ class AdminDashboardController extends Controller
         })->all();
 
         $recipes = collect($catalogRecipes)->map(function (array $rec): array {
+            $ingredients = array_values(array_map('strval', (array) ($rec['matched_ingredients'] ?? [])));
+
             return [
-                'title' => $rec['title'],
-                'category' => $rec['category'],
-                'prep_time' => $rec['prep_time'],
-                'difficulty' => $rec['difficulty'],
-                'target_ingredients' => implode(', ', $rec['matched_ingredients'] ?? []),
+                'id' => (int) ($rec['id'] ?? 0),
+                'title' => (string) $rec['title'],
+                'category' => (string) $rec['category'],
+                'prep_time' => (string) $rec['prep_time'],
+                'difficulty' => (string) $rec['difficulty'],
+                'keyword' => (string) ($rec['keyword'] ?? ''),
+                'matched_ingredients' => $ingredients,
+                'target_ingredients' => implode(', ', $ingredients),
+                'description' => (string) ($rec['description'] ?? ''),
+                'steps' => array_values(array_map('strval', (array) ($rec['steps'] ?? []))),
             ];
         })->all();
 
         $storageTips = collect($catalogTips)->map(function (array $tip): array {
             return [
-                'title' => $tip['title'],
-                'target_category' => $tip['category_label'],
-                'priority' => $tip['priority'] ?? 'Standar',
-                'summary' => $tip['do'],
+                'id' => (int) ($tip['id'] ?? 0),
+                'category' => (string) ($tip['category'] ?? 'sayuran'),
+                'title' => (string) $tip['title'],
+                'target_category' => (string) $tip['category_label'],
+                'storage' => (string) ($tip['storage'] ?? ''),
+                'icon' => (string) ($tip['icon'] ?? '🥬'),
+                'duration' => (string) ($tip['duration'] ?? ''),
+                'priority' => (string) ($tip['priority'] ?? 'Standar'),
+                'temp' => (string) ($tip['temp'] ?? ''),
+                'summary' => (string) $tip['do'],
+                'do_guidance' => (string) $tip['do'],
+                'dont_guidance' => (string) ($tip['dont'] ?? ''),
             ];
         })->all();
 
@@ -115,7 +137,7 @@ class AdminDashboardController extends Controller
         ];
 
         // 4. Data Pengguna dengan Pencarian & Paginasi
-        $userSearch = trim((string) $request->query('user_search', ''));
+        $userSearch = mb_substr(trim((string) $request->query('user_search', '')), 0, 100);
         $users = User::withCount(['foodItems', 'usages'])
             ->when($userSearch !== '', function ($query) use ($userSearch) {
                 $query->where(function ($sub) use ($userSearch) {
@@ -146,20 +168,40 @@ class AdminDashboardController extends Controller
             'totalUsages' => $totalUsages,
             'totalWasted' => $totalWasted,
             'totalLoss' => $totalLoss,
+            'tipCategories' => StorageTip::CATEGORY_LABELS,
+            'tipPriorities' => StorageTip::PRIORITIES,
+            'recipeDifficulties' => CuratedRecipe::DIFFICULTIES,
         ]);
     }
 
     /**
      * Ubah role pengguna (toggle admin / user).
      */
-    public function toggleUserRole(User $user): RedirectResponse
+    public function toggleUserRole(Request $request, User $user): RedirectResponse
     {
         if ($user->id === auth()->id()) {
             return back()->with('error', 'Anda tidak dapat mengubah peran akun Anda sendiri.');
         }
 
-        $newRole = $user->role === 'admin' ? 'user' : 'admin';
-        $user->forceFill(['role' => $newRole])->save();
+        $previousRole = $user->role;
+        $newRole = $previousRole === 'admin' ? 'user' : 'admin';
+
+        $user->forceFill([
+            'role' => $newRole,
+            'remember_token' => Str::random(60),
+        ])->save();
+
+        if ($newRole === 'user') {
+            $this->invalidateUserSessions($user->id);
+        }
+
+        Log::info('Admin updated user role', [
+            'admin_id' => auth()->id(),
+            'target_user_id' => $user->id,
+            'from_role' => $previousRole,
+            'to_role' => $newRole,
+            'ip' => $request->ip(),
+        ]);
 
         return back()->with('status', "Peran pengguna {$user->name} berhasil diubah menjadi ".strtoupper($newRole).'.');
     }
@@ -167,7 +209,7 @@ class AdminDashboardController extends Controller
     /**
      * Hapus akun pengguna beserta foto inventaris terkait.
      */
-    public function destroyUser(User $user, FoodPhotoStorageService $photoStorage): RedirectResponse
+    public function destroyUser(Request $request, User $user, FoodPhotoStorageService $photoStorage): RedirectResponse
     {
         if ($user->id === auth()->id()) {
             return back()->with('error', 'Anda tidak dapat menghapus akun Anda sendiri.');
@@ -181,9 +223,30 @@ class AdminDashboardController extends Controller
             $photoStorage->delete($path);
         }
 
+        $targetId = $user->id;
         $name = $user->name;
+
+        $this->invalidateUserSessions($targetId);
         $user->delete();
 
+        Log::info('Admin deleted user account', [
+            'admin_id' => auth()->id(),
+            'target_user_id' => $targetId,
+            'ip' => $request->ip(),
+        ]);
+
         return back()->with('status', "Pengguna {$name} berhasil dihapus dari sistem.");
+    }
+
+    /**
+     * Hapus sesi database aktif milik pengguna yang dicabut aksesnya atau dihapus.
+     */
+    private function invalidateUserSessions(int $userId): void
+    {
+        $sessionTable = (string) config('session.table', 'sessions');
+
+        if (Schema::hasTable($sessionTable)) {
+            DB::table($sessionTable)->where('user_id', $userId)->delete();
+        }
     }
 }

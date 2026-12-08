@@ -220,5 +220,10 @@ class DatabaseSeeder extends Seeder
         foreach ($sampleShopping as $shop) {
             ShoppingItem::create(array_merge($shop, ['user_id' => $user->id]));
         }
+
+        $this->call([
+            CuratedRecipeSeeder::class,
+            StorageTipSeeder::class,
+        ]);
     }
 }

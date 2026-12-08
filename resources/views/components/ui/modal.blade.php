@@ -8,6 +8,19 @@
 
 <div wire:click.self="{{ $closeAction }}"
      @keydown.escape.window="$wire.{{ $closeAction }}"
+     @keydown.tab="
+        const focusables = Array.from($el.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]):not([type=hidden]), select:not([disabled]), textarea:not([disabled]), [tabindex]')).filter(el => el.offsetParent !== null && el.tabIndex !== -1);
+        if (focusables.length === 0) { $event.preventDefault(); return; }
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if ($event.shiftKey && (document.activeElement === first || !$el.contains(document.activeElement))) {
+            $event.preventDefault();
+            last.focus();
+        } else if (!$event.shiftKey && (document.activeElement === last || !$el.contains(document.activeElement))) {
+            $event.preventDefault();
+            first.focus();
+        }
+     "
      x-data
      x-init="$nextTick(() => { const el = $el.querySelector('input:not([type=hidden]), select, textarea, button'); if (el) el.focus(); })"
      role="dialog"

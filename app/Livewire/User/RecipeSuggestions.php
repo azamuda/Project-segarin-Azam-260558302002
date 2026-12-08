@@ -4,11 +4,13 @@ namespace App\Livewire\User;
 
 use App\Livewire\Concerns\SyncsAppShell;
 use App\Models\FoodItem;
+use App\Services\CatalogService;
 use App\Services\FoodInventoryService;
 use App\Services\KitchenAiService;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Validator;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
 use Livewire\Component;
@@ -28,14 +30,17 @@ class RecipeSuggestions extends Component
     public string $preference = '';
 
     /** @var array<string, mixed>|null */
+    #[Locked]
     public ?array $smartPlan = null;
 
     // State Modal Konfirmasi Potong Stok Resep (Parsial vs Habiskan)
     public bool $showCookModal = false;
 
+    #[Locked]
     public string $cookingRecipeTitle = '';
 
     /** @var array<int, string> */
+    #[Locked]
     public array $cookingIngredientNames = [];
 
     /** @var array<int, array{id: int, name: string, max_quantity: float, quantity_label: string, unit: string, mode: string, amount: string}> */
@@ -52,6 +57,10 @@ class RecipeSuggestions extends Component
 
     public function generateSmartPlan(KitchenAiService $aiService): void
     {
+        $this->validate([
+            'preference' => ['nullable', 'string', 'max:200'],
+        ]);
+
         $throttleKey = 'ai-meal-plan:'.auth()->id();
         if (RateLimiter::tooManyAttempts($throttleKey, 15)) {
             $seconds = RateLimiter::availableIn($throttleKey);
@@ -127,9 +136,30 @@ class RecipeSuggestions extends Component
     public function confirmCook(FoodInventoryService $inventoryService): void
     {
         $customDeductions = [];
+        $requestedIds = collect($this->cookAdjustments)
+            ->map(fn (mixed $adj): int => is_array($adj) ? (int) ($adj['id'] ?? 0) : 0)
+            ->filter(fn (int $id): bool => $id > 0)
+            ->unique()
+            ->values()
+            ->all();
+
+        $ownedItems = FoodItem::where('user_id', auth()->id())
+            ->active()
+            ->whereIn('id', $requestedIds)
+            ->get()
+            ->keyBy('id');
 
         foreach ($this->cookAdjustments as $idx => $adj) {
+            if (! is_array($adj)) {
+                continue;
+            }
+
             $itemId = (int) ($adj['id'] ?? 0);
+            $dbItem = $ownedItems->get($itemId);
+            if (! $dbItem) {
+                continue;
+            }
+
             $mode = (string) ($adj['mode'] ?? 'all');
 
             if ($mode === 'skip') {
@@ -139,7 +169,7 @@ class RecipeSuggestions extends Component
             }
 
             if ($mode === 'partial') {
-                $max = (float) ($adj['max_quantity'] ?? 1);
+                $max = $inventoryService->parseNumericQuantity((string) $dbItem->quantity) ?? 1.0;
                 $rawAmount = str_replace(',', '.', (string) ($adj['amount'] ?? '0'));
 
                 if (! is_numeric($rawAmount) || (float) $rawAmount <= 0 || (float) $rawAmount > $max) {
@@ -214,14 +244,15 @@ class RecipeSuggestions extends Component
 
         $expiringItems = $usableItems->filter(fn ($item) => $item->days_remaining <= FoodItem::EXPIRING_SOON_DAYS);
 
-        $recipeTemplates = config('segarin.recipes', []);
+        $inventoryService = app(FoodInventoryService::class);
+        $recipeTemplates = app(CatalogService::class)->getRecipes();
 
-        $enrichedRecipes = collect($recipeTemplates)->map(function ($recipe) use ($usableItems) {
+        $enrichedRecipes = collect($recipeTemplates)->map(function ($recipe) use ($usableItems, $inventoryService) {
             $available = [];
             $expiring = [];
 
             foreach ($recipe['matched_ingredients'] as $ing) {
-                $match = $usableItems->first(fn ($item) => str_contains(strtolower($item->name), strtolower($ing)));
+                $match = $inventoryService->findMatchingItem($usableItems, $ing);
                 if ($match) {
                     $available[] = $ing;
                     if ($match->days_remaining <= FoodItem::EXPIRING_SOON_DAYS) {

@@ -265,7 +265,7 @@ test('forgot password and reset password flow works end to end', function () {
         ->set('email', 'reset@segarin.id')
         ->call('sendResetLink')
         ->assertHasNoErrors()
-        ->assertSee('Kami telah mengirimkan tautan atur ulang kata sandi');
+        ->assertSee('Jika alamat email tersebut terdaftar di SegarIn, tautan pengaturan ulang kata sandi telah dikirimkan.');
 
     $token = Password::createToken($user);
 

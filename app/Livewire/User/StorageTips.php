@@ -2,6 +2,7 @@
 
 namespace App\Livewire\User;
 
+use App\Services\CatalogService;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
@@ -16,7 +17,7 @@ class StorageTips extends Component
 
     public function render()
     {
-        $allTips = config('segarin.storage_tips', []);
+        $allTips = app(CatalogService::class)->getStorageTips();
 
         $filteredTips = collect($allTips)
             ->when($this->selectedCategory !== 'all', fn ($c) => $c->where('category', $this->selectedCategory))

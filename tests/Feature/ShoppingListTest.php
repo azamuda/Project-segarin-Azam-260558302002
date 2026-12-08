@@ -13,7 +13,7 @@ test('user can view and add shopping items', function () {
     Livewire::test(ShoppingList::class)
         ->set('name', 'Bawang Merah')
         ->set('quantity', '250 gram')
-        ->set('category', 'Bumbu')
+        ->set('category', 'Bumbu dapur')
         ->call('addItem')
         ->assertDispatched('notify');
 

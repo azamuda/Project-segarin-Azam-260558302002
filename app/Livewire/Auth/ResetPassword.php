@@ -7,11 +7,13 @@ use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password as PasswordRule;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
@@ -19,6 +21,7 @@ use Livewire\Component;
 #[Title('Atur Ulang Kata Sandi - SegarIn')]
 class ResetPassword extends Component
 {
+    #[Locked]
     public string $token = '';
 
     public string $email = '';
@@ -42,9 +45,28 @@ class ResetPassword extends Component
     {
         $this->email = Str::lower(trim($this->email));
 
+        $ip = request()->ip() ?? 'unknown';
+        $ipKey = 'password-reset-confirm-ip:'.$ip;
+        $throttleKey = 'password-reset-confirm:'.$this->email.'|'.$ip;
+
+        if (RateLimiter::tooManyAttempts($throttleKey, 5) || RateLimiter::tooManyAttempts($ipKey, 15)) {
+            $seconds = max(
+                RateLimiter::availableIn($throttleKey),
+                RateLimiter::availableIn($ipKey)
+            );
+            $this->reset('password', 'password_confirmation');
+
+            throw ValidationException::withMessages([
+                'email' => "Terlalu banyak percobaan reset kata sandi. Silakan coba lagi dalam {$seconds} detik.",
+            ]);
+        }
+
+        RateLimiter::hit($throttleKey, 60);
+        RateLimiter::hit($ipKey, 60);
+
         $this->validate([
             'token' => ['required', 'string'],
-            'email' => ['required', 'string', 'email'],
+            'email' => ['required', 'string', 'email', 'max:255'],
             'password' => ['required', 'string', 'confirmed', PasswordRule::defaults()],
         ]);
 
@@ -66,11 +88,14 @@ class ResetPassword extends Component
         );
 
         if ($status === Password::PASSWORD_RESET) {
+            RateLimiter::clear($throttleKey);
             Session::flash('status', __($status));
             $this->redirect(route('login'));
 
             return;
         }
+
+        $this->reset('password', 'password_confirmation');
 
         throw ValidationException::withMessages([
             'email' => __($status),

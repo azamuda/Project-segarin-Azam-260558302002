@@ -78,7 +78,7 @@
         </button>
     </form>
 
-    @if(app()->environment(['local', 'staging', 'testing']))
+    @if(app()->environment(['local', 'testing']))
         {{-- Demo Quick-Fill --}}
         <div class="mt-6 border-t border-[#EFE8DC] pt-5">
             <p class="mb-2.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#6B6A62]">
