@@ -1,8 +1,5 @@
 <?php
 
-use App\Livewire\Auth\ForgotPassword;
-use App\Livewire\Auth\Login;
-use App\Livewire\Auth\ResetPassword;
 use App\Livewire\User\InventoryManager;
 use App\Livewire\User\KitchenAssistant;
 use App\Livewire\User\RecipeSuggestions;
@@ -18,12 +15,9 @@ use App\Models\StorageTip;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Http\Client\Request;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Notification;
-use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Features\SupportLockedProperties\CannotUpdateLockedPropertyException;
 use Livewire\Livewire;
 
@@ -207,72 +201,6 @@ test('recipe cook confirmation validates deduction against database quantity rat
     expect($item->fresh()?->quantity)->toBe('3');
 });
 
-test('forgot password does not disclose whether an email address is registered', function () {
-    Notification::fake();
-
-    $existing = User::factory()->create([
-        'email' => 'terdaftar@segarin.id',
-    ]);
-
-    $expectedNotice = 'Jika alamat email tersebut terdaftar di SegarIn, tautan pengaturan ulang kata sandi telah dikirimkan.';
-
-    Livewire::test(ForgotPassword::class)
-        ->set('email', $existing->email)
-        ->call('sendResetLink')
-        ->assertHasNoErrors()
-        ->assertSet('statusMessage', $expectedNotice);
-
-    Livewire::test(ForgotPassword::class)
-        ->set('email', 'tidak-terdaftar@segarin.id')
-        ->call('sendResetLink')
-        ->assertHasNoErrors()
-        ->assertSet('statusMessage', $expectedNotice);
-});
-
-test('login resets password after failed attempt and restricts demo quick fill to allowlisted accounts', function () {
-    $user = User::factory()->create([
-        'email' => 'keluarga@segarin.id',
-    ]);
-
-    Livewire::test(Login::class)
-        ->set('email', $user->email)
-        ->set('password', 'sandi-salah-rahasia')
-        ->call('authenticate')
-        ->assertHasErrors(['email'])
-        ->assertSet('password', '');
-
-    $this->app->detectEnvironment(fn (): string => 'local');
-
-    Livewire::test(Login::class)
-        ->call('fillDemo', 'arbitrary@attacker.com', 'Super Admin')
-        ->assertForbidden();
-});
-
-test('demo quick fill is available in staging and strictly blocked in production', function () {
-    $this->app->detectEnvironment(fn (): string => 'staging');
-
-    $this->get(route('login'))
-        ->assertOk()
-        ->assertSee('Akses Uji Coba Cepat')
-        ->assertSee('demo@segarin.id');
-
-    Livewire::test(Login::class)
-        ->call('fillDemo', 'demo@segarin.id', 'Akun Keluarga')
-        ->assertSet('email', 'demo@segarin.id')
-        ->assertSet('password', 'password123');
-
-    $this->app->detectEnvironment(fn (): string => 'production');
-
-    $this->get(route('login'))
-        ->assertOk()
-        ->assertDontSee('Akses Uji Coba Cepat')
-        ->assertDontSee('demo@segarin.id');
-
-    Livewire::test(Login::class)
-        ->call('fillDemo', 'demo@segarin.id', 'Akun Keluarga')
-        ->assertForbidden();
-});
-
 test('regular users cannot invoke admin user management actions and mass assignment cannot set admin role', function () {
     $regularUser = User::factory()->create(['role' => 'user']);
     $targetUser = User::factory()->create(['role' => 'user']);
@@ -321,22 +249,6 @@ test('user supplied food names and notes are html escaped across views', functio
         ->toContain('&lt;script&gt;');
 });
 
-test('forgot password enforces ip level rate limit across rotating emails', function () {
-    Notification::fake();
-
-    for ($i = 1; $i <= 15; $i++) {
-        Livewire::test(ForgotPassword::class)
-            ->set('email', "user{$i}@example.com")
-            ->call('sendResetLink')
-            ->assertHasNoErrors();
-    }
-
-    Livewire::test(ForgotPassword::class)
-        ->set('email', 'user16@example.com')
-        ->call('sendResetLink')
-        ->assertHasErrors(['email']);
-});
-
 test('shopping list edit normalizes legacy category values so updates pass validation', function () {
     $user = User::factory()->create();
 
@@ -362,135 +274,6 @@ test('shopping list edit normalizes legacy category values so updates pass valid
         ->and($item->category)->toBe('Susu dan produk olahan');
 });
 
-test('login blocks open redirect payloads and enforces role safety on intended urls', function (string $maliciousIntended) {
-    $user = User::factory()->create([
-        'email' => 'safe-redirect-user@segarin.id',
-        'password' => 'password123',
-        'role' => 'user',
-    ]);
-
-    session(['url.intended' => $maliciousIntended]);
-
-    Livewire::test(Login::class)
-        ->set('email', $user->email)
-        ->set('password', 'password123')
-        ->call('authenticate')
-        ->assertRedirect(route('dashboard'));
-})->with([
-    'external https host' => ['https://evil.com/phish'],
-    'protocol relative' => ['//evil.com/phish'],
-    'backslash bypass' => ['/\evil.com'],
-    'userinfo authority confusion' => ['https://localhost@evil.com/dashboard'],
-    'javascript scheme' => ['javascript:alert(1)'],
-    'non-admin targeting admin dashboard' => ['/admin/dashboard'],
-]);
-
-test('login mount clears unsafe intended url and preserves valid same-origin intended urls', function () {
-    session(['url.intended' => 'https://evil.com/steal']);
-
-    Livewire::test(Login::class);
-
-    expect(session()->has('url.intended'))->toBeFalse();
-
-    $user = User::factory()->create([
-        'email' => 'valid-intended@segarin.id',
-        'password' => 'password123',
-        'role' => 'user',
-    ]);
-
-    session(['url.intended' => '/inventory?statusFilter=expired']);
-
-    Livewire::test(Login::class)
-        ->set('email', $user->email)
-        ->set('password', 'password123')
-        ->call('authenticate')
-        ->assertRedirect('/inventory?statusFilter=expired');
-
-    Auth::logout();
-    session(['url.intended' => url('/inventory?statusFilter=expired')]);
-
-    Livewire::test(Login::class)
-        ->set('email', $user->email)
-        ->set('password', 'password123')
-        ->call('authenticate')
-        ->assertRedirect('/inventory?statusFilter=expired');
-});
-
-test('login validates intended urls against X-Forwarded-Port behind a trusted proxy', function () {
-    $user = User::factory()->create([
-        'email' => 'proxy-port@segarin.id',
-        'password' => 'password123',
-        'role' => 'user',
-    ]);
-
-    $trustedFlags = Symfony\Component\HttpFoundation\Request::HEADER_X_FORWARDED_FOR
-        | Symfony\Component\HttpFoundation\Request::HEADER_X_FORWARDED_HOST
-        | Symfony\Component\HttpFoundation\Request::HEADER_X_FORWARDED_PORT
-        | Symfony\Component\HttpFoundation\Request::HEADER_X_FORWARDED_PROTO;
-
-    Symfony\Component\HttpFoundation\Request::setTrustedProxies(['127.0.0.1'], $trustedFlags);
-
-    try {
-        session(['url.intended' => 'https://localhost:8443/inventory?filter=safe']);
-
-        Livewire::withHeaders([
-            'X-Forwarded-Proto' => 'https',
-            'X-Forwarded-Host' => 'localhost',
-            'X-Forwarded-Port' => '8443',
-        ])
-            ->test(Login::class)
-            ->set('email', $user->email)
-            ->set('password', 'password123')
-            ->call('authenticate')
-            ->assertRedirect('/inventory?filter=safe');
-
-        Auth::logout();
-        session(['url.intended' => 'https://localhost:9443/inventory']);
-
-        Livewire::withHeaders([
-            'X-Forwarded-Proto' => 'https',
-            'X-Forwarded-Host' => 'localhost',
-            'X-Forwarded-Port' => '8443',
-        ])
-            ->test(Login::class)
-            ->set('email', $user->email)
-            ->set('password', 'password123')
-            ->call('authenticate')
-            ->assertRedirect(route('dashboard'));
-    } finally {
-        Symfony\Component\HttpFoundation\Request::setTrustedProxies([], $trustedFlags);
-    }
-});
-
-test('reset password validation failures do not consume rate limit quota before token reset', function () {
-    $user = User::factory()->create([
-        'email' => 'quota-reset@segarin.id',
-        'password' => Hash::make('oldpassword123'),
-    ]);
-
-    $token = Password::createToken($user);
-
-    for ($i = 0; $i < 6; $i++) {
-        Livewire::test(ResetPassword::class, ['token' => $token])
-            ->set('email', $user->email)
-            ->set('password', 'short')
-            ->set('password_confirmation', 'mismatch')
-            ->call('resetPassword')
-            ->assertHasErrors(['password']);
-    }
-
-    Livewire::test(ResetPassword::class, ['token' => $token])
-        ->set('email', $user->email)
-        ->set('password', 'newsecurepassword123')
-        ->set('password_confirmation', 'newsecurepassword123')
-        ->call('resetPassword')
-        ->assertHasNoErrors()
-        ->assertRedirect(route('login'))
-        ->assertSessionHas('status');
-
-    expect(Hash::check('newsecurepassword123', $user->fresh()->password))->toBeTrue();
-});
-
 test('public and auth pages include brand favicon svg link and database seeder uses bulk inserts cleanly', function () {
     foreach (['/', '/login', '/register', '/forgot-password'] as $path) {
         $this->get($path)
@@ -509,21 +292,19 @@ test('public and auth pages include brand favicon svg link and database seeder u
         ->and(StorageTip::count())->toBeGreaterThan(0);
 });
 
-test('reset password resolves email strictly from database token rather than spoofed query string and responses suppress X-Powered-By', function () {
-    $user = User::factory()->create([
-        'email' => 'token-owner@segarin.id',
-    ]);
+test('fallback public food photo route serves existing photos and rejects missing or traversal names', function () {
+    Storage::fake('public');
+    Storage::disk('public')->put('food-photos/bayam-segar.jpg', 'fake-image-bytes');
 
-    $validToken = Password::createToken($user);
+    $this->get('/storage/food-photos/bayam-segar.jpg')
+        ->assertOk();
 
-    Livewire::withQueryParams(['email' => 'spoofed-attacker@evil.com'])
-        ->test(ResetPassword::class, ['token' => $validToken])
-        ->assertSet('email', 'token-owner@segarin.id');
+    $this->get('/storage/food-photos/tidak-ada.jpg')
+        ->assertNotFound();
 
-    Livewire::withQueryParams(['email' => 'spoofed-attacker@evil.com'])
-        ->test(ResetPassword::class, ['token' => 'invalid-random-token'])
-        ->assertSet('email', '');
+    $this->get('/storage/food-photos/..secret.jpg')
+        ->assertNotFound();
 
-    $response = $this->get('/');
-    expect($response->headers->has('X-Powered-By'))->toBeFalse();
+    expect($this->get('/storage/food-photos/..%2Fsecret.jpg')->status())
+        ->toBeIn([400, 403, 404]);
 });

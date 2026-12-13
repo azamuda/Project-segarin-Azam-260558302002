@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\AdminCatalogController;
 use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\FoodWasteReportController;
+use App\Http\Controllers\PublicFoodPhotoController;
 use App\Livewire\Auth\ForgotPassword;
 use App\Livewire\Auth\Login;
 use App\Livewire\Auth\Register;
@@ -25,6 +26,10 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', function () {
     return view('welcome');
 })->name('home');
+
+Route::get('/storage/food-photos/{filename}', PublicFoodPhotoController::class)
+    ->where('filename', '[A-Za-z0-9._-]+')
+    ->name('storage.food-photos.show');
 
 /**
  * Rute khusus tamu (belum login).
