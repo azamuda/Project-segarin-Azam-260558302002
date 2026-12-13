@@ -5,7 +5,7 @@
         <div>
             <div class="flex items-center gap-2.5 mb-2">
                 <div class="w-5 h-px bg-[#7D5312]/60"></div>
-                <span class="text-[9px] font-bold uppercase tracking-[0.2em] text-[#7D5312]">Wawasan Penghematan</span>
+                <span class="text-xs font-bold uppercase tracking-[0.2em] text-[#7D5312]">Wawasan Penghematan</span>
             </div>
             <h1 class="font-serif text-2xl sm:text-3xl font-bold text-[#2C3026] leading-tight">
                 Statistik &amp; Analisis Food Waste
@@ -46,7 +46,7 @@
         {{-- Card 1: Efisiensi Pangan --}}
         <div class="p-5 rounded-2xl bg-[#FCFBF7] border border-[#E5DDD0] shadow-card flex flex-col justify-between">
             <div>
-                <span class="text-[10px] font-bold uppercase tracking-wider text-[#3A5A40] bg-[#E6EFE6] border border-[#3A5A40]/20 px-2.5 py-0.5 rounded-full">
+                <span class="text-xs font-bold uppercase tracking-wider text-[#3A5A40] bg-[#E6EFE6] border border-[#3A5A40]/20 px-2.5 py-0.5 rounded-full">
                     Tingkat Efisiensi
                 </span>
                 <div class="font-serif text-3xl sm:text-4xl font-bold text-[#2C3026] mt-3">
@@ -62,7 +62,7 @@
         {{-- Card 2: Total Bahan Terolah --}}
         <div class="p-5 rounded-2xl bg-[#FCFBF7] border border-[#E5DDD0] shadow-card flex flex-col justify-between">
             <div>
-                <span class="text-[10px] font-bold uppercase tracking-wider text-[#556343] bg-[#E6EFE6] border border-[#556343]/20 px-2.5 py-0.5 rounded-full">
+                <span class="text-xs font-bold uppercase tracking-wider text-[#556343] bg-[#E6EFE6] border border-[#556343]/20 px-2.5 py-0.5 rounded-full">
                     Terselamatkan
                 </span>
                 <div class="font-serif text-3xl sm:text-4xl font-bold text-[#2C3026] mt-3">
@@ -70,7 +70,7 @@
                 </div>
                 <p class="text-xs text-[#5A5952] mt-1">Sukses diolah &amp; disantap</p>
             </div>
-            <p class="text-[11px] text-[#3A5A40] font-medium mt-4 flex items-center gap-1">
+            <p class="text-xs text-[#3A5A40] font-medium mt-4 flex items-center gap-1">
                 <span>🌱 Konsisten menjaga stok</span>
             </p>
         </div>
@@ -78,7 +78,7 @@
         {{-- Card 3: Bahan Terbuang (Waste) --}}
         <div class="p-5 rounded-2xl bg-[#FCFBF7] border border-[#E5DDD0] shadow-card flex flex-col justify-between">
             <div>
-                <span class="text-[10px] font-bold uppercase tracking-wider text-[#A6443A] bg-[#F7E6E4] border border-[#A6443A]/20 px-2.5 py-0.5 rounded-full">
+                <span class="text-xs font-bold uppercase tracking-wider text-[#A6443A] bg-[#F7E6E4] border border-[#A6443A]/20 px-2.5 py-0.5 rounded-full">
                     Terbuang
                 </span>
                 <div class="font-serif text-3xl sm:text-4xl font-bold text-[#A6443A] mt-3">
@@ -86,7 +86,7 @@
                 </div>
                 <p class="text-xs text-[#5A5952] mt-1">Kedaluwarsa / rusak</p>
             </div>
-            <p class="text-[11px] text-[#A6443A] font-medium mt-4 flex items-center gap-1">
+            <p class="text-xs text-[#A6443A] font-medium mt-4 flex items-center gap-1">
                 <span>⚠️ Target 0 limbah dapur</span>
             </p>
         </div>
@@ -94,7 +94,7 @@
         {{-- Card 4: Kerugian Finansial --}}
         <div class="p-5 rounded-2xl bg-[#FCFBF7] border border-[#E5DDD0] shadow-card flex flex-col justify-between">
             <div>
-                <span class="text-[10px] font-bold uppercase tracking-wider text-[#7D5312] bg-[#F8EFE0] border border-[#7D5312]/20 px-2.5 py-0.5 rounded-full">
+                <span class="text-xs font-bold uppercase tracking-wider text-[#7D5312] bg-[#F8EFE0] border border-[#7D5312]/20 px-2.5 py-0.5 rounded-full">
                     Nilai Kerugian
                 </span>
                 <div class="font-serif text-2xl sm:text-3xl font-bold text-[#7D5312] mt-3">
@@ -102,7 +102,7 @@
                 </div>
                 <p class="text-xs text-[#5A5952] mt-1">Estimasi belanja hangus</p>
             </div>
-            <p class="text-[11px] text-[#5A5952] mt-4">
+            <p class="text-xs text-[#5A5952] mt-4">
                 Total belanja masuk: Rp {{ number_format($totalPurchasedValue, 0, ',', '.') }}
             </p>
         </div>
@@ -119,7 +119,7 @@
              class="lg:col-span-2 p-6 rounded-3xl bg-[#FCFBF7] border border-[#E5DDD0] shadow-card space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-[#EDE5D8]">
                 <div>
-                    <span class="text-[9px] font-bold uppercase tracking-[0.2em] text-[#7D5312]">Aktivitas Harian</span>
+                    <span class="text-xs font-bold uppercase tracking-[0.2em] text-[#7D5312]">Aktivitas Harian</span>
                     <h2 class="font-serif text-lg font-bold text-[#2C3026]">Perbandingan Konsumsi vs Limbah (7 Hari)</h2>
                 </div>
                 <div class="flex items-center gap-3 text-xs font-medium">
@@ -153,20 +153,20 @@
                                 {{-- Bar Consumed --}}
                                 <div class="w-3 sm:w-5 bg-[#3A5A40] rounded-t-md transition-all duration-300 relative flex justify-center"
                                      style="height: {{ max(6, $cHeight) }}%">
-                                    <span class="absolute -top-5 text-[10px] font-mono font-bold text-[#3A5A40]">
+                                    <span class="absolute -top-5 text-xs font-mono font-bold text-[#3A5A40]">
                                         {{ $day['consumed'] }}
                                     </span>
                                 </div>
                                 {{-- Bar Wasted --}}
                                 <div class="w-3 sm:w-5 bg-[#A6443A] rounded-t-md transition-all duration-300 relative flex justify-center"
                                      style="height: {{ max(6, $wHeight) }}%">
-                                    <span class="absolute -top-5 text-[10px] font-mono font-bold text-[#A6443A]">
+                                    <span class="absolute -top-5 text-xs font-mono font-bold text-[#A6443A]">
                                         {{ $day['wasted'] }}
                                     </span>
                                 </div>
                             </div>
-                            <div class="text-[11px] font-semibold text-[#2C3026] leading-tight">{{ $day['day'] }}</div>
-                            <div class="text-[9px] text-[#5F5E57] font-mono leading-tight">{{ $day['date'] }}</div>
+                            <div class="text-xs font-semibold text-[#2C3026] leading-tight">{{ $day['day'] }}</div>
+                            <div class="text-xs text-[#5F5E57] font-mono leading-tight">{{ $day['date'] }}</div>
                         </button>
                     @endforeach
                 </div>
@@ -176,7 +176,7 @@
                 <span class="font-semibold text-[#2C3026]">
                     Detail <span x-text="days[activeIndex]?.day + ' (' + days[activeIndex]?.date + ')'"></span>
                 </span>
-                <div class="flex items-center gap-3 font-mono text-[11px]">
+                <div class="flex items-center gap-3 font-mono text-xs">
                     <span class="text-[#3A5A40] font-bold">Diolah: <span x-text="days[activeIndex]?.consumed ?? 0"></span></span>
                     <span class="text-[#5F5E57]">&bull;</span>
                     <span class="text-[#A6443A] font-bold">Terbuang: <span x-text="days[activeIndex]?.wasted ?? 0"></span></span>
@@ -189,7 +189,7 @@
             <div>
                 <div class="flex items-center justify-between pb-3 border-b border-[#EDE5D8]">
                     <div>
-                        <span class="text-[9px] font-bold uppercase tracking-[0.2em] text-[#A6443A]">Audit Limbah</span>
+                        <span class="text-xs font-bold uppercase tracking-[0.2em] text-[#A6443A]">Audit Limbah</span>
                         <h2 class="font-serif text-lg font-bold text-[#2C3026]">Bahan Sering Terbuang</h2>
                     </div>
                 </div>
@@ -199,11 +199,11 @@
                         <div wire:key="top-wasted-{{ $idx }}" class="p-3 rounded-2xl bg-[#F7F3EB] border border-[#EDE5D8] flex items-center justify-between">
                             <div>
                                 <h3 class="font-serif font-bold text-xs text-[#2C3026]">{{ $w->item_name }}</h3>
-                                <p class="text-[10px] text-[#5A5952]">{{ $w->category }}</p>
+                                <p class="text-xs text-[#5A5952]">{{ $w->category }}</p>
                             </div>
                             <div class="text-right">
                                 <span class="text-xs font-bold text-[#A6443A]">{{ $w->total_occurrences }}x terbuang</span>
-                                <p class="text-[10px] text-[#5F5E57] font-mono">Rp {{ number_format($w->total_loss, 0, ',', '.') }}</p>
+                                <p class="text-xs text-[#5F5E57] font-mono">Rp {{ number_format($w->total_loss, 0, ',', '.') }}</p>
                             </div>
                         </div>
                     @empty
@@ -212,7 +212,7 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
                             </svg>
                             <p class="font-semibold text-[#2C3026]">Bagus sekali!</p>
-                            <p class="text-[11px] text-[#5A5952] mt-0.5">Tidak ada riwayat bahan yang terbuang pada periode ini.</p>
+                            <p class="text-xs text-[#5A5952] mt-0.5">Tidak ada riwayat bahan yang terbuang pada periode ini.</p>
                         </div>
                     @endforelse
                 </div>
@@ -221,7 +221,7 @@
             {{-- Saran Anti Food Waste --}}
             <div class="mt-4 p-3.5 rounded-2xl bg-[#F8EFE0] border border-[#7D5312]/20 text-xs text-[#2C3026]">
                 <span class="font-semibold block mb-1 text-[#7D5312]">💡 Tips Pengurangan Limbah:</span>
-                <p class="text-[11px] text-[#5A5952] leading-relaxed">
+                <p class="text-xs text-[#5A5952] leading-relaxed">
                     Prioritaskan mengolah bahan yang hampir kedaluwarsa dengan memanfaatkan menu <strong>Saran Menu Olahan</strong>.
                 </p>
             </div>
@@ -234,7 +234,7 @@
         <div class="p-6 rounded-3xl bg-[#FCFBF7] border border-[#E5DDD0] shadow-card space-y-4">
             <div class="flex items-center justify-between pb-3 border-b border-[#EDE5D8]">
                 <div>
-                    <span class="text-[9px] font-bold uppercase tracking-[0.2em] text-[#7D5312]">Segmentasi Pangan</span>
+                    <span class="text-xs font-bold uppercase tracking-[0.2em] text-[#7D5312]">Segmentasi Pangan</span>
                     <h2 class="font-serif text-lg font-bold text-[#2C3026]">Efisiensi &amp; Limbah per Kategori</h2>
                 </div>
             </div>
@@ -244,14 +244,14 @@
                     <div wire:key="stat-cat-{{ $idx }}" class="p-4 rounded-2xl bg-[#F7F3EB] border border-[#EDE5D8] space-y-2.5">
                         <div class="flex items-center justify-between gap-2">
                             <h3 class="font-serif font-bold text-sm text-[#2C3026] truncate">{{ $cat['category'] }}</h3>
-                            <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full {{ $cat['efficiency'] >= 80 ? 'bg-[#E6EFE6] text-[#3A5A40]' : ($cat['efficiency'] >= 50 ? 'bg-[#F8EFE0] text-[#7D5312]' : 'bg-[#F7E6E4] text-[#A6443A]') }}">
+                            <span class="text-xs font-bold px-2.5 py-0.5 rounded-full {{ $cat['efficiency'] >= 80 ? 'bg-[#E6EFE6] text-[#3A5A40]' : ($cat['efficiency'] >= 50 ? 'bg-[#F8EFE0] text-[#7D5312]' : 'bg-[#F7E6E4] text-[#A6443A]') }}">
                                 {{ $cat['efficiency'] }}% Efisien
                             </span>
                         </div>
                         <div class="w-full h-1.5 rounded-full bg-[#FCFBF7] overflow-hidden border border-[#E5DDD0]">
                             <div class="h-full bg-[#3A5A40] rounded-full" style="width: {{ $cat['efficiency'] }}%"></div>
                         </div>
-                        <div class="flex items-center justify-between text-[11px] text-[#5A5952]">
+                        <div class="flex items-center justify-between text-xs text-[#5A5952]">
                             <span>Diolah: <strong class="text-[#2C3026]">{{ $cat['consumed'] }}</strong></span>
                             <span>Terbuang: <strong class="text-[#A6443A]">{{ $cat['wasted'] }}</strong></span>
                             <span class="font-mono text-[#7D5312]">Rp {{ number_format($cat['loss'], 0, ',', '.') }}</span>

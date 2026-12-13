@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Halaman Tidak Ditemukan (404) — SegarIn</title>
 
+    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
+    <link rel="alternate icon" href="{{ asset('favicon.ico') }}">
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=plus-jakarta-sans:400,500,600,700|playfair-display:500,600,700&display=swap" rel="stylesheet"/>
 
@@ -23,7 +25,7 @@
         </div>
 
         <div class="space-y-2">
-            <span class="inline-flex items-center gap-1.5 rounded-full bg-[#F8EFE0] border border-[#7D5312]/25 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.2em] text-[#7D5312]">
+            <span class="inline-flex items-center gap-1.5 rounded-full bg-[#F8EFE0] border border-[#7D5312]/25 px-3 py-1 text-xs font-bold uppercase tracking-[0.2em] text-[#7D5312]">
                 Galat 404
             </span>
             <h1 class="font-serif text-3xl sm:text-4xl font-bold text-[#2C3026]">

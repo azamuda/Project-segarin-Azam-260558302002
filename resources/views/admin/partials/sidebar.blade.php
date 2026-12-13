@@ -21,7 +21,7 @@
         <div class="px-5 py-4 flex items-center justify-between border-b border-[#E2D9C8]">
             <a href="{{ route('admin.dashboard') }}" class="group inline-flex items-center gap-2.5">
                 <x-brand-logo size="sm" :tagline="false" :inverted="true" />
-                <span class="text-[9px] font-bold uppercase tracking-[0.18em] text-[#7D5312] px-2 py-0.5 rounded-full
+                <span class="text-xs font-bold uppercase tracking-[0.18em] text-[#7D5312] px-2 py-0.5 rounded-full
                              border border-[#7D5312]/25 bg-[#F8EFE0]">Admin</span>
             </a>
             <button type="button" @click="sidebarOpen = false"
@@ -35,7 +35,7 @@
 
         {{-- Navigation Menu --}}
         <nav class="flex-1 px-3 py-4 overflow-y-auto space-y-1">
-            <p class="px-3 mb-2 mt-1 text-[10px] font-bold uppercase tracking-[0.2em] text-[#7D5312]">
+            <p class="px-3 mb-2 mt-1 text-xs font-bold uppercase tracking-[0.2em] text-[#7D5312]">
                 Panel Kontrol Admin
             </p>
 
@@ -71,7 +71,7 @@
             </a>
 
             {{-- Label Mode User --}}
-            <p class="px-3 mb-2 mt-5 text-[10px] font-bold uppercase tracking-[0.2em] text-[#5A5952]">
+            <p class="px-3 mb-2 mt-5 text-xs font-bold uppercase tracking-[0.2em] text-[#5A5952]">
                 Beralih ke Dapur User
             </p>
 
@@ -116,7 +116,7 @@
                         <p class="text-xs font-bold text-[#2C3026] truncate leading-tight">
                             {{ $admin->name }}
                         </p>
-                        <span class="text-[9px] font-bold uppercase tracking-wider text-[#7D5312]">
+                        <span class="text-xs font-bold uppercase tracking-wider text-[#7D5312]">
                             Super Admin
                         </span>
                     </div>

@@ -5,7 +5,7 @@
         <div>
             <div class="flex items-center gap-2.5 mb-2">
                 <div class="w-5 h-px bg-[#7D5312]/60"></div>
-                <span class="text-[9px] font-bold uppercase tracking-[0.2em] text-[#7D5312]">Panduan Preservasi</span>
+                <span class="text-xs font-bold uppercase tracking-[0.2em] text-[#7D5312]">Panduan Preservasi</span>
             </div>
             <h1 class="font-serif text-2xl sm:text-3xl font-bold text-[#2C3026] leading-tight">
                 Tips Penyimpanan Bahan Makanan
@@ -57,19 +57,19 @@
                     <div class="flex items-start justify-between">
                         <span class="text-2xl p-2.5 rounded-2xl bg-[#F7F3EB] border border-[#EDE5D8]">{{ $tip['icon'] }}</span>
                         <div class="text-right">
-                            <span class="text-[10px] font-bold uppercase tracking-wider text-[#7D5312] bg-[#F8EFE0] border border-[#7D5312]/20 px-2.5 py-0.5 rounded-full">
+                            <span class="text-xs font-bold uppercase tracking-wider text-[#7D5312] bg-[#F8EFE0] border border-[#7D5312]/20 px-2.5 py-0.5 rounded-full">
                                 {{ $tip['duration'] }}
                             </span>
-                            <span class="block text-[10px] text-[#5F5E57] font-mono mt-1">Suhu: {{ $tip['temp'] }}</span>
+                            <span class="block text-xs text-[#5F5E57] font-mono mt-1">Suhu: {{ $tip['temp'] }}</span>
                         </div>
                     </div>
 
                     <div>
-                        <span class="text-[9px] font-bold uppercase tracking-[0.18em] text-[#556343]">{{ $tip['category_label'] }}</span>
+                        <span class="text-xs font-bold uppercase tracking-[0.18em] text-[#556343]">{{ $tip['category_label'] }}</span>
                         <h2 class="font-serif text-base font-bold text-[#2C3026] leading-snug mt-0.5">
                             {{ $tip['title'] }}
                         </h2>
-                        <p class="text-[11px] text-[#7D5312] font-medium mt-1 flex items-center gap-1">
+                        <p class="text-xs text-[#7D5312] font-medium mt-1 flex items-center gap-1">
                             <span>📍 Lokasi:</span>
                             <span class="underline underline-offset-2">{{ $tip['storage'] }}</span>
                         </p>
@@ -80,7 +80,7 @@
                         <div class="font-bold flex items-center gap-1 mb-1 text-[#3A5A40]">
                             <span>✓ Langkah Dianjurkan (Do):</span>
                         </div>
-                        <p class="text-[11px] leading-relaxed text-[#3A5A40]/90">{{ $tip['do'] }}</p>
+                        <p class="text-xs leading-relaxed text-[#3A5A40]/90">{{ $tip['do'] }}</p>
                     </div>
 
                     {{-- Larangan / Kesalahan Umum --}}
@@ -88,7 +88,7 @@
                         <div class="font-bold flex items-center gap-1 mb-1 text-[#A6443A]">
                             <span>✕ Hindari Kesalahan (Don't):</span>
                         </div>
-                        <p class="text-[11px] leading-relaxed text-[#A6443A]/90">{{ $tip['dont'] }}</p>
+                        <p class="text-xs leading-relaxed text-[#A6443A]/90">{{ $tip['dont'] }}</p>
                     </div>
                 </div>
             </div>

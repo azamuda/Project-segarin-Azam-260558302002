@@ -11,7 +11,7 @@
             </div>
             <div class="min-w-0">
                 <div class="text-xs font-bold text-[#2C3026] group-hover:text-[#556343] transition-colors">Kelola &amp; Tambah Stok</div>
-                <p class="text-[11px] text-[#5A5952] truncate">Catat bahan masuk kulkas atau freezer</p>
+                <p class="text-xs text-[#5A5952] truncate">Catat bahan masuk kulkas atau freezer</p>
             </div>
         </a>
 
@@ -22,7 +22,7 @@
             </div>
             <div class="min-w-0">
                 <div class="text-xs font-bold text-[#2C3026] group-hover:text-[#7D5312] transition-colors">Racik Menu Cerdas</div>
-                <p class="text-[11px] text-[#5A5952] truncate">Ide masakan dari bahan hampir basi</p>
+                <p class="text-xs text-[#5A5952] truncate">Ide masakan dari bahan hampir basi</p>
             </div>
         </a>
 
@@ -33,7 +33,7 @@
             </div>
             <div class="min-w-0">
                 <div class="text-xs font-bold text-[#2C3026] group-hover:text-[#3A5A40] transition-colors">Statistik Food Waste</div>
-                <p class="text-[11px] text-[#5A5952] truncate">Pantau efisiensi &amp; penghematan dapur</p>
+                <p class="text-xs text-[#5A5952] truncate">Pantau efisiensi &amp; penghematan dapur</p>
             </div>
         </a>
     </div>
@@ -54,7 +54,7 @@
                             </svg>
                         </div>
                         <div>
-                            <span class="text-[9px] font-bold uppercase tracking-[0.2em] text-[#7D5312]">Galeri Inventaris</span>
+                            <span class="text-xs font-bold uppercase tracking-[0.2em] text-[#7D5312]">Galeri Inventaris</span>
                             <h3 class="font-serif text-lg font-bold text-[#2C3026] leading-tight">Pantauan Inventaris Dapur</h3>
                         </div>
                     </div>
@@ -68,7 +68,7 @@
                             'safe' => 'Aman (' . $stats['safe'] . ')'
                         ] as $key => $label)
                             <button wire:click="$set('activeFilter', '{{ $key }}')"
-                                    class="px-3 py-1.5 text-[11px] font-semibold rounded-full transition-all whitespace-nowrap {{ $activeFilter === $key ? 'bg-[#556343] text-[#FCFBF7] shadow-xs' : 'text-[#5A5952] hover:text-[#2C3026]' }}">
+                                    class="px-3 py-1.5 text-xs font-semibold rounded-full transition-all whitespace-nowrap {{ $activeFilter === $key ? 'bg-[#556343] text-[#FCFBF7] shadow-xs' : 'text-[#5A5952] hover:text-[#2C3026]' }}">
                                 {{ $label }}
                             </button>
                         @endforeach
@@ -94,7 +94,7 @@
                                         <button wire:click="markAsWasted({{ $item->id }})"
                                                 wire:confirm="Catat {{ $item->name }} sebagai food waste?"
                                                 title="Buang (Catat Waste)"
-                                                class="px-2.5 py-1 rounded-full text-[11px] font-semibold text-[#A6443A] bg-[#F7E6E4] hover:bg-[#F1D5D1] transition-all whitespace-nowrap">
+                                                class="px-2.5 py-1 rounded-full text-xs font-semibold text-[#A6443A] bg-[#F7E6E4] hover:bg-[#F1D5D1] transition-all whitespace-nowrap">
                                             Buang
                                         </button>
                                     @endif
@@ -102,13 +102,13 @@
                                     @if($numericQty !== null && $numericQty > 1)
                                         <button wire:click="openConsumeModal({{ $item->id }})"
                                                 title="Kurangi sebagian stok"
-                                                class="px-2.5 py-1 rounded-full text-[11px] font-semibold text-[#556343] bg-[#EFE8DC] hover:bg-[#E2D9C8] transition-all whitespace-nowrap">
+                                                class="px-2.5 py-1 rounded-full text-xs font-semibold text-[#556343] bg-[#EFE8DC] hover:bg-[#E2D9C8] transition-all whitespace-nowrap">
                                             Sebagian
                                         </button>
                                     @endif
 
                                     <button wire:click="markAsConsumed({{ $item->id }})"
-                                            class="btn-press px-3 py-1 rounded-full text-[11px] font-semibold text-[#3A5A40] hover:text-[#FCFBF7] bg-[#E6EFE6] hover:bg-[#556343] transition-all inline-flex items-center gap-1 whitespace-nowrap">
+                                            class="btn-press px-3 py-1 rounded-full text-xs font-semibold text-[#3A5A40] hover:text-[#FCFBF7] bg-[#E6EFE6] hover:bg-[#556343] transition-all inline-flex items-center gap-1 whitespace-nowrap">
                                         <span>Selesai Diolah</span>
                                         <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M5 13l4 4L19 7"/></svg>
                                     </button>

@@ -143,9 +143,16 @@ class DatabaseSeeder extends Seeder
             ],
         ];
 
-        foreach ($sampleItems as $item) {
-            FoodItem::create(array_merge($item, ['user_id' => $user->id]));
-        }
+        $now = now();
+
+        FoodItem::insert(array_map(
+            fn (array $item): array => array_merge($item, [
+                'user_id' => $user->id,
+                'created_at' => $now,
+                'updated_at' => $now,
+            ]),
+            $sampleItems
+        ));
 
         // 4. Riwayat Penggunaan & Food Waste Awal
         FoodUsage::where('user_id', $user->id)->delete();
@@ -203,23 +210,33 @@ class DatabaseSeeder extends Seeder
             ],
         ];
 
-        foreach ($sampleUsages as $usage) {
-            FoodUsage::create(array_merge($usage, ['user_id' => $user->id]));
-        }
+        FoodUsage::insert(array_map(
+            fn (array $usage): array => array_merge($usage, [
+                'user_id' => $user->id,
+                'created_at' => $now,
+                'updated_at' => $now,
+            ]),
+            $sampleUsages
+        ));
 
         // 5. Daftar Belanja Awal
         ShoppingItem::where('user_id', $user->id)->delete();
 
         $sampleShopping = [
-            ['name' => 'Bawang Putih Kating', 'category' => 'Bumbu dapur', 'quantity' => '250 gram', 'is_purchased' => false],
-            ['name' => 'Minyak Kelapa Murni', 'category' => 'Bumbu dapur', 'quantity' => '1 liter', 'is_purchased' => false],
+            ['name' => 'Bawang Putih Kating', 'category' => 'Bumbu dapur', 'quantity' => '250 gram', 'is_purchased' => false, 'purchased_at' => null],
+            ['name' => 'Minyak Kelapa Murni', 'category' => 'Bumbu dapur', 'quantity' => '1 liter', 'is_purchased' => false, 'purchased_at' => null],
             ['name' => 'Kecap Asin Jepang', 'category' => 'Bumbu dapur', 'quantity' => '1 botol', 'is_purchased' => true, 'purchased_at' => now()->subDay()],
-            ['name' => 'Roti Gandum Utuh', 'category' => 'Makanan kemasan', 'quantity' => '1 pack', 'is_purchased' => false],
+            ['name' => 'Roti Gandum Utuh', 'category' => 'Makanan kemasan', 'quantity' => '1 pack', 'is_purchased' => false, 'purchased_at' => null],
         ];
 
-        foreach ($sampleShopping as $shop) {
-            ShoppingItem::create(array_merge($shop, ['user_id' => $user->id]));
-        }
+        ShoppingItem::insert(array_map(
+            fn (array $shop): array => array_merge($shop, [
+                'user_id' => $user->id,
+                'created_at' => $now,
+                'updated_at' => $now,
+            ]),
+            $sampleShopping
+        ));
 
         $this->call([
             FoodCategorySeeder::class,

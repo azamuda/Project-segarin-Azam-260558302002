@@ -2,21 +2,28 @@
 
 use App\Livewire\Auth\ForgotPassword;
 use App\Livewire\Auth\Login;
+use App\Livewire\Auth\ResetPassword;
 use App\Livewire\User\InventoryManager;
 use App\Livewire\User\KitchenAssistant;
 use App\Livewire\User\RecipeSuggestions;
 use App\Livewire\User\ShoppingList;
 use App\Livewire\User\UsageHistory;
 use App\Livewire\User\UserProfile;
+use App\Models\CuratedRecipe;
+use App\Models\FoodCategory;
 use App\Models\FoodItem;
 use App\Models\FoodUsage;
 use App\Models\ShoppingItem;
+use App\Models\StorageTip;
 use App\Models\User;
+use Database\Seeders\DatabaseSeeder;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Password;
 use Livewire\Features\SupportLockedProperties\CannotUpdateLockedPropertyException;
 use Livewire\Livewire;
 
@@ -27,9 +34,16 @@ test('responses include defensive http security headers', function () {
         ->assertHeader('X-Content-Type-Options', 'nosniff')
         ->assertHeader('X-Frame-Options', 'SAMEORIGIN')
         ->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin')
-        ->assertHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=()');
+        ->assertHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=()')
+        ->assertHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains; preload');
 
     expect((string) $response->headers->get('Content-Security-Policy'))
+        ->toContain("default-src 'self'")
+        ->toContain("script-src 'self' 'unsafe-inline' 'unsafe-eval'")
+        ->toContain("style-src 'self' 'unsafe-inline' https://fonts.bunny.net")
+        ->toContain("font-src 'self' data: https://fonts.bunny.net")
+        ->toContain("img-src 'self' data: blob:")
+        ->toContain("connect-src 'self'")
         ->toContain("frame-ancestors 'self'")
         ->toContain("form-action 'self'");
 });
@@ -400,4 +414,116 @@ test('login mount clears unsafe intended url and preserves valid same-origin int
         ->set('password', 'password123')
         ->call('authenticate')
         ->assertRedirect('/inventory?statusFilter=expired');
+});
+
+test('login validates intended urls against X-Forwarded-Port behind a trusted proxy', function () {
+    $user = User::factory()->create([
+        'email' => 'proxy-port@segarin.id',
+        'password' => 'password123',
+        'role' => 'user',
+    ]);
+
+    $trustedFlags = Symfony\Component\HttpFoundation\Request::HEADER_X_FORWARDED_FOR
+        | Symfony\Component\HttpFoundation\Request::HEADER_X_FORWARDED_HOST
+        | Symfony\Component\HttpFoundation\Request::HEADER_X_FORWARDED_PORT
+        | Symfony\Component\HttpFoundation\Request::HEADER_X_FORWARDED_PROTO;
+
+    Symfony\Component\HttpFoundation\Request::setTrustedProxies(['127.0.0.1'], $trustedFlags);
+
+    try {
+        session(['url.intended' => 'https://localhost:8443/inventory?filter=safe']);
+
+        Livewire::withHeaders([
+            'X-Forwarded-Proto' => 'https',
+            'X-Forwarded-Host' => 'localhost',
+            'X-Forwarded-Port' => '8443',
+        ])
+            ->test(Login::class)
+            ->set('email', $user->email)
+            ->set('password', 'password123')
+            ->call('authenticate')
+            ->assertRedirect('/inventory?filter=safe');
+
+        Auth::logout();
+        session(['url.intended' => 'https://localhost:9443/inventory']);
+
+        Livewire::withHeaders([
+            'X-Forwarded-Proto' => 'https',
+            'X-Forwarded-Host' => 'localhost',
+            'X-Forwarded-Port' => '8443',
+        ])
+            ->test(Login::class)
+            ->set('email', $user->email)
+            ->set('password', 'password123')
+            ->call('authenticate')
+            ->assertRedirect(route('dashboard'));
+    } finally {
+        Symfony\Component\HttpFoundation\Request::setTrustedProxies([], $trustedFlags);
+    }
+});
+
+test('reset password validation failures do not consume rate limit quota before token reset', function () {
+    $user = User::factory()->create([
+        'email' => 'quota-reset@segarin.id',
+        'password' => Hash::make('oldpassword123'),
+    ]);
+
+    $token = Password::createToken($user);
+
+    for ($i = 0; $i < 6; $i++) {
+        Livewire::test(ResetPassword::class, ['token' => $token])
+            ->set('email', $user->email)
+            ->set('password', 'short')
+            ->set('password_confirmation', 'mismatch')
+            ->call('resetPassword')
+            ->assertHasErrors(['password']);
+    }
+
+    Livewire::test(ResetPassword::class, ['token' => $token])
+        ->set('email', $user->email)
+        ->set('password', 'newsecurepassword123')
+        ->set('password_confirmation', 'newsecurepassword123')
+        ->call('resetPassword')
+        ->assertHasNoErrors()
+        ->assertRedirect(route('login'))
+        ->assertSessionHas('status');
+
+    expect(Hash::check('newsecurepassword123', $user->fresh()->password))->toBeTrue();
+});
+
+test('public and auth pages include brand favicon svg link and database seeder uses bulk inserts cleanly', function () {
+    foreach (['/', '/login', '/register', '/forgot-password'] as $path) {
+        $this->get($path)
+            ->assertOk()
+            ->assertSee('favicon.svg', false)
+            ->assertSee('rel="icon"', false);
+    }
+
+    $this->seed(DatabaseSeeder::class);
+
+    expect(FoodItem::count())->toBe(8)
+        ->and(FoodUsage::count())->toBe(5)
+        ->and(ShoppingItem::count())->toBe(4)
+        ->and(FoodCategory::count())->toBeGreaterThan(0)
+        ->and(CuratedRecipe::count())->toBeGreaterThan(0)
+        ->and(StorageTip::count())->toBeGreaterThan(0);
+});
+
+test('reset password resolves email strictly from database token rather than spoofed query string and responses suppress X-Powered-By', function () {
+    $user = User::factory()->create([
+        'email' => 'token-owner@segarin.id',
+    ]);
+
+    $validToken = Password::createToken($user);
+
+    Livewire::withQueryParams(['email' => 'spoofed-attacker@evil.com'])
+        ->test(ResetPassword::class, ['token' => $validToken])
+        ->assertSet('email', 'token-owner@segarin.id');
+
+    Livewire::withQueryParams(['email' => 'spoofed-attacker@evil.com'])
+        ->test(ResetPassword::class, ['token' => 'invalid-random-token'])
+        ->assertSet('email', '');
+
+    $response = $this->get('/');
+    expect($response->headers->has('X-Powered-By'))->toBeFalse();
 });

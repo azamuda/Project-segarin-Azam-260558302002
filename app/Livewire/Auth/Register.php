@@ -4,6 +4,7 @@ namespace App\Livewire\Auth;
 
 use App\Models\User;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
@@ -32,7 +33,7 @@ class Register extends Component
      *
      * @throws ValidationException
      */
-    public function register(): void
+    public function register(): RedirectResponse
     {
         $throttleKey = 'register:'.(request()->ip() ?? 'unknown');
 
@@ -62,9 +63,8 @@ class Register extends Component
 
         Auth::login($user);
         Session::regenerate();
-        Session::flash('status', 'Pendaftaran berhasil! Selamat datang di SegarIn.');
 
-        $this->redirect(route('dashboard'));
+        return redirect()->route('dashboard')->with('status', 'Pendaftaran berhasil! Selamat datang di SegarIn.');
     }
 
     public function render(): View

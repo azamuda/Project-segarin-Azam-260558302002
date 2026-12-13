@@ -27,8 +27,7 @@ class FoodPhotoStorageService
     public function isRunningOnVercel(): bool
     {
         return (bool) config('services.vercel.enabled', false)
-            || isset($_ENV['VERCEL'])
-            || isset($_SERVER['VERCEL']);
+            || filter_var($_ENV['VERCEL'] ?? $_SERVER['VERCEL'] ?? false, FILTER_VALIDATE_BOOLEAN);
     }
 
     /**

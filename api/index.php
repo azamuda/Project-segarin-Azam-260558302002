@@ -1,5 +1,9 @@
 <?php
 
+if (function_exists('header_remove')) {
+    header_remove('X-Powered-By');
+}
+
 /**
  * Entrypoint serverless Vercel untuk meneruskan request ke Laravel public/index.php.
  * Memastikan direktori storage sementara di /tmp tersedia sebelum aplikasi boot.

@@ -5,7 +5,7 @@
         <div>
             <div class="flex items-center gap-2 mb-1.5">
                 <span class="w-4 h-px bg-[#7D5312]"></span>
-                <span class="text-[9px] font-bold uppercase tracking-[0.2em] text-[#7D5312]">Manajemen Persediaan</span>
+                <span class="text-xs font-bold uppercase tracking-[0.2em] text-[#7D5312]">Manajemen Persediaan</span>
             </div>
             <h1 class="font-serif text-2xl sm:text-3xl font-bold text-[#2C3026] leading-tight">
                 Inventaris Bahan Dapur
@@ -191,7 +191,7 @@
                     </label>
                     <input id="inv-name" type="text" wire:model="name" placeholder="Misal: Bayam Hijau Organik, Daging Sapi..."
                            class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-[#F7F3EB] border border-[#DDD4C6] text-[#2C3026] outline-none focus:border-[#556343]" />
-                    @error('name') <span class="text-[11px] text-[#A6443A] mt-1 block">{{ $message }}</span> @enderror
+                    @error('name') <span class="text-xs text-[#A6443A] mt-1 block">{{ $message }}</span> @enderror
                 </div>
 
                 {{-- Upload Foto Opsional --}}
@@ -204,20 +204,20 @@
                     <div wire:loading wire:target="photo" class="mt-1.5 text-xs text-[#7D5312] font-medium">
                         Mengunggah pratinjau foto...
                     </div>
-                    @error('photo') <span class="text-[11px] text-[#A6443A] mt-1 block">{{ $message }}</span> @enderror
+                    @error('photo') <span class="text-xs text-[#A6443A] mt-1 block">{{ $message }}</span> @enderror
                     @if($photo && method_exists($photo, 'isPreviewable') && $photo->isPreviewable())
                         <div class="mt-2 flex items-center gap-3">
                             <img src="{{ $photo->temporaryUrl() }}" alt="Preview" class="w-14 h-14 rounded-xl object-cover border border-[#E5DDD0]">
                             <div class="flex-1 min-w-0">
                                 <p class="text-xs text-[#3A5A40] font-medium truncate">✓ {{ $photo->getClientOriginalName() }}</p>
-                                <button type="button" wire:click="removePhoto" class="text-[11px] text-[#A6443A] hover:underline mt-0.5">Hapus foto</button>
+                                <button type="button" wire:click="removePhoto" class="text-xs text-[#A6443A] hover:underline mt-0.5">Hapus foto</button>
                             </div>
                         </div>
                     @elseif($photo)
                         <div class="mt-2 flex items-center gap-3 rounded-xl border border-[#A6443A]/20 bg-[#F7E6E4] px-3 py-2">
                             <div class="flex-1 min-w-0">
                                 <p class="text-xs text-[#A6443A] font-medium truncate">Berkas {{ $photo->getClientOriginalName() }} tidak mendukung pratinjau gambar.</p>
-                                <button type="button" wire:click="removePhoto" class="text-[11px] text-[#A6443A] hover:underline mt-0.5">Hapus berkas</button>
+                                <button type="button" wire:click="removePhoto" class="text-xs text-[#A6443A] hover:underline mt-0.5">Hapus berkas</button>
                             </div>
                         </div>
                     @elseif($existingPhotoUrl)
@@ -225,7 +225,7 @@
                             <img src="{{ $existingPhotoUrl }}" alt="Foto tersimpan" class="w-14 h-14 rounded-xl object-cover border border-[#E5DDD0]">
                             <div class="flex-1">
                                 <p class="text-xs text-[#5A5952]">Foto saat ini tersimpan di server.</p>
-                                <button type="button" wire:click="removePhoto" class="text-[11px] text-[#A6443A] hover:underline mt-0.5">Hapus foto</button>
+                                <button type="button" wire:click="removePhoto" class="text-xs text-[#A6443A] hover:underline mt-0.5">Hapus foto</button>
                             </div>
                         </div>
                     @endif
@@ -238,14 +238,14 @@
                         <select id="inv-category" wire:model.live="itemCategory" class="w-full px-3 py-2.5 text-sm rounded-xl bg-[#F7F3EB] border border-[#DDD4C6] text-[#2C3026] outline-none focus:border-[#556343]">
                             @foreach($categories as $cat) <option value="{{ $cat }}">{{ $cat }}</option> @endforeach
                         </select>
-                        @error('itemCategory') <span class="text-[11px] text-[#A6443A] mt-1 block">{{ $message }}</span> @enderror
+                        @error('itemCategory') <span class="text-xs text-[#A6443A] mt-1 block">{{ $message }}</span> @enderror
                     </div>
                     <div>
                         <label for="inv-storage" class="block text-xs font-semibold uppercase tracking-wider text-[#5A5952] mb-1.5">Lokasi Simpan</label>
                         <select id="inv-storage" wire:model="itemStorage" class="w-full px-3 py-2.5 text-sm rounded-xl bg-[#F7F3EB] border border-[#DDD4C6] text-[#2C3026] outline-none focus:border-[#556343]">
                             @foreach($storageLocations as $loc) <option value="{{ $loc }}">{{ $loc }}</option> @endforeach
                         </select>
-                        @error('itemStorage') <span class="text-[11px] text-[#A6443A] mt-1 block">{{ $message }}</span> @enderror
+                        @error('itemStorage') <span class="text-xs text-[#A6443A] mt-1 block">{{ $message }}</span> @enderror
                     </div>
                 </div>
 
@@ -257,7 +257,7 @@
                         </label>
                         <input id="inv-quantity" type="number" step="any" min="0.01" wire:model="quantity" placeholder="Misal: 500, 2, 1.5"
                                class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-[#F7F3EB] border border-[#DDD4C6] text-[#2C3026] outline-none font-mono focus:border-[#556343]" />
-                        @error('quantity') <span class="text-[11px] text-[#A6443A] mt-1 block">{{ $message }}</span> @enderror
+                        @error('quantity') <span class="text-xs text-[#A6443A] mt-1 block">{{ $message }}</span> @enderror
                     </div>
                     <div>
                         <label for="inv-unit" class="block text-xs font-semibold uppercase tracking-wider text-[#5A5952] mb-1.5">
@@ -265,7 +265,7 @@
                         </label>
                         <input id="inv-unit" type="text" wire:model="unit" placeholder="gram, ikat, liter, pcs"
                                class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-[#F7F3EB] border border-[#DDD4C6] text-[#2C3026] outline-none focus:border-[#556343]" />
-                        @error('unit') <span class="text-[11px] text-[#A6443A] mt-1 block">{{ $message }}</span> @enderror
+                        @error('unit') <span class="text-xs text-[#A6443A] mt-1 block">{{ $message }}</span> @enderror
                     </div>
                 </div>
 
@@ -275,13 +275,13 @@
                         <label for="inv-price" class="block text-xs font-semibold uppercase tracking-wider text-[#5A5952] mb-1.5">Harga Beli (Rp)</label>
                         <input id="inv-price" type="number" wire:model="purchasePrice" placeholder="0"
                                class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-[#F7F3EB] border border-[#DDD4C6] text-[#2C3026] outline-none font-mono focus:border-[#556343]" />
-                        @error('purchasePrice') <span class="text-[11px] text-[#A6443A] mt-1 block">{{ $message }}</span> @enderror
+                        @error('purchasePrice') <span class="text-xs text-[#A6443A] mt-1 block">{{ $message }}</span> @enderror
                     </div>
                     <div>
                         <label for="inv-purchase-date" class="block text-xs font-semibold uppercase tracking-wider text-[#5A5952] mb-1.5">Tanggal Pembelian</label>
                         <input id="inv-purchase-date" type="date" wire:model="purchaseDate"
                                class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-[#F7F3EB] border border-[#DDD4C6] text-[#2C3026] outline-none focus:border-[#556343]" />
-                        @error('purchaseDate') <span class="text-[11px] text-[#A6443A] mt-1 block">{{ $message }}</span> @enderror
+                        @error('purchaseDate') <span class="text-xs text-[#A6443A] mt-1 block">{{ $message }}</span> @enderror
                     </div>
                 </div>
 
@@ -294,7 +294,7 @@
                         <div class="flex flex-wrap items-center gap-1">
                             @foreach([3 => '+3h', 7 => '+7h', 14 => '+14h', 30 => '+30h'] as $days => $label)
                                 <button type="button" wire:click="setExpiryPreset({{ $days }})"
-                                        class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#EFE8DC] hover:bg-[#556343] hover:text-[#FCFBF7] border border-[#E2D9C8] transition-colors">
+                                        class="px-2 py-0.5 rounded-full text-xs font-semibold bg-[#EFE8DC] hover:bg-[#556343] hover:text-[#FCFBF7] border border-[#E2D9C8] transition-colors">
                                     {{ $label }}
                                 </button>
                             @endforeach
@@ -302,7 +302,7 @@
                     </div>
                     <input id="inv-expiry-date" type="date" wire:model="expiryDate"
                            class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-[#F7F3EB] border border-[#DDD4C6] text-[#2C3026] outline-none focus:border-[#556343]" />
-                    @error('expiryDate') <span class="text-[11px] text-[#A6443A] mt-1 block">{{ $message }}</span> @enderror
+                    @error('expiryDate') <span class="text-xs text-[#A6443A] mt-1 block">{{ $message }}</span> @enderror
                 </div>
 
                 {{-- Catatan Opsional --}}
@@ -310,7 +310,7 @@
                     <label for="inv-notes" class="block text-xs font-semibold uppercase tracking-wider text-[#5A5952] mb-1.5">Catatan Tambahan (Opsional)</label>
                     <input id="inv-notes" type="text" wire:model="notes" placeholder="Misal: Beli di pasar induk, baru dibuka..."
                            class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-[#F7F3EB] border border-[#DDD4C6] text-[#2C3026] outline-none focus:border-[#556343]" />
-                    @error('notes') <span class="text-[11px] text-[#A6443A] mt-1 block">{{ $message }}</span> @enderror
+                    @error('notes') <span class="text-xs text-[#A6443A] mt-1 block">{{ $message }}</span> @enderror
                 </div>
 
                 {{-- Submit Footer --}}
@@ -367,7 +367,7 @@
                                max="{{ $consumeMaxAmount }}"
                                wire:model="consumeAmount"
                                class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-[#F7F3EB] border border-[#DDD4C6] text-[#2C3026] outline-none font-mono focus:border-[#556343]" />
-                        @error('consumeAmount') <span class="text-[11px] text-[#A6443A] mt-1 block">{{ $message }}</span> @enderror
+                        @error('consumeAmount') <span class="text-xs text-[#A6443A] mt-1 block">{{ $message }}</span> @enderror
                     </div>
                 @endif
 

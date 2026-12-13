@@ -35,7 +35,7 @@
                                max="{{ $consumeMaxAmount }}"
                                wire:model="consumeAmount"
                                class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-[#F7F3EB] border border-[#DDD4C6] text-[#2C3026] outline-none font-mono focus:border-[#556343]" />
-                        @error('consumeAmount') <span class="text-[11px] text-[#A6443A] mt-1 block">{{ $message }}</span> @enderror
+                        @error('consumeAmount') <span class="text-xs text-[#A6443A] mt-1 block">{{ $message }}</span> @enderror
                     </div>
                 @endif
 

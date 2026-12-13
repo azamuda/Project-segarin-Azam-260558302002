@@ -10,14 +10,14 @@
                         <span class="w-7 h-7 rounded-full bg-[#F8EFE0] text-[#7D5312] border border-[#7D5312]/20 flex items-center justify-center font-serif font-bold text-sm">
                             {{ $stats['expiring_soon'] }}
                         </span>
-                        <span class="text-[11px] font-bold uppercase tracking-wider text-[#7D5312]">
+                        <span class="text-xs font-bold uppercase tracking-wider text-[#7D5312]">
                             Prioritas Segera Olah
                         </span>
                     </div>
                     <div class="text-xs font-semibold text-[#2C3026]">
                         {{ $stats['expiring_soon'] > 0 ? 'Klik untuk lihat bahan hampir kedaluwarsa' : 'Semua stok masih aman terjaga' }}
                     </div>
-                    <p class="text-[11px] text-[#5A5952] italic mt-0.5">&ldquo;Jangan sampai basi sebelum dimakan&rdquo;</p>
+                    <p class="text-xs text-[#5A5952] italic mt-0.5">&ldquo;Jangan sampai basi sebelum dimakan&rdquo;</p>
                 </div>
                 <svg class="w-6 h-6 text-[#7D5312]/70 group-hover:translate-x-1 transition-transform shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
@@ -33,7 +33,7 @@
                     </div>
                     <div>
                         <div class="text-xs font-bold text-[#2C3026] group-hover:text-[#556343] transition-colors">Daftar Belanja</div>
-                        <p class="text-[11px] text-[#5A5952]">
+                        <p class="text-xs text-[#5A5952]">
                             {{ $pendingShoppingCount > 0 ? "{$pendingShoppingCount} item belum dibeli" : 'Semua belanjaan terpenuhi' }}
                         </p>
                     </div>
@@ -47,10 +47,10 @@
             <div class="p-6 rounded-3xl bg-[#FCFBF7] border border-[#E5DDD0] shadow-card space-y-4">
                 <div class="flex items-center justify-between pb-3 border-b border-[#EDE5D8]">
                     <div>
-                        <span class="text-[9px] font-bold uppercase tracking-[0.2em] text-[#7D5312]">Anti-Food Waste</span>
+                        <span class="text-xs font-bold uppercase tracking-[0.2em] text-[#7D5312]">Anti-Food Waste</span>
                         <h3 class="font-serif text-lg font-bold text-[#2C3026] leading-tight">Saran Olahan Segera</h3>
                     </div>
-                    <span class="text-[10px] font-bold text-[#7D5312] px-2.5 py-0.5 rounded-full bg-[#F8EFE0]">
+                    <span class="text-xs font-bold text-[#7D5312] px-2.5 py-0.5 rounded-full bg-[#F8EFE0]">
                         Anti-Basi
                     </span>
                 </div>
@@ -62,11 +62,11 @@
                             <div>
                                 <div class="flex items-center justify-between gap-2 mb-1">
                                     <h4 class="font-serif font-bold text-xs text-[#2C3026] leading-snug">{{ $recipe['title'] }}</h4>
-                                    <span class="text-[9px] font-semibold text-[#7D5312] bg-[#F8EFE0] px-2 py-0.5 rounded-full shrink-0">
+                                    <span class="text-xs font-semibold text-[#7D5312] bg-[#F8EFE0] px-2 py-0.5 rounded-full shrink-0">
                                         {{ $recipe['tag'] }}
                                     </span>
                                 </div>
-                                <p class="text-[11px] text-[#5A5952] leading-relaxed">{{ $recipe['reason'] }}</p>
+                                <p class="text-xs text-[#5A5952] leading-relaxed">{{ $recipe['reason'] }}</p>
                             </div>
 
                             <button wire:click="openQuickCookModal(@js($recipe['ingredient']), @js($recipe['title']))"
@@ -81,7 +81,7 @@
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                             </div>
                             <p class="font-semibold text-[#2C3026]">Semua bahan dalam kondisi aman!</p>
-                            <p class="text-[11px] text-[#5A5952] mt-1">Tidak ada bahan pangan yang mendesak diolah hari ini.</p>
+                            <p class="text-xs text-[#5A5952] mt-1">Tidak ada bahan pangan yang mendesak diolah hari ini.</p>
                         </div>
                     @endforelse
                 </div>
@@ -92,7 +92,7 @@
                         <span>💡</span>
                         <span>Tips Mengolah Bahan Layu:</span>
                     </div>
-                    <p class="text-[11px] text-[#5A5952] leading-relaxed">
+                    <p class="text-xs text-[#5A5952] leading-relaxed">
                         Sayuran berdaun yang sedikit layu dapat disegarkan kembali dengan merendam batangnya dalam air es selama 10–15 menit sebelum dimasak.
                     </p>
                 </div>

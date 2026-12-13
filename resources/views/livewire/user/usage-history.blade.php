@@ -5,7 +5,7 @@
         <div>
             <div class="flex items-center gap-2.5 mb-2">
                 <div class="w-5 h-px bg-[#7D5312]/60"></div>
-                <span class="text-[9px] font-bold uppercase tracking-[0.2em] text-[#7D5312]">Audit Konsumsi &amp; Limbah</span>
+                <span class="text-xs font-bold uppercase tracking-[0.2em] text-[#7D5312]">Audit Konsumsi &amp; Limbah</span>
             </div>
             <h1 class="font-serif text-2xl sm:text-3xl font-bold text-[#2C3026] leading-tight">
                 Riwayat Penggunaan Dapur
@@ -39,7 +39,7 @@
         {{-- Card: Total Diolah --}}
         <div class="p-5 rounded-2xl bg-[#FCFBF7] border border-[#E5DDD0] shadow-card flex items-center justify-between">
             <div>
-                <span class="text-[10px] font-bold uppercase tracking-wider text-[#3A5A40] bg-[#E6EFE6] border border-[#3A5A40]/20 px-2.5 py-0.5 rounded-full">
+                <span class="text-xs font-bold uppercase tracking-wider text-[#3A5A40] bg-[#E6EFE6] border border-[#3A5A40]/20 px-2.5 py-0.5 rounded-full">
                     Sukses Dikonsumsi
                 </span>
                 <div class="font-serif text-3xl font-bold text-[#2C3026] mt-2">{{ $totalConsumed }}</div>
@@ -55,7 +55,7 @@
         {{-- Card: Total Terbuang --}}
         <div class="p-5 rounded-2xl bg-[#FCFBF7] border border-[#E5DDD0] shadow-card flex items-center justify-between">
             <div>
-                <span class="text-[10px] font-bold uppercase tracking-wider text-[#A6443A] bg-[#F7E6E4] border border-[#A6443A]/20 px-2.5 py-0.5 rounded-full">
+                <span class="text-xs font-bold uppercase tracking-wider text-[#A6443A] bg-[#F7E6E4] border border-[#A6443A]/20 px-2.5 py-0.5 rounded-full">
                     Food Waste
                 </span>
                 <div class="font-serif text-3xl font-bold text-[#A6443A] mt-2">{{ $totalWasted }}</div>
@@ -71,7 +71,7 @@
         {{-- Card: Kerugian Estimasi --}}
         <div class="p-5 rounded-2xl bg-[#FCFBF7] border border-[#E5DDD0] shadow-card flex items-center justify-between">
             <div>
-                <span class="text-[10px] font-bold uppercase tracking-wider text-[#7D5312] bg-[#F8EFE0] border border-[#7D5312]/20 px-2.5 py-0.5 rounded-full">
+                <span class="text-xs font-bold uppercase tracking-wider text-[#7D5312] bg-[#F8EFE0] border border-[#7D5312]/20 px-2.5 py-0.5 rounded-full">
                     Estimasi Kerugian
                 </span>
                 <div class="font-serif text-2xl sm:text-3xl font-bold text-[#7D5312] mt-2">
@@ -127,7 +127,7 @@
         <div class="overflow-x-auto">
             <table class="w-full text-left text-xs text-[#2C3026]">
                 <thead>
-                    <tr class="text-[10px] font-bold uppercase tracking-wider text-[#5A5952] border-b border-[#EDE5D8]">
+                    <tr class="text-xs font-bold uppercase tracking-wider text-[#5A5952] border-b border-[#EDE5D8]">
                         <th class="py-3 px-3">Tanggal</th>
                         <th class="py-3 px-3">Nama Bahan</th>
                         <th class="py-3 px-3">Kategori</th>
@@ -155,12 +155,12 @@
                             </td>
                             <td class="py-3 px-3">
                                 @if($row->type === 'consumed')
-                                    <span class="inline-flex items-center gap-1 text-[10px] font-semibold text-[#3A5A40] bg-[#E6EFE6] border border-[#3A5A40]/20 px-2.5 py-0.5 rounded-full">
+                                    <span class="inline-flex items-center gap-1 text-xs font-semibold text-[#3A5A40] bg-[#E6EFE6] border border-[#3A5A40]/20 px-2.5 py-0.5 rounded-full">
                                         <span class="w-1.5 h-1.5 rounded-full bg-[#3A5A40]"></span>
                                         Diolah
                                     </span>
                                 @else
-                                    <span class="inline-flex items-center gap-1 text-[10px] font-semibold text-[#A6443A] bg-[#F7E6E4] border border-[#A6443A]/20 px-2.5 py-0.5 rounded-full">
+                                    <span class="inline-flex items-center gap-1 text-xs font-semibold text-[#A6443A] bg-[#F7E6E4] border border-[#A6443A]/20 px-2.5 py-0.5 rounded-full">
                                         <span class="w-1.5 h-1.5 rounded-full bg-[#A6443A]"></span>
                                         Food Waste
                                     </span>
@@ -244,7 +244,7 @@
                             Nama Bahan <span class="text-[#A6443A]">*</span>
                         </label>
                         <input id="usage-item-name" type="text" wire:model="itemName" class="w-full text-xs rounded-xl bg-[#F7F3EB] border border-[#DDD4C6] px-3 py-2.5 text-[#2C3026] outline-none focus:border-[#556343]" placeholder="Contoh: Daging Sapi">
-                        @error('itemName') <span class="text-[10px] text-[#A6443A] mt-1 block">{{ $message }}</span> @enderror
+                        @error('itemName') <span class="text-xs text-[#A6443A] mt-1 block">{{ $message }}</span> @enderror
                     </div>
                     <div>
                         <label for="usage-category" class="block text-xs font-semibold text-[#2C3026] mb-1.5">Kategori</label>
@@ -262,12 +262,12 @@
                             Jumlah <span class="text-[#A6443A]">*</span>
                         </label>
                         <input id="usage-quantity" type="number" step="any" min="0.01" wire:model="quantity" class="w-full text-xs rounded-xl bg-[#F7F3EB] border border-[#DDD4C6] px-3 py-2.5 text-[#2C3026] font-mono outline-none focus:border-[#556343]" placeholder="1">
-                        @error('quantity') <span class="text-[10px] text-[#A6443A] mt-1 block">{{ $message }}</span> @enderror
+                        @error('quantity') <span class="text-xs text-[#A6443A] mt-1 block">{{ $message }}</span> @enderror
                     </div>
                     <div>
                         <label for="usage-unit" class="block text-xs font-semibold text-[#2C3026] mb-1.5">Satuan</label>
                         <input id="usage-unit" type="text" wire:model="unit" class="w-full text-xs rounded-xl bg-[#F7F3EB] border border-[#DDD4C6] px-3 py-2.5 text-[#2C3026] outline-none focus:border-[#556343]" placeholder="kg / ikat">
-                        @error('unit') <span class="text-[10px] text-[#A6443A] mt-1 block">{{ $message }}</span> @enderror
+                        @error('unit') <span class="text-xs text-[#A6443A] mt-1 block">{{ $message }}</span> @enderror
                     </div>
                     <div>
                         <label for="usage-type" class="block text-xs font-semibold text-[#2C3026] mb-1.5">Status Penggunaan</label>
@@ -282,19 +282,19 @@
                     <div>
                         <label for="usage-date" class="block text-xs font-semibold text-[#2C3026] mb-1.5">Tanggal Penggunaan</label>
                         <input id="usage-date" type="date" wire:model="usedDate" class="w-full text-xs rounded-xl bg-[#F7F3EB] border border-[#DDD4C6] px-3 py-2.5 text-[#2C3026] outline-none focus:border-[#556343]">
-                        @error('usedDate') <span class="text-[10px] text-[#A6443A] mt-1 block">{{ $message }}</span> @enderror
+                        @error('usedDate') <span class="text-xs text-[#A6443A] mt-1 block">{{ $message }}</span> @enderror
                     </div>
                     <div>
                         <label for="usage-cost" class="block text-xs font-semibold text-[#2C3026] mb-1.5">Estimasi Harga (Rp)</label>
                         <input id="usage-cost" type="number" wire:model="estimatedCost" class="w-full text-xs rounded-xl bg-[#F7F3EB] border border-[#DDD4C6] px-3 py-2.5 text-[#2C3026] font-mono outline-none focus:border-[#556343]" placeholder="0">
-                        @error('estimatedCost') <span class="text-[10px] text-[#A6443A] mt-1 block">{{ $message }}</span> @enderror
+                        @error('estimatedCost') <span class="text-xs text-[#A6443A] mt-1 block">{{ $message }}</span> @enderror
                     </div>
                 </div>
 
                 <div>
                     <label for="usage-reason" class="block text-xs font-semibold text-[#2C3026] mb-1.5">Keterangan / Alasan</label>
                     <input id="usage-reason" type="text" wire:model="reason" class="w-full text-xs rounded-xl bg-[#F7F3EB] border border-[#DDD4C6] px-3 py-2.5 text-[#2C3026] outline-none focus:border-[#556343]" placeholder="Contoh: Dimasak sop sayur / Berjamur di kulkas">
-                    @error('reason') <span class="text-[10px] text-[#A6443A] mt-1 block">{{ $message }}</span> @enderror
+                    @error('reason') <span class="text-xs text-[#A6443A] mt-1 block">{{ $message }}</span> @enderror
                 </div>
 
                 <div class="flex items-center justify-end gap-2 pt-3 border-t border-[#EDE5D8]">

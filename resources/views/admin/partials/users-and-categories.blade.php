@@ -2,7 +2,7 @@
             <div id="manajemen-pengguna" x-data="{ userQuery: @js($userSearch) }" class="p-6 rounded-3xl bg-[#FCFBF7] border border-[#E5DDD0] shadow-card space-y-5">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[#EDE5D8]">
                     <div>
-                        <span class="text-[9px] font-bold uppercase tracking-[0.2em] text-[#556343]">Otoritas Pengguna</span>
+                        <span class="text-xs font-bold uppercase tracking-[0.2em] text-[#556343]">Otoritas Pengguna</span>
                         <h3 class="font-serif text-xl font-bold text-[#2C3026]">Manajemen Akun Pengguna</h3>
                         <p class="text-xs text-[#5A5952] mt-0.5">Kelola hak akses dan pantau keaktifan dapur pengguna terdaftar.</p>
                     </div>
@@ -31,7 +31,7 @@
                 <div class="overflow-x-auto">
                     <table class="w-full text-left text-xs text-[#2C3026]">
                         <thead>
-                            <tr class="text-[10px] font-bold uppercase tracking-wider text-[#5A5952] border-b border-[#EDE5D8]">
+                            <tr class="text-xs font-bold uppercase tracking-wider text-[#5A5952] border-b border-[#EDE5D8]">
                                 <th class="py-3 px-3">Pengguna</th>
                                 <th class="py-3 px-3">Role</th>
                                 <th class="py-3 px-3">Bahan Tercatat</th>
@@ -52,12 +52,12 @@
                                             </div>
                                             <div>
                                                 <div class="font-semibold text-[#2C3026]">{{ $u->name }}</div>
-                                                <div class="text-[10px] text-[#5A5952] font-mono">{{ $u->email }}</div>
+                                                <div class="text-xs text-[#5A5952] font-mono">{{ $u->email }}</div>
                                             </div>
                                         </div>
                                     </td>
                                     <td class="py-3 px-3">
-                                        <span class="inline-flex items-center gap-1 text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full {{ $u->isAdmin() ? 'bg-[#F8EFE0] text-[#7D5312]' : 'bg-[#E6EFE6] text-[#3A5A40]' }}">
+                                        <span class="inline-flex items-center gap-1 text-xs font-bold uppercase px-2.5 py-0.5 rounded-full {{ $u->isAdmin() ? 'bg-[#F8EFE0] text-[#7D5312]' : 'bg-[#E6EFE6] text-[#3A5A40]' }}">
                                             <span class="w-1.5 h-1.5 rounded-full {{ $u->isAdmin() ? 'bg-[#7D5312]' : 'bg-[#3A5A40]' }}"></span>
                                             {{ $u->role }}
                                         </span>
@@ -77,7 +77,7 @@
                                                 @csrf
                                                 @method('PATCH')
                                                 <button type="submit"
-                                                        class="px-3 py-1 rounded-full text-[11px] font-semibold transition-all border border-[#DDD4C6] bg-[#F7F3EB] hover:bg-[#EFE8DC] text-[#2C3026]">
+                                                        class="px-3 py-1 rounded-full text-xs font-semibold transition-all border border-[#DDD4C6] bg-[#F7F3EB] hover:bg-[#EFE8DC] text-[#2C3026]">
                                                     Ubah ke {{ $u->isAdmin() ? 'User' : 'Admin' }}
                                                 </button>
                                             </form>
@@ -87,12 +87,12 @@
                                                 @csrf
                                                 @method('DELETE')
                                                 <button type="submit"
-                                                        class="px-3 py-1 rounded-full text-[11px] font-semibold transition-all bg-[#F7E6E4] hover:bg-[#F0D5D2] text-[#A6443A]">
+                                                        class="px-3 py-1 rounded-full text-xs font-semibold transition-all bg-[#F7E6E4] hover:bg-[#F0D5D2] text-[#A6443A]">
                                                     Hapus
                                                 </button>
                                             </form>
                                         @else
-                                            <span class="text-[10px] text-[#5F5E57] italic">(Akun Anda)</span>
+                                            <span class="text-xs text-[#5F5E57] italic">(Akun Anda)</span>
                                         @endif
                                     </td>
                                 </tr>
@@ -112,7 +112,7 @@
             <div id="kategori-master" class="p-6 rounded-3xl bg-[#FCFBF7] border border-[#E5DDD0] shadow-card space-y-4">
                 <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#EDE5D8]">
                     <div>
-                        <span class="text-[9px] font-bold uppercase tracking-[0.2em] text-[#7D5312]">Manajemen Kategori Makanan</span>
+                        <span class="text-xs font-bold uppercase tracking-[0.2em] text-[#7D5312]">Manajemen Kategori Makanan</span>
                         <h3 class="font-serif text-xl font-bold text-[#2C3026]">Katalog Kurasi Kategori Makanan ({{ count($categories) }})</h3>
                     </div>
                     <button type="button"
@@ -128,26 +128,26 @@
                             <div class="space-y-2">
                                 <div class="flex items-center justify-between">
                                     <span class="text-2xl">{{ $cat['icon'] }}</span>
-                                    <span class="text-[10px] font-bold text-[#3A5A40] bg-[#E6EFE6] px-2.5 py-0.5 rounded-full">
+                                    <span class="text-xs font-bold text-[#3A5A40] bg-[#E6EFE6] px-2.5 py-0.5 rounded-full">
                                         {{ $cat['items_count'] }} Bahan Terdaftar
                                     </span>
                                 </div>
                                 <div>
                                     <h4 class="font-serif font-bold text-sm text-[#2C3026]">{{ $cat['name'] }}</h4>
-                                    <p class="text-[11px] text-[#7D5312] font-medium mt-0.5">Lokasi: {{ $cat['default_storage'] }}</p>
-                                    <p class="text-[10px] text-[#5A5952]">Masa simpan rata-rata: {{ $cat['avg_shelf_life'] }}</p>
+                                    <p class="text-xs text-[#7D5312] font-medium mt-0.5">Lokasi: {{ $cat['default_storage'] }}</p>
+                                    <p class="text-xs text-[#5A5952]">Masa simpan rata-rata: {{ $cat['avg_shelf_life'] }}</p>
                                 </div>
                             </div>
 
                             @if(($cat['id'] ?? 0) > 0)
                                 <div class="pt-2 border-t border-[#EDE5D8] flex items-center justify-between gap-2">
-                                    <span class="text-[10px] font-semibold {{ ($cat['status'] ?? 'Aktif') === 'Aktif' ? 'text-[#3A5A40]' : 'text-[#A6443A]' }}">
+                                    <span class="text-xs font-semibold {{ ($cat['status'] ?? 'Aktif') === 'Aktif' ? 'text-[#3A5A40]' : 'text-[#A6443A]' }}">
                                         {{ $cat['status'] ?? 'Aktif' }}
                                     </span>
                                     <div class="flex items-center gap-1.5">
                                         <button type="button"
                                                 @click="$dispatch('open-category-modal', @js(['mode' => 'edit', 'category' => $cat]))"
-                                                class="px-2.5 py-1 rounded-full text-[10px] font-semibold border border-[#DDD4C6] bg-[#FCFBF7] hover:bg-[#EFE8DC] text-[#2C3026] transition-colors">
+                                                class="px-2.5 py-1 rounded-full text-xs font-semibold border border-[#DDD4C6] bg-[#FCFBF7] hover:bg-[#EFE8DC] text-[#2C3026] transition-colors">
                                             Edit
                                         </button>
                                         <form method="POST"
@@ -158,7 +158,7 @@
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit"
-                                                    class="px-2.5 py-1 rounded-full text-[10px] font-semibold bg-[#F7E6E4] hover:bg-[#F0D5D2] text-[#A6443A] transition-colors">
+                                                    class="px-2.5 py-1 rounded-full text-xs font-semibold bg-[#F7E6E4] hover:bg-[#F0D5D2] text-[#A6443A] transition-colors">
                                                 Hapus
                                             </button>
                                         </form>

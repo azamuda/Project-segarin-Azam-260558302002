@@ -1,6 +1,6 @@
 <div>
     <div class="mb-7 space-y-2">
-        <p class="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#556343]">PORTAL SEGARIN</p>
+        <p class="text-xs font-semibold uppercase tracking-[0.2em] text-[#556343]">PORTAL SEGARIN</p>
         <h1 class="font-serif text-3xl font-semibold tracking-tight text-[#2C3026]">
             Selamat Datang Kembali
         </h1>
@@ -81,7 +81,7 @@
     @if(app()->environment(['local', 'staging']))
         {{-- Demo Quick-Fill --}}
         <div class="mt-6 border-t border-[#EFE8DC] pt-5">
-            <p class="mb-2.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#5A5952]">
+            <p class="mb-2.5 text-xs font-semibold uppercase tracking-[0.16em] text-[#5A5952]">
                 Akses Uji Coba Cepat
             </p>
             <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
@@ -89,13 +89,13 @@
                         wire:click="fillDemo('demo@segarin.id', 'Akun Keluarga')"
                         class="min-h-[44px] rounded-2xl border border-[#E2D9C8] bg-[#EFE8DC] px-3.5 py-2.5 text-left transition-colors hover:border-[#556343]/50 hover:bg-[#E6EFE6]/70">
                     <span class="block text-xs font-bold text-[#2C3026]">Demo User</span>
-                    <span class="block text-[11px] text-[#5A5952]">demo@segarin.id</span>
+                    <span class="block text-xs text-[#5A5952]">demo@segarin.id</span>
                 </button>
                 <button type="button"
                         wire:click="fillDemo('admin@segarin.id', 'Akun Admin')"
                         class="min-h-[44px] rounded-2xl border border-[#E2D9C8] bg-[#EFE8DC] px-3.5 py-2.5 text-left transition-colors hover:border-[#556343]/50 hover:bg-[#E6EFE6]/70">
                     <span class="block text-xs font-bold text-[#2C3026]">Demo Admin</span>
-                    <span class="block text-[11px] text-[#5A5952]">admin@segarin.id</span>
+                    <span class="block text-xs text-[#5A5952]">admin@segarin.id</span>
                 </button>
             </div>
             @if ($demoNotice)

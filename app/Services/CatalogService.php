@@ -20,17 +20,26 @@ class CatalogService
             return;
         }
 
+        $now = now();
+        $rows = [];
+
         foreach (config('segarin.categories', []) as $category) {
             $name = (string) ($category['name'] ?? 'Lainnya');
 
-            FoodCategory::create([
+            $rows[] = [
                 'name' => $name,
                 'slug' => (string) ($category['slug'] ?? Str::slug($name)),
                 'icon' => (string) ($category['icon'] ?? '🥬'),
                 'default_storage' => (string) ($category['default_storage'] ?? 'Kulkas'),
                 'avg_shelf_life' => (string) ($category['avg_shelf_life'] ?? '7 Hari'),
                 'status' => (string) ($category['status'] ?? 'Aktif'),
-            ]);
+                'created_at' => $now,
+                'updated_at' => $now,
+            ];
+        }
+
+        if ($rows !== []) {
+            FoodCategory::insert($rows);
         }
     }
 
@@ -43,6 +52,9 @@ class CatalogService
             return;
         }
 
+        $now = now();
+        $rows = [];
+
         foreach (config('segarin.recipes', []) as $recipe) {
             $ingredients = array_values(array_map('strval', (array) ($recipe['matched_ingredients'] ?? [])));
             $category = (string) ($recipe['category'] ?? 'Lainnya');
@@ -51,18 +63,24 @@ class CatalogService
                 ? array_values(array_map('strval', $recipe['tags']))
                 : CuratedRecipe::inferTags($category, $ingredients, $slug);
 
-            CuratedRecipe::create([
+            $rows[] = [
                 'title' => (string) ($recipe['title'] ?? 'Resep SegarIn'),
                 'category' => $category,
                 'category_slug' => $slug,
-                'tags' => $tags,
+                'tags' => json_encode($tags, JSON_UNESCAPED_UNICODE),
                 'prep_time' => (string) ($recipe['prep_time'] ?? '15 Menit'),
                 'difficulty' => (string) ($recipe['difficulty'] ?? 'Mudah'),
                 'keyword' => (string) ($recipe['keyword'] ?? ($ingredients[0] ?? 'Bahan Dapur')),
-                'matched_ingredients' => $ingredients,
+                'matched_ingredients' => json_encode($ingredients, JSON_UNESCAPED_UNICODE),
                 'description' => (string) ($recipe['description'] ?? ''),
-                'steps' => array_values(array_map('strval', (array) ($recipe['steps'] ?? []))),
-            ]);
+                'steps' => json_encode(array_values(array_map('strval', (array) ($recipe['steps'] ?? []))), JSON_UNESCAPED_UNICODE),
+                'created_at' => $now,
+                'updated_at' => $now,
+            ];
+        }
+
+        if ($rows !== []) {
+            CuratedRecipe::insert($rows);
         }
     }
 
@@ -75,10 +93,13 @@ class CatalogService
             return;
         }
 
+        $now = now();
+        $rows = [];
+
         foreach (config('segarin.storage_tips', []) as $tip) {
             $category = (string) ($tip['category'] ?? 'sayuran');
 
-            StorageTip::create([
+            $rows[] = [
                 'category' => $category,
                 'category_label' => (string) ($tip['category_label'] ?? (StorageTip::CATEGORY_LABELS[$category] ?? 'Sayuran')),
                 'title' => (string) ($tip['title'] ?? 'Tips Penyimpanan'),
@@ -89,7 +110,13 @@ class CatalogService
                 'do_guidance' => (string) ($tip['do'] ?? ''),
                 'dont_guidance' => (string) ($tip['dont'] ?? ''),
                 'temp' => (string) ($tip['temp'] ?? 'Suhu Ruang'),
-            ]);
+                'created_at' => $now,
+                'updated_at' => $now,
+            ];
+        }
+
+        if ($rows !== []) {
+            StorageTip::insert($rows);
         }
     }
 

@@ -6,6 +6,8 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>Administrator SegarIn — Sistem Manajemen Stok Dapur</title>
 
+    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
+    <link rel="alternate icon" href="{{ asset('favicon.ico') }}">
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=plus-jakarta-sans:400,500,600,700|playfair-display:500,600,700" rel="stylesheet"/>
 
@@ -37,7 +39,7 @@
                         <h1 class="text-base sm:text-lg font-serif font-bold text-[#2C3026] leading-tight truncate">
                             Panel Kontrol Administrator
                         </h1>
-                        <p class="text-[11px] sm:text-xs text-[#5A5952] truncate">
+                        <p class="text-xs sm:text-xs text-[#5A5952] truncate">
                             {{ now()->translatedFormat('l, d F Y') }} • {{ $admin->name }}
                         </p>
                     </div>

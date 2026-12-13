@@ -6,6 +6,8 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ $title ?? 'SegarIn' }} — Manajemen Stok Dapur</title>
 
+    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
+    <link rel="alternate icon" href="{{ asset('favicon.ico') }}">
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=plus-jakarta-sans:400,500,600,700|playfair-display:500,600,700" rel="stylesheet"/>
 
@@ -56,7 +58,7 @@
         <div class="px-5 py-4 flex items-center justify-between border-b border-[#E2D9C8]">
             <a href="{{ route('dashboard') }}" wire:navigate @click="sidebarOpen = false" class="group inline-flex items-center gap-2.5">
                 <x-brand-logo size="sm" :tagline="false" :inverted="true" />
-                <span class="text-[9px] font-bold uppercase tracking-[0.18em] text-[#5A5952] px-2 py-0.5 rounded-full
+                <span class="text-xs font-bold uppercase tracking-[0.18em] text-[#5A5952] px-2 py-0.5 rounded-full
                              border border-[#DDD4C6] bg-[#FCFBF7]">v1.0</span>
             </a>
             <button type="button" @click="sidebarOpen = false"
@@ -72,7 +74,7 @@
         <nav class="flex-1 px-3 py-4 overflow-y-auto space-y-1">
 
             {{-- Label grup --}}
-            <p class="px-3 mb-2 mt-1 text-[10px] font-bold uppercase tracking-[0.2em] text-[#5A5952]">
+            <p class="px-3 mb-2 mt-1 text-xs font-bold uppercase tracking-[0.2em] text-[#5A5952]">
                 Menu Utama
             </p>
 
@@ -107,7 +109,7 @@
                     <span>Inventaris Stok</span>
                 </div>
                 <span x-show="urgentCount > 0" x-text="urgentCount" x-cloak
-                      class="text-[10px] font-bold px-2 py-0.5 rounded-full {{ request()->routeIs('inventory') ? 'bg-[#FCFBF7] text-[#556343]' : 'bg-[#F8EFE0] text-[#7D5312] border border-[#7D5312]/20' }}">
+                      class="text-xs font-bold px-2 py-0.5 rounded-full {{ request()->routeIs('inventory') ? 'bg-[#FCFBF7] text-[#556343]' : 'bg-[#F8EFE0] text-[#7D5312] border border-[#7D5312]/20' }}">
                     {{ $expiringCount ?? 0 }}
                 </span>
             </a>
@@ -127,7 +129,7 @@
                     <span>Daftar Belanja</span>
                 </div>
                 <span x-show="shoppingCount > 0" x-text="shoppingCount" x-cloak
-                      class="text-[10px] font-bold px-2 py-0.5 rounded-full {{ request()->routeIs('shopping') ? 'bg-[#FCFBF7] text-[#556343]' : 'bg-[#FCFBF7] text-[#5A5952] border border-[#E5DDD0]' }}">
+                      class="text-xs font-bold px-2 py-0.5 rounded-full {{ request()->routeIs('shopping') ? 'bg-[#FCFBF7] text-[#556343]' : 'bg-[#FCFBF7] text-[#5A5952] border border-[#E5DDD0]' }}">
                     {{ $pendingShoppingCount ?? 0 }}
                 </span>
             </a>
@@ -148,7 +150,7 @@
             </a>
 
             {{-- Label Wawasan & Resep --}}
-            <p class="px-3 mb-2 mt-5 text-[10px] font-bold uppercase tracking-[0.2em] text-[#5A5952]">
+            <p class="px-3 mb-2 mt-5 text-xs font-bold uppercase tracking-[0.2em] text-[#5A5952]">
                 Wawasan &amp; Resep
             </p>
 
@@ -166,7 +168,7 @@
                     </svg>
                     <span>Saran Menu Olahan</span>
                 </div>
-                <span class="text-[9px] font-bold px-2 py-0.5 rounded-full tracking-wide {{ request()->routeIs('recipes') ? 'bg-[#FCFBF7] text-[#556343]' : 'bg-[#F8EFE0] text-[#7D5312]' }}">
+                <span class="text-xs font-bold px-2 py-0.5 rounded-full tracking-wide {{ request()->routeIs('recipes') ? 'bg-[#FCFBF7] text-[#556343]' : 'bg-[#F8EFE0] text-[#7D5312]' }}">
                     Anti-Basi
                 </span>
             </a>
@@ -185,7 +187,7 @@
                     </svg>
                     <span>Tanya Asisten AI</span>
                 </div>
-                <span class="text-[9px] font-bold px-2 py-0.5 rounded-full tracking-wide {{ request()->routeIs('assistant') ? 'bg-[#FCFBF7] text-[#556343]' : 'bg-[#E6EFE6] text-[#3A5A40]' }}">
+                <span class="text-xs font-bold px-2 py-0.5 rounded-full tracking-wide {{ request()->routeIs('assistant') ? 'bg-[#FCFBF7] text-[#556343]' : 'bg-[#E6EFE6] text-[#3A5A40]' }}">
                     AI
                 </span>
             </a>
@@ -221,7 +223,7 @@
             </a>
 
             {{-- Label Pengaturan --}}
-            <p class="px-3 mb-2 mt-5 text-[10px] font-bold uppercase tracking-[0.2em] text-[#5A5952]">
+            <p class="px-3 mb-2 mt-5 text-xs font-bold uppercase tracking-[0.2em] text-[#5A5952]">
                 Pengaturan
             </p>
 
@@ -243,7 +245,7 @@
             {{-- Panel Administrator (Admin Only) --}}
             @if(auth()->user()?->isAdmin())
             <div class="pt-4 mt-3 border-t border-[#E2D9C8]">
-                <p class="px-3 mb-2 text-[10px] font-bold uppercase tracking-[0.2em] text-[#7D5312]">
+                <p class="px-3 mb-2 text-xs font-bold uppercase tracking-[0.2em] text-[#7D5312]">
                     Otoritas Khusus
                 </p>
                 <a href="{{ route('admin.dashboard') }}" @click="sidebarOpen = false"
@@ -273,7 +275,7 @@
                         <p class="text-xs font-bold text-[#2C3026] truncate leading-tight" x-text="userName">
                             {{ auth()->user()->name ?? 'Pengguna' }}
                         </p>
-                        <p class="text-[10px] text-[#5A5952] truncate mt-0.5">
+                        <p class="text-xs text-[#5A5952] truncate mt-0.5">
                             {{ auth()->user()->email ?? '' }}
                         </p>
                     </div>
@@ -314,7 +316,7 @@
                             <p class="text-base sm:text-lg font-serif font-bold text-[#2C3026] leading-tight truncate">
                                 {{ $currentPageTitle }}
                             </p>
-                            <p class="text-[11px] sm:text-xs text-[#5A5952] flex items-center gap-1.5 min-w-0">
+                            <p class="text-xs sm:text-xs text-[#5A5952] flex items-center gap-1.5 min-w-0">
                                 <span class="truncate">{{ now()->translatedFormat('l, d F Y') }}</span>
                                 <span class="text-[#5F5E57] hidden sm:inline shrink-0">•</span>
                                 <span class="text-xs font-medium text-[#556343] hidden sm:inline truncate" x-text="userName">{{ auth()->user()->name }}</span>
@@ -322,7 +324,7 @@
                         </div>
 
                         {{-- Soft Earthy Role Pill --}}
-                        <span class="hidden md:inline-flex shrink-0 items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider {{ auth()->user()->isAdmin() ? 'bg-[#F8EFE0] text-[#7D5312] border border-[#7D5312]/20' : 'bg-[#E6EFE6] text-[#3A5A40] border border-[#3A5A40]/20' }}">
+                        <span class="hidden md:inline-flex shrink-0 items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider {{ auth()->user()->isAdmin() ? 'bg-[#F8EFE0] text-[#7D5312] border border-[#7D5312]/20' : 'bg-[#E6EFE6] text-[#3A5A40] border border-[#3A5A40]/20' }}">
                             <span class="w-1.5 h-1.5 rounded-full {{ auth()->user()->isAdmin() ? 'bg-[#7D5312]' : 'bg-[#3A5A40]' }}"></span>
                             <span>{{ strtoupper(auth()->user()->role ?? 'USER') }}</span>
                         </span>

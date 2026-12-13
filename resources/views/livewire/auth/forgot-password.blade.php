@@ -1,6 +1,6 @@
 <div>
     <div class="mb-7 space-y-2">
-        <p class="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#556343]">PEMULIHAN AKUN</p>
+        <p class="text-xs font-semibold uppercase tracking-[0.2em] text-[#556343]">PEMULIHAN AKUN</p>
         <h1 class="font-serif text-3xl font-semibold tracking-tight text-[#2C3026]">
             Lupa Kata Sandi?
         </h1>

@@ -10,7 +10,7 @@
                                     </svg>
                                 </div>
                                 <div>
-                                    <span class="text-[9px] font-bold uppercase tracking-[0.2em] text-[#7D5312]">Galeri Inventaris</span>
+                                    <span class="text-xs font-bold uppercase tracking-[0.2em] text-[#7D5312]">Galeri Inventaris</span>
                                     <h3 class="font-serif text-lg font-bold text-[#2C3026] leading-tight">Pantauan Inventaris Dapur</h3>
                                 </div>
                             </div>
@@ -35,7 +35,7 @@
                             @forelse($galleryItems as $item)
                                 <x-ui.food-card :item="$item" :ownerName="$item->user->name ?? 'User'" wireKeyPrefix="admin-gallery">
                                     <x-slot:footer>
-                                        <span class="font-mono text-[10px] text-[#5F5E57]">
+                                        <span class="font-mono text-xs text-[#5F5E57]">
                                             Pemilik: {{ $item->user->name ?? 'User' }}
                                         </span>
                                         <span class="text-xs font-semibold text-[#3A5A40]">

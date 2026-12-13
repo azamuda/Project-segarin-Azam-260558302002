@@ -51,7 +51,10 @@ class Login extends Component
         $safeLabel = $allowedDemos[$email];
         $this->email = $email;
         $this->password = 'password123';
-        $this->demoNotice = "{$safeLabel} ({$email}) siap digunakan. Klik Masuk ke SegarIn.";
+        $this->demoNotice = __('auth.demo_ready', [
+            'role' => $safeLabel,
+            'email' => $email,
+        ]);
         $this->resetValidation();
     }
 
@@ -165,7 +168,7 @@ class Login extends Component
             }
 
             $urlPort = (int) ($parts['port'] ?? ($scheme === 'https' ? 443 : 80));
-            $requestPort = (int) (request()->getPort() ?: ($requestScheme === 'https' ? 443 : 80));
+            $requestPort = $this->resolveEffectiveRequestPort($requestScheme);
 
             if ($urlPort !== $requestPort) {
                 return null;
@@ -189,6 +192,45 @@ class Login extends Component
         }
 
         return $normalized;
+    }
+
+    /**
+     * Tentukan port efektif dari request saat ini, termasuk X-Forwarded-Port di balik reverse proxy tepercaya.
+     */
+    private function resolveEffectiveRequestPort(string $requestScheme): int
+    {
+        $defaultPort = $requestScheme === 'https' ? 443 : 80;
+        $request = request();
+
+        if ($request->isFromTrustedProxy()) {
+            $forwardedPort = trim((string) $request->headers->get('X-Forwarded-Port', ''));
+
+            if ($forwardedPort !== '') {
+                $firstPort = trim(explode(',', $forwardedPort)[0]);
+
+                if (ctype_digit($firstPort)) {
+                    $parsed = (int) $firstPort;
+
+                    if ($parsed >= 1 && $parsed <= 65535) {
+                        return $parsed;
+                    }
+                }
+            }
+
+            $hostPort = parse_url($requestScheme.'://'.$request->getHttpHost(), PHP_URL_PORT);
+
+            if (is_int($hostPort) && $hostPort >= 1 && $hostPort <= 65535) {
+                return $hostPort;
+            }
+
+            if ($request->headers->has('X-Forwarded-Proto')) {
+                return $defaultPort;
+            }
+        }
+
+        $port = $request->getPort();
+
+        return is_int($port) && $port > 0 ? $port : $defaultPort;
     }
 
     public function render(): View

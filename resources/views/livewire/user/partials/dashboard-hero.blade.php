@@ -20,7 +20,7 @@
             <div class="relative z-10 flex flex-col md:flex-row md:items-end justify-between gap-5 flex-1">
                 {{-- Caption Kiri Bawah --}}
                 <div class="text-[#FCFBF7] max-w-md md:self-end">
-                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#39442B]/80 backdrop-blur-md border border-[#FCFBF7]/25 text-[#E8D3B0] mb-2.5">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-[#39442B]/80 backdrop-blur-md border border-[#FCFBF7]/25 text-[#E8D3B0] mb-2.5">
                         <span class="w-1.5 h-1.5 rounded-full bg-[#C7D3BA] animate-pulse"></span>
                         Smart Kitchen Monitoring
                     </span>
@@ -61,22 +61,22 @@
 
                     <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-2.5 text-left">
                         <div class="p-2.5 rounded-xl bg-[#F7F3EB] border border-[#E5DDD0] min-w-0">
-                            <div class="text-[10px] text-[#5A5952] mb-0.5 truncate">Suhu</div>
+                            <div class="text-xs text-[#5A5952] mb-0.5 truncate">Suhu</div>
                             <div class="font-serif text-base font-bold text-[#556343] leading-none">
                                 <span x-text="temp">{{ $fridgeTemp }}</span>°C
                             </div>
                         </div>
 
                         <div class="p-2.5 rounded-xl bg-[#F7F3EB] border border-[#E5DDD0] min-w-0">
-                            <div class="text-[10px] text-[#5A5952] mb-0.5 truncate">Kelembaban</div>
+                            <div class="text-xs text-[#5A5952] mb-0.5 truncate">Kelembaban</div>
                             <div class="font-serif text-base font-bold text-[#7D5312] leading-none">
                                 <span x-text="humidity">{{ $humidity }}</span>%
                             </div>
                         </div>
 
                         <div class="col-span-2 sm:col-span-1 p-2.5 rounded-xl bg-[#F7F3EB] border border-[#E5DDD0] min-w-0">
-                            <div class="text-[10px] text-[#5A5952] mb-0.5 truncate">Tanggal</div>
-                            <div class="text-[11px] font-semibold text-[#2C3026] leading-tight">
+                            <div class="text-xs text-[#5A5952] mb-0.5 truncate">Tanggal</div>
+                            <div class="text-xs font-semibold text-[#2C3026] leading-tight">
                                 {{ now()->translatedFormat('d M Y') }}
                             </div>
                         </div>
@@ -90,7 +90,7 @@
             <div>
                 <div class="flex items-center gap-2.5 mb-2">
                     <div class="w-5 h-px bg-[#7D5312]/60"></div>
-                    <span class="text-[9px] font-bold uppercase tracking-[0.2em] text-[#7D5312]">Ringkasan Hari Ini</span>
+                    <span class="text-xs font-bold uppercase tracking-[0.2em] text-[#7D5312]">Ringkasan Hari Ini</span>
                 </div>
                 <h1 class="font-serif text-2xl sm:text-3xl font-bold text-[#2C3026] leading-tight">
                     Selamat datang, <span class="text-[#556343]">{{ auth()->user()->name }}</span>.
@@ -116,7 +116,7 @@
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
                     </svg>
                 </div>
-                <span class="text-[10px] font-bold tracking-wider bg-[#E6EFE6] text-[#3A5A40] px-3 py-1 rounded-full">
+                <span class="text-xs font-bold tracking-wider bg-[#E6EFE6] text-[#3A5A40] px-3 py-1 rounded-full">
                     Stok Aman
                 </span>
             </div>
@@ -124,7 +124,7 @@
                 {{ $stats['safe'] }} <span class="text-sm font-sans font-medium text-[#5A5952]">bahan</span>
             </div>
             <div class="text-xs font-semibold text-[#2C3026] mt-2">Stok Aman</div>
-            <p class="text-[11px] text-[#5A5952] mt-0.5 leading-snug">Masa simpan lebih dari 3 hari</p>
+            <p class="text-xs text-[#5A5952] mt-0.5 leading-snug">Masa simpan lebih dari 3 hari</p>
         </div>
 
         {{-- Card 2: Hampir Kedaluwarsa (Warm Ochre) --}}
@@ -136,7 +136,7 @@
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
                     </svg>
                 </div>
-                <span class="text-[10px] font-bold tracking-wider bg-[#F8EFE0] text-[#7D5312] px-3 py-1 rounded-full">
+                <span class="text-xs font-bold tracking-wider bg-[#F8EFE0] text-[#7D5312] px-3 py-1 rounded-full">
                     Hampir Kedaluwarsa
                 </span>
             </div>
@@ -144,7 +144,7 @@
                 {{ $stats['expiring_soon'] }} <span class="text-sm font-sans font-medium text-[#5A5952]">bahan</span>
             </div>
             <div class="text-xs font-semibold text-[#2C3026] mt-2">Hampir Kedaluwarsa</div>
-            <p class="text-[11px] text-[#5A5952] mt-0.5 leading-snug">Perlu diolah dalam 1 - 3 hari</p>
+            <p class="text-xs text-[#5A5952] mt-0.5 leading-snug">Perlu diolah dalam 1 - 3 hari</p>
         </div>
 
         {{-- Card 3: Sudah Kedaluwarsa (Muted Terracotta) --}}
@@ -156,7 +156,7 @@
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
                     </svg>
                 </div>
-                <span class="text-[10px] font-bold tracking-wider bg-[#F7E6E4] text-[#A6443A] px-3 py-1 rounded-full">
+                <span class="text-xs font-bold tracking-wider bg-[#F7E6E4] text-[#A6443A] px-3 py-1 rounded-full">
                     Sudah Kedaluwarsa
                 </span>
             </div>
@@ -164,7 +164,7 @@
                 {{ $stats['expired'] }} <span class="text-sm font-sans font-medium text-[#5A5952]">bahan</span>
             </div>
             <div class="text-xs font-semibold text-[#2C3026] mt-2">Sudah Kedaluwarsa</div>
-            <p class="text-[11px] text-[#5A5952] mt-0.5 leading-snug">Segera periksa dan bersihkan</p>
+            <p class="text-xs text-[#5A5952] mt-0.5 leading-snug">Segera periksa dan bersihkan</p>
         </div>
 
         {{-- Card 4: Total Bahan Makanan (Deep Olive Highlight #39442B) --}}
@@ -187,13 +187,13 @@
                     <div class="w-10 h-1.5 bg-[#FCFBF7]/20 rounded-full overflow-hidden">
                         <div class="h-full bg-[#A8C4A4] rounded-full transition-all duration-500" style="width: {{ $stats['fresh_rate'] }}%;"></div>
                     </div>
-                    <span class="text-[10px] font-bold text-[#E6EFE6]">Segar {{ $stats['fresh_rate'] }}%</span>
+                    <span class="text-xs font-bold text-[#E6EFE6]">Segar {{ $stats['fresh_rate'] }}%</span>
                 </div>
             </div>
             <div class="relative z-10 font-serif text-3xl sm:text-4xl font-bold text-[#FCFBF7] leading-none">
                 {{ $stats['total'] }} <span class="text-sm font-sans font-medium text-[#EFE8DC]/75">bahan</span>
             </div>
             <div class="relative z-10 text-xs font-semibold text-[#FCFBF7] mt-2">Total Bahan Makanan</div>
-            <p class="relative z-10 text-[11px] text-[#EFE8DC]/75 mt-0.5 leading-snug">Tersebar di Kulkas, Freezer &amp; Pantry</p>
+            <p class="relative z-10 text-xs text-[#EFE8DC]/75 mt-0.5 leading-snug">Tersebar di Kulkas, Freezer &amp; Pantry</p>
         </div>
     </div>

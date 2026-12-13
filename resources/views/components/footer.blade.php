@@ -90,12 +90,12 @@
                 </p>
 
                 <div class="space-y-1.5">
-                    <span class="text-[11px] font-semibold text-[#C7D3BA] uppercase tracking-wider block">
+                    <span class="text-xs font-semibold text-[#C7D3BA] uppercase tracking-wider block">
                         Teknologi Utama:
                     </span>
                     <div class="flex flex-wrap gap-1.5">
                         @foreach(['Laravel', 'SQLite', 'Tailwind CSS v4', 'Livewire'] as $tech)
-                        <span class="inline-flex items-center px-3 py-1 rounded-full text-[11px] font-medium bg-[#2B3420]/70 text-[#EFE8DC] border border-[#FCFBF7]/12">
+                        <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-[#2B3420]/70 text-[#EFE8DC] border border-[#FCFBF7]/12">
                             {{ $tech }}
                         </span>
                         @endforeach
@@ -122,7 +122,7 @@
             </p>
 
             <div class="flex items-center gap-3 sm:gap-4 flex-wrap justify-center">
-                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#2B3420]/70 border border-[#FCFBF7]/12 text-[11px] font-medium text-[#C7D3BA]">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#2B3420]/70 border border-[#FCFBF7]/12 text-xs font-medium text-[#C7D3BA]">
                     <span class="w-1.5 h-1.5 rounded-full bg-[#C7D3BA]"></span>
                     Versi 1.0
                 </span>

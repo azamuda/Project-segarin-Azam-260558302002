@@ -5,7 +5,7 @@
         <div>
             <div class="flex items-center gap-2 mb-1.5">
                 <span class="w-4 h-px bg-[#7D5312]"></span>
-                <span class="text-[9px] font-bold uppercase tracking-[0.2em] text-[#7D5312]">
+                <span class="text-xs font-bold uppercase tracking-[0.2em] text-[#7D5312]">
                     {{ $isLiveAiConfigured ? 'Asisten Dapur · Gemini AI Aktif' : 'Asisten Dapur · Smart Local Engine' }}
                 </span>
             </div>
@@ -32,12 +32,12 @@
             <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                 <div class="space-y-1">
                     <div class="flex flex-wrap items-center gap-2">
-                        <span class="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider px-3 py-0.5 rounded-full {{ ($smartPlan['mode'] ?? 'local') === 'ai' ? 'bg-[#E6EFE6]/20 text-[#C7D3BA] border border-[#C7D3BA]/30' : 'bg-[#F8EFE0]/15 text-[#E8D3B0] border border-[#E8D3B0]/30' }}">
+                        <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider px-3 py-0.5 rounded-full {{ ($smartPlan['mode'] ?? 'local') === 'ai' ? 'bg-[#E6EFE6]/20 text-[#C7D3BA] border border-[#C7D3BA]/30' : 'bg-[#F8EFE0]/15 text-[#E8D3B0] border border-[#E8D3B0]/30' }}">
                             <span class="w-1.5 h-1.5 rounded-full {{ ($smartPlan['mode'] ?? 'local') === 'ai' ? 'bg-[#A8C4A4] animate-pulse' : 'bg-[#E8D3B0]' }}"></span>
                             <span>{{ $smartPlan['mode_label'] ?? 'Smart Local Engine' }}</span>
                         </span>
                         @if(($smartPlan['saved_value'] ?? 0) > 0)
-                            <span class="text-[10px] font-mono font-semibold px-3 py-0.5 rounded-full bg-[#FCFBF7]/10 text-[#EFE8DC] border border-[#FCFBF7]/15">
+                            <span class="text-xs font-mono font-semibold px-3 py-0.5 rounded-full bg-[#FCFBF7]/10 text-[#EFE8DC] border border-[#FCFBF7]/15">
                                 Potensi Penghematan: Rp {{ number_format($smartPlan['saved_value'], 0, ',', '.') }}
                             </span>
                         @endif
@@ -71,22 +71,22 @@
                         <div wire:key="smart-sug-{{ $idx }}"
                              class="p-4 rounded-2xl bg-[#FCFBF7] text-[#2C3026] border border-[#E5DDD0] flex flex-col justify-between space-y-3">
                             <div class="space-y-2">
-                                <div class="flex items-center justify-between gap-2 text-[10px] text-[#5A5952]">
+                                <div class="flex items-center justify-between gap-2 text-xs text-[#5A5952]">
                                     <span class="font-bold uppercase tracking-wider text-[#7D5312]">Rekomendasi #{{ $idx + 1 }}</span>
                                     <span>⏱️ {{ $sug['prep_time'] }} · {{ $sug['difficulty'] }}</span>
                                 </div>
                                 <h3 class="font-serif font-bold text-base text-[#2C3026] leading-snug">{{ $sug['title'] }}</h3>
-                                <p class="text-[11px] text-[#5A5952] leading-relaxed">{{ $sug['reason'] }}</p>
+                                <p class="text-xs text-[#5A5952] leading-relaxed">{{ $sug['reason'] }}</p>
 
                                 <div class="flex flex-wrap gap-1 pt-1">
                                     @foreach($sug['ingredients'] as $ing)
-                                        <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#E6EFE6] text-[#3A5A40] border border-[#3A5A40]/20">
+                                        <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-[#E6EFE6] text-[#3A5A40] border border-[#3A5A40]/20">
                                             ✓ {{ $ing }}
                                         </span>
                                     @endforeach
                                 </div>
 
-                                <ol class="list-decimal list-inside text-[11px] text-[#5A5952] space-y-1 pt-1 border-t border-[#EDE5D8]">
+                                <ol class="list-decimal list-inside text-xs text-[#5A5952] space-y-1 pt-1 border-t border-[#EDE5D8]">
                                     @foreach($sug['steps'] as $step)
                                         <li class="leading-snug">{{ $step }}</li>
                                     @endforeach
@@ -149,15 +149,15 @@
                     {{-- Badges --}}
                     <div class="flex items-center justify-between gap-2 mb-3 flex-wrap">
                         <div class="flex items-center gap-1.5 flex-wrap">
-                            <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-[#EFE8DC] text-[#556343] border border-[#E2D9C8]">
+                            <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-[#EFE8DC] text-[#556343] border border-[#E2D9C8]">
                                 {{ $recipe['category'] }}
                             </span>
                             @if(count($recipe['expiring_ingredients']) > 0)
-                                <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-[#F8EFE0] text-[#7D5312] border border-[#7D5312]/25">
+                                <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-[#F8EFE0] text-[#7D5312] border border-[#7D5312]/25">
                                     🔥 Prioritas Bahan Hampir Basi
                                 </span>
                             @elseif(count($recipe['available_ingredients']) > 0)
-                                <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-[#E6EFE6] text-[#3A5A40] border border-[#3A5A40]/20">
+                                <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-[#E6EFE6] text-[#3A5A40] border border-[#3A5A40]/20">
                                     ✓ Bahan Tersedia di Dapur
                                 </span>
                             @endif
@@ -179,7 +179,7 @@
 
                     {{-- Target Bahan Yang Diselamatkan --}}
                     <div class="mt-4 pt-3 border-t border-[#EDE5D8]">
-                        <span class="text-[10px] font-bold uppercase tracking-wider text-[#7D5312]">Bahan Utama:</span>
+                        <span class="text-xs font-bold uppercase tracking-wider text-[#7D5312]">Bahan Utama:</span>
                         <div class="flex flex-wrap gap-1.5 mt-1.5">
                             @foreach($recipe['matched_ingredients'] as $ing)
                                 @php
@@ -197,7 +197,7 @@
 
                     {{-- Langkah Singkat --}}
                     <div class="mt-4 p-4 rounded-2xl bg-[#F7F3EB] border border-[#EDE5D8] space-y-1.5">
-                        <span class="text-[10px] font-bold uppercase tracking-wider text-[#5A5952]">Langkah Kilat:</span>
+                        <span class="text-xs font-bold uppercase tracking-wider text-[#5A5952]">Langkah Kilat:</span>
                         <ol class="list-decimal list-inside text-xs text-[#5A5952] space-y-1 pl-1">
                             @foreach($recipe['steps'] as $step)
                                 <li class="leading-relaxed">{{ $step }}</li>
@@ -244,7 +244,7 @@
                         <div wire:key="cook-adj-{{ $adj['id'] }}" class="p-4 rounded-2xl bg-[#F7F3EB] border border-[#E5DDD0] space-y-2.5">
                             <div class="flex items-center justify-between gap-2">
                                 <span class="font-serif font-bold text-sm text-[#2C3026]">{{ $adj['name'] }}</span>
-                                <span class="text-[11px] font-mono text-[#5A5952]">Stok: {{ $adj['quantity_label'] }} {{ $adj['unit'] }}</span>
+                                <span class="text-xs font-mono text-[#5A5952]">Stok: {{ $adj['quantity_label'] }} {{ $adj['unit'] }}</span>
                             </div>
 
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 items-center">
@@ -275,7 +275,7 @@
                                             <span class="text-xs text-[#5A5952] shrink-0">{{ $adj['unit'] }}</span>
                                         </div>
                                         @error("cookAdjustments.{$idx}.amount")
-                                            <span class="text-[10px] text-[#A6443A] mt-1 block">{{ $message }}</span>
+                                            <span class="text-xs text-[#A6443A] mt-1 block">{{ $message }}</span>
                                         @enderror
                                     </div>
                                 @endif

@@ -32,7 +32,7 @@
                     <div class="lg:col-span-6 space-y-6">
                         <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-[#EFE8DC] border border-[#E2D9C8]">
                             <span class="w-1.5 h-1.5 rounded-full bg-[#556343]"></span>
-                            <span class="text-[10px] font-bold uppercase tracking-[0.2em] text-[#556343]">
+                            <span class="text-xs font-bold uppercase tracking-[0.2em] text-[#556343]">
                                 Manajemen Stok Dapur
                             </span>
                         </div>
@@ -100,7 +100,7 @@
                                 </div>
                                 <div class="min-w-0">
                                     <p class="text-xs font-bold text-[#2C3026] truncate">Bayam Hijau &amp; Tomat Ceri</p>
-                                    <p class="text-[11px] text-[#3A5A40] font-medium">Aman: 2 Bahan · Terpantau rapi</p>
+                                    <p class="text-xs text-[#3A5A40] font-medium">Aman: 2 Bahan · Terpantau rapi</p>
                                 </div>
                             </div>
                         </div>
@@ -139,7 +139,7 @@
                                     </div>
                                     <div class="min-w-0">
                                         <p class="text-xs font-bold text-[#2C3026] truncate">Bayam Hijau &amp; Tomat Ceri</p>
-                                        <p class="text-[11px] text-[#3A5A40] font-medium">Aman: 2 Bahan · Terpantau rapi</p>
+                                        <p class="text-xs text-[#3A5A40] font-medium">Aman: 2 Bahan · Terpantau rapi</p>
                                     </div>
                                 </div>
                             </div>

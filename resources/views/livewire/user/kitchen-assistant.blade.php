@@ -12,12 +12,12 @@
         <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
             <div class="space-y-2.5 max-w-2xl">
                 <div class="flex flex-wrap items-center gap-2">
-                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider {{ $isLiveAiConfigured ? 'bg-[#E6EFE6]/18 text-[#C7D3BA] border border-[#C7D3BA]/30' : 'bg-[#F8EFE0]/15 text-[#E8D3B0] border border-[#E8D3B0]/30' }}">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider {{ $isLiveAiConfigured ? 'bg-[#E6EFE6]/18 text-[#C7D3BA] border border-[#C7D3BA]/30' : 'bg-[#F8EFE0]/15 text-[#E8D3B0] border border-[#E8D3B0]/30' }}">
                         <span class="w-1.5 h-1.5 rounded-full {{ $isLiveAiConfigured ? 'bg-[#A8C4A4] animate-pulse' : 'bg-[#E8D3B0]' }}"></span>
                         <span>{{ $isLiveAiConfigured ? 'Gemini AI Aktif' : 'Smart Local Engine' }}</span>
                     </span>
 
-                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-medium bg-[#2B3420]/75 text-[#EFE8DC] border border-[#FCFBF7]/12">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-[#2B3420]/75 text-[#EFE8DC] border border-[#FCFBF7]/12">
                         <span>{{ $activeCount }} bahan aktif</span>
                         <span class="text-[#C7D3BA]/60">&bull;</span>
                         <span class="text-[#E8D3B0]">{{ $urgentCount }} segera olah</span>
@@ -64,7 +64,7 @@
                     <div class="max-w-2xl w-fit {{ $msg['role'] === 'user' ? 'items-end' : 'items-start' }} flex flex-col gap-1.5">
 
                         {{-- Label Pengirim --}}
-                        <div class="flex items-center gap-2 px-1 text-[10px] font-semibold uppercase tracking-wider text-[#5A5952]">
+                        <div class="flex items-center gap-2 px-1 text-xs font-semibold uppercase tracking-wider text-[#5A5952]">
                             @if($msg['role'] === 'user')
                                 <span>Anda</span>
                             @else
@@ -106,7 +106,7 @@
 
         {{-- Pertanyaan Cepat (Quick Prompts) --}}
         <div class="px-5 sm:px-7 py-3.5 bg-[#EFE8DC]/65 border-t border-[#E5DDD0]">
-            <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-[#5A5952] mb-2.5">
+            <p class="text-xs font-bold uppercase tracking-[0.18em] text-[#5A5952] mb-2.5">
                 Pertanyaan Cepat
             </p>
             <div class="flex flex-wrap gap-2">

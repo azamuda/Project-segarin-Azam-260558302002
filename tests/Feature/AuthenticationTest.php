@@ -9,7 +9,7 @@ test('login screen can be rendered', function () {
     $response = $this->get('/login');
 
     $response->assertStatus(200);
-    $response->assertSee('livewire.js', false);
+    expect($response->getContent())->toMatch('/livewire(\.min)?\.js/');
     $response->assertSee('Masuk ke Akun Anda');
     $response->assertSee('Jangan sampai basi sebelum dimakan');
 });
@@ -62,7 +62,7 @@ test('registration screen can be rendered', function () {
     $response = $this->get('/register');
 
     $response->assertStatus(200);
-    $response->assertSee('livewire.js', false);
+    expect($response->getContent())->toMatch('/livewire(\.min)?\.js/');
     $response->assertSee('Buat Akun SegarIn Baru');
 });
 

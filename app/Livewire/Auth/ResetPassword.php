@@ -5,10 +5,11 @@ namespace App\Livewire\Auth;
 use App\Models\User;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\RateLimiter;
-use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password as PasswordRule;
 use Illuminate\Validation\ValidationException;
@@ -33,7 +34,49 @@ class ResetPassword extends Component
     public function mount(string $token): void
     {
         $this->token = $token;
-        $this->email = (string) request()->query('email', '');
+        $this->email = $this->resolveEmailFromResetToken($token, (string) request()->query('email', ''));
+    }
+
+    /**
+     * Ambil email pemilik token reset langsung dari database password_reset_tokens agar tidak mengandalkan query string mentah.
+     */
+    private function resolveEmailFromResetToken(string $token, string $candidateEmail): string
+    {
+        $trimmedToken = trim($token);
+
+        if ($trimmedToken === '') {
+            return '';
+        }
+
+        $table = (string) config('auth.passwords.users.table', 'password_reset_tokens');
+        $expireMinutes = (int) config('auth.passwords.users.expire', 60);
+        $cutoff = now()->subMinutes($expireMinutes);
+        $normalizedCandidate = Str::lower(trim($candidateEmail));
+
+        if ($normalizedCandidate !== '' && filter_var($normalizedCandidate, FILTER_VALIDATE_EMAIL) !== false) {
+            $matched = DB::table($table)
+                ->where('email', $normalizedCandidate)
+                ->where('created_at', '>=', $cutoff)
+                ->first(['email', 'token']);
+
+            if ($matched !== null && Hash::check($trimmedToken, (string) $matched->token)) {
+                return (string) $matched->email;
+            }
+        }
+
+        $recentRecords = DB::table($table)
+            ->where('created_at', '>=', $cutoff)
+            ->orderByDesc('created_at')
+            ->limit(50)
+            ->get(['email', 'token']);
+
+        foreach ($recentRecords as $record) {
+            if (Hash::check($trimmedToken, (string) $record->token)) {
+                return (string) $record->email;
+            }
+        }
+
+        return '';
     }
 
     /**
@@ -41,9 +84,15 @@ class ResetPassword extends Component
      *
      * @throws ValidationException
      */
-    public function resetPassword(): void
+    public function resetPassword(): RedirectResponse
     {
         $this->email = Str::lower(trim($this->email));
+
+        $this->validate([
+            'token' => ['required', 'string'],
+            'email' => ['required', 'string', 'email', 'max:255'],
+            'password' => ['required', 'string', 'confirmed', PasswordRule::defaults()],
+        ]);
 
         $ip = request()->ip() ?? 'unknown';
         $ipKey = 'password-reset-confirm-ip:'.$ip;
@@ -60,15 +109,6 @@ class ResetPassword extends Component
                 'email' => "Terlalu banyak percobaan reset kata sandi. Silakan coba lagi dalam {$seconds} detik.",
             ]);
         }
-
-        RateLimiter::hit($throttleKey, 60);
-        RateLimiter::hit($ipKey, 60);
-
-        $this->validate([
-            'token' => ['required', 'string'],
-            'email' => ['required', 'string', 'email', 'max:255'],
-            'password' => ['required', 'string', 'confirmed', PasswordRule::defaults()],
-        ]);
 
         $status = Password::reset(
             [
@@ -89,12 +129,13 @@ class ResetPassword extends Component
 
         if ($status === Password::PASSWORD_RESET) {
             RateLimiter::clear($throttleKey);
-            Session::flash('status', __($status));
-            $this->redirect(route('login'));
+            RateLimiter::clear($ipKey);
 
-            return;
+            return redirect()->route('login')->with('status', __($status));
         }
 
+        RateLimiter::hit($throttleKey, 60);
+        RateLimiter::hit($ipKey, 60);
         $this->reset('password', 'password_confirmation');
 
         throw ValidationException::withMessages([

@@ -5,7 +5,7 @@
         <div>
             <div class="flex items-center gap-2 mb-1.5">
                 <span class="w-4 h-px bg-[#7D5312]"></span>
-                <span class="text-[9px] font-bold uppercase tracking-[0.2em] text-[#7D5312]">Kolaborasi Keluarga</span>
+                <span class="text-xs font-bold uppercase tracking-[0.2em] text-[#7D5312]">Kolaborasi Keluarga</span>
             </div>
             <h1 class="font-serif text-2xl sm:text-3xl font-bold text-[#2C3026] leading-tight">
                 Daftar Belanja Kebutuhan Dapur
@@ -56,14 +56,14 @@
                 <label for="shop-add-name" class="sr-only">Nama bahan belanjaan</label>
                 <input id="shop-add-name" type="text" wire:model="name" placeholder="Mau beli apa? (Misal: Bawang Bombay, Telur Ayam...)"
                        class="w-full px-4 py-2.5 text-sm rounded-xl bg-[#F7F3EB] border border-[#DDD4C6] text-[#2C3026] outline-none focus:border-[#556343] placeholder:text-[#5F5E57]" />
-                @error('name') <span class="text-[11px] text-[#A6443A] mt-1 block">{{ $message }}</span> @enderror
+                @error('name') <span class="text-xs text-[#A6443A] mt-1 block">{{ $message }}</span> @enderror
             </div>
 
             <div class="w-full sm:w-36">
                 <label for="shop-add-qty" class="sr-only">Jumlah belanjaan</label>
                 <input id="shop-add-qty" type="text" wire:model="quantity" placeholder="Jumlah (1 kg, 2 pack)"
                        class="w-full px-3 py-2.5 text-sm rounded-xl bg-[#F7F3EB] border border-[#DDD4C6] text-[#2C3026] outline-none focus:border-[#556343] placeholder:text-[#5F5E57]" />
-                @error('quantity') <span class="text-[11px] text-[#A6443A] mt-1 block">{{ $message }}</span> @enderror
+                @error('quantity') <span class="text-xs text-[#A6443A] mt-1 block">{{ $message }}</span> @enderror
             </div>
 
             <div class="w-full sm:w-48">
@@ -73,7 +73,7 @@
                         <option value="{{ $cat }}">{{ $cat }}</option>
                     @endforeach
                 </select>
-                @error('category') <span class="text-[11px] text-[#A6443A] mt-1 block">{{ $message }}</span> @enderror
+                @error('category') <span class="text-xs text-[#A6443A] mt-1 block">{{ $message }}</span> @enderror
             </div>
 
             <button type="submit"
@@ -168,7 +168,7 @@
                             </button>
                             <div class="min-w-0">
                                 <h3 class="font-medium text-sm text-[#5A5952] line-through truncate">{{ $item->name }}</h3>
-                                <span class="text-[11px] text-[#5F5E57]">{{ $item->quantity }} · Selesai dibeli</span>
+                                <span class="text-xs text-[#5F5E57]">{{ $item->quantity }} · Selesai dibeli</span>
                             </div>
                         </div>
 
@@ -209,14 +209,14 @@
                 <div>
                     <label for="shop-edit-name" class="block text-xs font-semibold text-[#2C3026] mb-1.5">Nama Barang</label>
                     <input id="shop-edit-name" type="text" wire:model="editName" class="w-full text-xs rounded-xl bg-[#F7F3EB] border border-[#DDD4C6] px-3.5 py-2.5 text-[#2C3026] outline-none focus:border-[#556343]">
-                    @error('editName') <span class="text-[10px] text-[#A6443A] mt-1 block">{{ $message }}</span> @enderror
+                    @error('editName') <span class="text-xs text-[#A6443A] mt-1 block">{{ $message }}</span> @enderror
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                         <label for="shop-edit-qty" class="block text-xs font-semibold text-[#2C3026] mb-1.5">Jumlah</label>
                         <input id="shop-edit-qty" type="text" wire:model="editQuantity" class="w-full text-xs rounded-xl bg-[#F7F3EB] border border-[#DDD4C6] px-3.5 py-2.5 text-[#2C3026] outline-none focus:border-[#556343]">
-                        @error('editQuantity') <span class="text-[10px] text-[#A6443A] mt-1 block">{{ $message }}</span> @enderror
+                        @error('editQuantity') <span class="text-xs text-[#A6443A] mt-1 block">{{ $message }}</span> @enderror
                     </div>
                     <div>
                         <label for="shop-edit-cat" class="block text-xs font-semibold text-[#2C3026] mb-1.5">Kategori</label>
@@ -225,7 +225,7 @@
                                 <option value="{{ $cat }}">{{ $cat }}</option>
                             @endforeach
                         </select>
-                        @error('editCategory') <span class="text-[10px] text-[#A6443A] mt-1 block">{{ $message }}</span> @enderror
+                        @error('editCategory') <span class="text-xs text-[#A6443A] mt-1 block">{{ $message }}</span> @enderror
                     </div>
                 </div>
 

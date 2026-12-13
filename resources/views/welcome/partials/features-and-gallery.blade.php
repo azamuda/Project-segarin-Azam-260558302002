@@ -11,7 +11,7 @@
                 <div class="max-w-2xl mb-12">
                     <div class="inline-flex items-center gap-2 mb-3">
                         <span class="w-5 h-px bg-[#7D5312]"></span>
-                        <span class="text-[10px] font-bold uppercase tracking-[0.2em] text-[#7D5312]">Fitur Utama</span>
+                        <span class="text-xs font-bold uppercase tracking-[0.2em] text-[#7D5312]">Fitur Utama</span>
                     </div>
                     <h2 class="font-serif text-3xl sm:text-4xl font-bold leading-tight text-[#2C3026]">
                         Solusi Cerdas untuk Dapur Anda.
@@ -60,7 +60,7 @@
                                             <path stroke-linecap="round" stroke-linejoin="round" d="{{ $feat['icon'] }}"/>
                                         </svg>
                                     </div>
-                                    <span class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-[#FCFBF7] border border-[#E5DDD0] text-[#556343]">
+                                    <span class="text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-[#FCFBF7] border border-[#E5DDD0] text-[#556343]">
                                         {{ $feat['tag'] }}
                                     </span>
                                 </div>
@@ -80,7 +80,7 @@
                     <div>
                         <div class="inline-flex items-center gap-2 mb-2">
                             <span class="w-5 h-px bg-[#7D5312]"></span>
-                            <span class="text-[10px] font-bold uppercase tracking-[0.2em] text-[#7D5312]">Visual Ruang Dapur</span>
+                            <span class="text-xs font-bold uppercase tracking-[0.2em] text-[#7D5312]">Visual Ruang Dapur</span>
                         </div>
                         <h2 class="font-serif text-3xl sm:text-4xl font-bold text-[#2C3026]">
                             Galeri Dapur SegarIn
@@ -106,7 +106,7 @@
                         </picture>
                         <div class="absolute inset-0 bg-gradient-to-t from-[#39442B]/80 via-transparent to-transparent"></div>
                         <div class="absolute bottom-5 left-5 right-5 text-[#FCFBF7]">
-                            <span class="text-[10px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-full bg-[#FCFBF7]/20 backdrop-blur-xs">Zona Dingin · 2–4°C</span>
+                            <span class="text-xs font-bold uppercase tracking-widest px-2.5 py-1 rounded-full bg-[#FCFBF7]/20 backdrop-blur-xs">Zona Dingin · 2–4°C</span>
                             <h3 class="font-serif text-xl font-bold mt-2">Kulkas Rapi, Kesegaran Terjaga</h3>
                         </div>
                     </div>
@@ -124,7 +124,7 @@
                         </picture>
                         <div class="absolute inset-0 bg-gradient-to-t from-[#39442B]/80 via-transparent to-transparent"></div>
                         <div class="absolute bottom-5 left-5 right-5 text-[#FCFBF7]">
-                            <span class="text-[10px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-full bg-[#FCFBF7]/20 backdrop-blur-xs">Pantry Kering</span>
+                            <span class="text-xs font-bold uppercase tracking-widest px-2.5 py-1 rounded-full bg-[#FCFBF7]/20 backdrop-blur-xs">Pantry Kering</span>
                             <h3 class="font-serif text-xl font-bold mt-2">Wadah Kaca &amp; Label Masa Simpan</h3>
                         </div>
                     </div>
@@ -142,7 +142,7 @@
                         </picture>
                         <div class="absolute inset-0 bg-gradient-to-t from-[#39442B]/80 via-transparent to-transparent"></div>
                         <div class="absolute bottom-5 left-5 right-5 text-[#FCFBF7]">
-                            <span class="text-[10px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-full bg-[#FCFBF7]/20 backdrop-blur-xs">Prioritas Olah</span>
+                            <span class="text-xs font-bold uppercase tracking-widest px-2.5 py-1 rounded-full bg-[#FCFBF7]/20 backdrop-blur-xs">Prioritas Olah</span>
                             <h3 class="font-serif text-lg font-bold mt-2">Bahan Harian Siap Masak</h3>
                         </div>
                     </div>
@@ -160,7 +160,7 @@
                         </picture>
                         <div class="absolute inset-0 bg-gradient-to-t from-[#39442B]/80 via-transparent to-transparent"></div>
                         <div class="absolute bottom-5 left-5 right-5 text-[#FCFBF7]">
-                            <span class="text-[10px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-full bg-[#FCFBF7]/20 backdrop-blur-xs">Ekosistem Terpadu</span>
+                            <span class="text-xs font-bold uppercase tracking-widest px-2.5 py-1 rounded-full bg-[#FCFBF7]/20 backdrop-blur-xs">Ekosistem Terpadu</span>
                             <h3 class="font-serif text-lg font-bold mt-2">Satu Pantauan untuk Seluruh Dapur</h3>
                         </div>
                     </div>

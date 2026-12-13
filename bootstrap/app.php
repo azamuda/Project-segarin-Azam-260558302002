@@ -1,11 +1,13 @@
 <?php
 
 use App\Http\Middleware\EnsureUserIsAdmin;
-use App\Http\Middleware\SecurityHeadersMiddleware;
+use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
+
+$isVercel = filter_var($_ENV['VERCEL'] ?? $_SERVER['VERCEL'] ?? false, FILTER_VALIDATE_BOOLEAN);
 
 $app = Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -13,8 +15,8 @@ $app = Application::configure(basePath: dirname(__DIR__))
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
     )
-    ->withMiddleware(function (Middleware $middleware): void {
-        $defaultProxies = (isset($_ENV['VERCEL']) || isset($_SERVER['VERCEL'])) ? '*' : null;
+    ->withMiddleware(function (Middleware $middleware) use ($isVercel): void {
+        $defaultProxies = $isVercel ? '*' : null;
         $trustedProxies = env('TRUSTED_PROXIES', $defaultProxies);
 
         if ($trustedProxies !== null && $trustedProxies !== '') {
@@ -25,7 +27,7 @@ $app = Application::configure(basePath: dirname(__DIR__))
             );
         }
 
-        $middleware->append(SecurityHeadersMiddleware::class);
+        $middleware->append(SecurityHeaders::class);
 
         $middleware->alias([
             'admin' => EnsureUserIsAdmin::class,
@@ -37,7 +39,7 @@ $app = Application::configure(basePath: dirname(__DIR__))
         );
     })->create();
 
-if (isset($_ENV['VERCEL']) || isset($_SERVER['VERCEL'])) {
+if ($isVercel) {
     $app->useStoragePath('/tmp/storage');
 }
 

@@ -286,36 +286,43 @@ test('forgot password and reset password flow works end to end', function () {
     expect(Hash::check('newpassword123', $user->password))->toBeTrue();
 });
 
-test('standard http password email and update routes work with anti-enumeration and validation', function () {
+test('password reset uses a single livewire pathway and clears rate limiter after valid reset', function () {
     $user = User::factory()->create([
-        'email' => 'http-reset@segarin.id',
+        'email' => 'single-reset@segarin.id',
         'password' => Hash::make('oldpassword123'),
     ]);
 
-    $this->post(route('password.email'), ['email' => 'http-reset@segarin.id'])
-        ->assertRedirect()
-        ->assertSessionHas('status', 'Jika alamat email tersebut terdaftar di SegarIn, tautan pengaturan ulang kata sandi telah dikirimkan.');
+    $this->post('/forgot-password', ['email' => 'single-reset@segarin.id'])
+        ->assertMethodNotAllowed();
 
-    $this->post(route('password.email'), ['email' => 'unknown-http@segarin.id'])
-        ->assertRedirect()
-        ->assertSessionHas('status', 'Jika alamat email tersebut terdaftar di SegarIn, tautan pengaturan ulang kata sandi telah dikirimkan.');
+    $this->post('/reset-password', ['email' => 'single-reset@segarin.id'])
+        ->assertNotFound();
+
+    $this->post('/reset-password/sample-token', ['email' => 'single-reset@segarin.id'])
+        ->assertMethodNotAllowed();
+
+    Livewire::test(ForgotPassword::class)
+        ->set('email', $user->email)
+        ->call('sendResetLink')
+        ->assertHasNoErrors()
+        ->assertSet('statusMessage', 'Jika alamat email tersebut terdaftar di SegarIn, tautan pengaturan ulang kata sandi telah dikirimkan.');
 
     $token = Password::createToken($user);
 
-    $this->post(route('password.update'), [
-        'token' => 'token-tidak-valid',
-        'email' => $user->email,
-        'password' => 'newpassword123',
-        'password_confirmation' => 'newpassword123',
-    ])->assertSessionHasErrors(['email']);
+    Livewire::test(ResetPassword::class, ['token' => 'token-salah'])
+        ->set('email', $user->email)
+        ->set('password', 'newpassword123')
+        ->set('password_confirmation', 'newpassword123')
+        ->call('resetPassword')
+        ->assertHasErrors(['email']);
 
-    $this->post(route('password.update'), [
-        'token' => $token,
-        'email' => $user->email,
-        'password' => 'newpassword123',
-        'password_confirmation' => 'newpassword123',
-    ])->assertRedirect(route('login'))
-        ->assertSessionHas('status');
+    Livewire::test(ResetPassword::class, ['token' => $token])
+        ->set('email', $user->email)
+        ->set('password', 'newpassword123')
+        ->set('password_confirmation', 'newpassword123')
+        ->call('resetPassword')
+        ->assertHasNoErrors()
+        ->assertRedirect(route('login'));
 
     $user->refresh();
     expect(Hash::check('newpassword123', $user->password))->toBeTrue();

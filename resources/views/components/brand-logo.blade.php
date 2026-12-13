@@ -7,9 +7,9 @@
 
 @php
     $dimensions = match($size) {
-        'sm' => ['box' => 'w-8 h-8', 'icon' => 'w-4 h-4', 'title' => 'text-lg', 'sub' => 'text-[9px]'],
+        'sm' => ['box' => 'w-8 h-8', 'icon' => 'w-4 h-4', 'title' => 'text-lg', 'sub' => 'text-xs'],
         'lg' => ['box' => 'w-12 h-12', 'icon' => 'w-6 h-6', 'title' => 'text-2xl', 'sub' => 'text-xs'],
-        default => ['box' => 'w-10 h-10', 'icon' => 'w-5 h-5', 'title' => 'text-xl', 'sub' => 'text-[10px]'],
+        default => ['box' => 'w-10 h-10', 'icon' => 'w-5 h-5', 'title' => 'text-xl', 'sub' => 'text-xs'],
     };
 
     $boxBg = $inverted

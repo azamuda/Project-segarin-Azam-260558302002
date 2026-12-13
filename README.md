@@ -163,6 +163,7 @@ Pastikan perangkat Anda sudah terpasang **PHP >= 8.3**, **Composer**, serta **No
    php artisan migrate --seed
    php artisan storage:link
    ```
+   *(Perintah `php artisan storage:link` menautkan `public/storage` ke `storage/app/public` untuk unggahan foto di lingkungan lokal. Pada deployment serverless Vercel, penyimpanan foto otomatis ditangani oleh `FoodPhotoStorageService` melalui Supabase Storage sehingga tidak bergantung pada filesystem lokal.)*
 
 5. **Build aset frontend**
    ```bash

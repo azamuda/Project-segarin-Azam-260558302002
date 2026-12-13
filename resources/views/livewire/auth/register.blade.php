@@ -1,6 +1,6 @@
 <div>
     <div class="mb-7 space-y-2">
-        <p class="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#556343]">MULAI GRATIS</p>
+        <p class="text-xs font-semibold uppercase tracking-[0.2em] text-[#556343]">MULAI GRATIS</p>
         <h1 class="font-serif text-3xl font-semibold tracking-tight text-[#2C3026]">
             Mulai Kelola Dapur Anda
         </h1>

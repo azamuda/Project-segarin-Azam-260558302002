@@ -14,7 +14,7 @@
                         <div>
                             <div class="inline-flex items-center gap-2 mb-2">
                                 <span class="w-5 h-px bg-[#7D5312]"></span>
-                                <span class="text-[10px] font-bold uppercase tracking-[0.2em] text-[#7D5312]">Cara Kerja SegarIn</span>
+                                <span class="text-xs font-bold uppercase tracking-[0.2em] text-[#7D5312]">Cara Kerja SegarIn</span>
                             </div>
                             <h2 class="font-serif text-3xl sm:text-4xl font-bold text-[#2C3026]">
                                 Alur Kerja Kami
@@ -41,7 +41,7 @@
                                     </div>
                                     <div>
                                         <h3 class="font-serif font-bold text-sm text-[#2C3026]">{{ $step['title'] }}</h3>
-                                        <p class="text-[11px] text-[#5A5952] mt-1 leading-relaxed">{{ $step['desc'] }}</p>
+                                        <p class="text-xs text-[#5A5952] mt-1 leading-relaxed">{{ $step['desc'] }}</p>
                                     </div>
                                 </div>
                             @endforeach
@@ -56,7 +56,7 @@
                                 <path d="M95 95 C135 80, 165 95, 168 128 C132 136, 106 122, 95 95 Z" stroke="currentColor" stroke-width="1.5"/>
                             </svg>
 
-                            <span class="text-[10px] font-bold uppercase tracking-[0.2em] text-[#E8D3B0]">Keunggulan Utama</span>
+                            <span class="text-xs font-bold uppercase tracking-[0.2em] text-[#E8D3B0]">Keunggulan Utama</span>
                             <h3 class="font-serif text-2xl sm:text-3xl font-bold mt-2 leading-snug text-[#FCFBF7]">
                                 Mengapa Memilih SegarIn
                             </h3>
@@ -91,7 +91,7 @@
                 <div class="text-center max-w-2xl mx-auto space-y-3">
                     <div class="inline-flex items-center gap-2">
                         <span class="w-6 h-px bg-[#7D5312]"></span>
-                        <span class="text-[10px] font-bold uppercase tracking-[0.2em] text-[#7D5312]">Tentang &amp; Kisah Nyata</span>
+                        <span class="text-xs font-bold uppercase tracking-[0.2em] text-[#7D5312]">Tentang &amp; Kisah Nyata</span>
                         <span class="w-6 h-px bg-[#7D5312]"></span>
                     </div>
                     <h2 class="font-serif text-3xl sm:text-4xl font-bold text-[#2C3026]">
@@ -148,7 +148,7 @@
                     </svg>
 
                     <div class="relative z-10 max-w-2xl mx-auto space-y-6">
-                        <span class="inline-block text-[10px] font-bold uppercase tracking-[0.2em] text-[#E8D3B0]">
+                        <span class="inline-block text-xs font-bold uppercase tracking-[0.2em] text-[#E8D3B0]">
                             Mulai Kebiasaan Baru
                         </span>
                         <h2 class="font-serif text-3xl sm:text-4xl font-bold leading-tight text-[#FCFBF7]">
