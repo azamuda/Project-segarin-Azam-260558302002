@@ -51,7 +51,7 @@
                             <span class="w-2 h-2 rounded-full bg-[#3A5A40] animate-pulse"></span>
                             <h2 class="font-serif font-bold text-xs text-[#2C3026]">Panduan Suhu Ideal</h2>
                         </div>
-                        <button type="button" wire:click="toggleKitchenScene" title="Sembunyikan Banner Dapur" aria-label="Sembunyikan banner dapur" class="p-1 text-[10px] text-[#6B6A62] hover:text-[#2C3026]">
+                        <button type="button" wire:click="toggleKitchenScene" title="Sembunyikan Banner Dapur" aria-label="Sembunyikan banner dapur" class="min-w-[44px] min-h-[44px] -my-2 -mr-2 inline-flex items-center justify-center rounded-full text-xs text-[#6B6A62] hover:text-[#2C3026] hover:bg-[#EFE8DC] transition-colors">
                             ✕
                         </button>
                     </div>
@@ -271,6 +271,9 @@
                 {{-- Grid Cards Bahan Makanan --}}
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-5" wire:loading.class="opacity-60 transition-opacity">
                     @forelse($filteredItems as $item)
+                        @php
+                            $numericQty = app(\App\Services\FoodInventoryService::class)->parseNumericQuantity($item->quantity);
+                        @endphp
                         <x-ui.food-card :item="$item" wireKeyPrefix="food-item">
                             <x-slot:actions>
                                 <a href="{{ route('recipes', ['search' => $item->name]) }}" wire:navigate
@@ -279,13 +282,21 @@
                                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
                                 </a>
 
-                                <div class="flex items-center gap-1.5">
+                                <div class="flex items-center gap-1.5 flex-wrap">
                                     @if($item->condition_status === 'expired')
                                         <button wire:click="markAsWasted({{ $item->id }})"
                                                 wire:confirm="Catat {{ $item->name }} sebagai food waste?"
                                                 title="Buang (Catat Waste)"
                                                 class="px-2.5 py-1 rounded-full text-[11px] font-semibold text-[#A6443A] bg-[#F7E6E4] hover:bg-[#F1D5D1] transition-all whitespace-nowrap">
                                             Buang
+                                        </button>
+                                    @endif
+
+                                    @if($numericQty !== null && $numericQty > 1)
+                                        <button wire:click="openConsumeModal({{ $item->id }})"
+                                                title="Kurangi sebagian stok"
+                                                class="px-2.5 py-1 rounded-full text-[11px] font-semibold text-[#556343] bg-[#EFE8DC] hover:bg-[#E2D9C8] transition-all whitespace-nowrap">
+                                            Sebagian
                                         </button>
                                     @endif
 
@@ -335,7 +346,13 @@
                     @endforelse
                 </div>
 
-                {{-- Shortcut Link ke Inventaris Lengkap --}}
+                {{-- Pagination & Shortcut Link ke Inventaris Lengkap --}}
+                @if($filteredItems->hasPages())
+                    <div class="pt-4 mt-4 border-t border-[#EDE5D8]">
+                        {{ $filteredItems->links() }}
+                    </div>
+                @endif
+
                 <div class="mt-5 pt-4 border-t border-[#EDE5D8] flex items-center justify-between text-xs">
                     <span class="text-[#6B6A62]">Total {{ $totalActive }} bahan pangan aktif termonitor di dapur.</span>
                     <a href="{{ route('inventory') }}" wire:navigate class="font-semibold text-[#556343] hover:text-[#445035] flex items-center gap-1">
@@ -417,10 +434,10 @@
                                 <p class="text-[11px] text-[#6B6A62] leading-relaxed">{{ $recipe['reason'] }}</p>
                             </div>
 
-                            <button wire:click="cookRecipe(@js($recipe['ingredient']))"
+                            <button wire:click="openQuickCookModal(@js($recipe['ingredient']), @js($recipe['title']))"
                                     class="mt-3 w-full py-2 rounded-full text-xs font-semibold text-[#FCFBF7] bg-[#556343] hover:bg-[#445035] transition-all flex items-center justify-center gap-1.5 shadow-xs btn-press">
                                 <span>Eksekusi &amp; Potong Stok</span>
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
                             </button>
                         </div>
                     @empty
@@ -449,4 +466,57 @@
         </div>
 
     </div>
+
+    {{-- ── 5. Modal Potong Stok Parsial / Habiskan ───────────────────────── --}}
+    @if($showConsumeModal)
+        <x-ui.modal id="dashboard-consume-modal"
+                    title="Catat Konsumsi: {{ $consumeItemName }}"
+                    closeAction="$set('showConsumeModal', false)"
+                    maxWidth="max-w-md"
+                    headerVariant="light">
+            <form wire:submit="confirmConsume" class="p-6 space-y-4">
+                <p class="text-xs text-[#6B6A62] leading-relaxed">
+                    Stok tersedia saat ini: <strong class="text-[#2C3026] font-mono">{{ $consumeMaxAmount }} {{ $consumeItemUnit }}</strong>. Pilih apakah ingin mengurangi sebagian porsi atau menghabiskan semuanya.
+                </p>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <button type="button"
+                            wire:click="$set('consumeMode', 'partial')"
+                            class="px-4 py-2.5 rounded-2xl text-xs font-semibold border transition-all text-left {{ $consumeMode === 'partial' ? 'bg-[#E6EFE6] border-[#3A5A40] text-[#3A5A40]' : 'bg-[#F7F3EB] border-[#E5DDD0] text-[#6B6A62]' }}">
+                        Kurangi Sebagian
+                    </button>
+                    <button type="button"
+                            wire:click="$set('consumeMode', 'all')"
+                            class="px-4 py-2.5 rounded-2xl text-xs font-semibold border transition-all text-left {{ $consumeMode === 'all' ? 'bg-[#556343] border-[#556343] text-[#FCFBF7]' : 'bg-[#F7F3EB] border-[#E5DDD0] text-[#6B6A62]' }}">
+                        Habiskan Semua
+                    </button>
+                </div>
+
+                @if($consumeMode === 'partial')
+                    <div>
+                        <label for="dashboard-consume-amount" class="block text-xs font-semibold text-[#2C3026] mb-1.5">
+                            Jumlah yang Diolah ({{ $consumeItemUnit }})
+                        </label>
+                        <input id="dashboard-consume-amount"
+                               type="number"
+                               step="any"
+                               min="0.01"
+                               max="{{ $consumeMaxAmount }}"
+                               wire:model="consumeAmount"
+                               class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-[#F7F3EB] border border-[#DDD4C6] text-[#2C3026] outline-none font-mono focus:border-[#556343]" />
+                        @error('consumeAmount') <span class="text-[11px] text-[#A6443A] mt-1 block">{{ $message }}</span> @enderror
+                    </div>
+                @endif
+
+                <div class="pt-3 flex items-center justify-end gap-2.5 border-t border-[#EDE5D8]">
+                    <button type="button" wire:click="$set('showConsumeModal', false)" class="px-4 py-2 rounded-full text-xs font-semibold text-[#6B6A62] hover:bg-[#EFE8DC]">
+                        Batal
+                    </button>
+                    <button type="submit" class="btn-press px-5 py-2.5 rounded-full text-xs font-semibold text-[#FCFBF7] bg-[#556343] hover:bg-[#445035] shadow-btn">
+                        Simpan Konsumsi
+                    </button>
+                </div>
+            </form>
+        </x-ui.modal>
+    @endif
 </div>

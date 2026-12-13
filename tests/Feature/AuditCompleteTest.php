@@ -7,6 +7,7 @@ use App\Livewire\Auth\ResetPassword;
 use App\Livewire\User\InventoryManager;
 use App\Livewire\User\KitchenAssistant;
 use App\Livewire\User\RecipeSuggestions;
+use App\Livewire\User\UsageHistory;
 use App\Livewire\User\WasteStatistics;
 use App\Models\FoodItem;
 use App\Models\FoodUsage;
@@ -285,6 +286,41 @@ test('forgot password and reset password flow works end to end', function () {
     expect(Hash::check('newpassword123', $user->password))->toBeTrue();
 });
 
+test('standard http password email and update routes work with anti-enumeration and validation', function () {
+    $user = User::factory()->create([
+        'email' => 'http-reset@segarin.id',
+        'password' => Hash::make('oldpassword123'),
+    ]);
+
+    $this->post(route('password.email'), ['email' => 'http-reset@segarin.id'])
+        ->assertRedirect()
+        ->assertSessionHas('status', 'Jika alamat email tersebut terdaftar di SegarIn, tautan pengaturan ulang kata sandi telah dikirimkan.');
+
+    $this->post(route('password.email'), ['email' => 'unknown-http@segarin.id'])
+        ->assertRedirect()
+        ->assertSessionHas('status', 'Jika alamat email tersebut terdaftar di SegarIn, tautan pengaturan ulang kata sandi telah dikirimkan.');
+
+    $token = Password::createToken($user);
+
+    $this->post(route('password.update'), [
+        'token' => 'token-tidak-valid',
+        'email' => $user->email,
+        'password' => 'newpassword123',
+        'password_confirmation' => 'newpassword123',
+    ])->assertSessionHasErrors(['email']);
+
+    $this->post(route('password.update'), [
+        'token' => $token,
+        'email' => $user->email,
+        'password' => 'newpassword123',
+        'password_confirmation' => 'newpassword123',
+    ])->assertRedirect(route('login'))
+        ->assertSessionHas('status');
+
+    $user->refresh();
+    expect(Hash::check('newpassword123', $user->password))->toBeTrue();
+});
+
 test('inventory create query param opens modal automatically and admin root redirects to admin dashboard', function () {
     $user = User::factory()->create();
     $this->actingAs($user);
@@ -384,4 +420,63 @@ test('admin dashboard SQL aggregations match active status and categories and we
     foreach (['editorial-fridge.webp', 'editorial-pantry.webp', 'editorial-produce.webp', 'smart-kitchen-3d.webp'] as $webp) {
         expect(file_exists(public_path("images/{$webp}")))->toBeTrue();
     }
+});
+
+test('recipe suggestions filters accurately by standardized category_slug and tags including sarapan and protein', function () {
+    $user = User::factory()->create();
+    $this->actingAs($user);
+
+    Livewire::test(RecipeSuggestions::class)
+        ->set('selectedCategory', 'sarapan')
+        ->assertSee('Roti Panggang Susu Kayu Manis')
+        ->assertDontSee('Ikan Goreng Bumbu Kuning Kemangi')
+        ->set('selectedCategory', 'protein')
+        ->assertSee('Sup Ayam Hangat Wortel & Seledri')
+        ->assertSee('Ikan Goreng Bumbu Kuning Kemangi')
+        ->assertSee('Frittata Telur Sayuran Oven/Teflon')
+        ->assertSee('Tumis Tahu Tempe Kecap Pedas');
+});
+
+test('usage history dropdown groups usable and expired inventory items into optgroups and localizes validation errors', function () {
+    $user = User::factory()->create();
+
+    FoodItem::create([
+        'user_id' => $user->id,
+        'name' => 'Bayam Segar Layak',
+        'category' => 'Sayuran',
+        'storage' => 'Crisper Box',
+        'quantity' => '2',
+        'unit' => 'ikat',
+        'expiry_date' => now()->addDays(4)->toDateString(),
+        'status' => 'active',
+    ]);
+
+    FoodItem::create([
+        'user_id' => $user->id,
+        'name' => 'Susu Expired Kritis',
+        'category' => 'Susu dan produk olahan',
+        'storage' => 'Kulkas',
+        'quantity' => '1',
+        'unit' => 'liter',
+        'expiry_date' => now()->subDays(2)->toDateString(),
+        'status' => 'active',
+    ]);
+
+    $this->actingAs($user);
+
+    $component = Livewire::test(UsageHistory::class)
+        ->call('openModal');
+
+    $html = $component->html();
+    expect($html)
+        ->toContain('Bahan Layak Olah')
+        ->toContain('Sudah Kedaluwarsa');
+
+    Livewire::test(InventoryManager::class)
+        ->call('openCreateModal')
+        ->set('name', '')
+        ->set('quantity', '0')
+        ->call('saveItem')
+        ->assertHasErrors(['name', 'quantity'])
+        ->assertSee('wajib diisi');
 });

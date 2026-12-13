@@ -40,6 +40,8 @@ test('users cannot authenticate with invalid password', function () {
 });
 
 test('login demo quick fill populates demo credentials', function () {
+    $this->app->detectEnvironment(fn (): string => 'local');
+
     Livewire::test(Login::class)
         ->call('fillDemo', 'demo@segarin.id', 'Akun Keluarga')
         ->assertSet('email', 'demo@segarin.id')

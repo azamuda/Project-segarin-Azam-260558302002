@@ -94,3 +94,33 @@ test('food item query scopes filter active, expired, expiringSoon, and safe reco
         ->and(FoodItem::active()->expiringSoon()->pluck('id')->all())->toBe([$soon->id])
         ->and(FoodItem::active()->safe()->pluck('id')->all())->toBe([$safe->id]);
 });
+
+test('food item and food usage store numeric decimal quantities accurately and support sql sum', function () {
+    $user = User::factory()->create();
+
+    $itemA = FoodItem::create([
+        'user_id' => $user->id,
+        'name' => 'Gula Pasir',
+        'category' => 'Bumbu dapur',
+        'storage' => 'Rak dapur',
+        'quantity' => '1,5',
+        'unit' => 'kg',
+        'expiry_date' => now()->addDays(20)->toDateString(),
+        'status' => 'active',
+    ]);
+
+    $itemB = FoodItem::create([
+        'user_id' => $user->id,
+        'name' => 'Tepung Terigu',
+        'category' => 'Bumbu dapur',
+        'storage' => 'Rak dapur',
+        'quantity' => '0.25',
+        'unit' => 'kg',
+        'expiry_date' => now()->addDays(20)->toDateString(),
+        'status' => 'active',
+    ]);
+
+    expect($itemA->quantity)->toBe('1.5')
+        ->and($itemB->quantity)->toBe('0.25')
+        ->and((float) FoodItem::where('user_id', $user->id)->sum('quantity'))->toBe(1.75);
+});

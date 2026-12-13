@@ -67,6 +67,56 @@ class FoodItem extends Model
         ];
     }
 
+    /**
+     * Normalisasi dan format kolom kuantitas numerik agar ringkas di antarmuka.
+     */
+    protected function quantity(): Attribute
+    {
+        return Attribute::make(
+            get: fn (mixed $value): ?string => $value === null
+                ? null
+                : self::formatNumericQuantity((float) $value),
+            set: fn (mixed $value): float => self::normalizeNumericQuantity($value),
+        );
+    }
+
+    /**
+     * Konversi nilai input kuantitas menjadi angka positif dua desimal untuk disimpan di kolom decimal(10, 2).
+     */
+    public static function normalizeNumericQuantity(mixed $raw): float
+    {
+        if (is_int($raw) || is_float($raw)) {
+            $val = round((float) $raw, 2);
+
+            return $val > 0 ? min($val, 99999999.99) : 1.0;
+        }
+
+        $text = str_replace(',', '.', trim((string) ($raw ?? '')));
+        if (preg_match('/^([0-9]+(?:\.[0-9]+)?)/', $text, $matches) === 1) {
+            $val = round((float) $matches[1], 2);
+
+            if ($val > 0) {
+                return min($val, 99999999.99);
+            }
+        }
+
+        return 1.0;
+    }
+
+    /**
+     * Format angka desimal menjadi string ringkas tanpa nol berlebih di belakang koma.
+     */
+    public static function formatNumericQuantity(float $value): string
+    {
+        $rounded = round($value, 2);
+
+        if (abs($rounded - round($rounded)) < 0.0001) {
+            return (string) (int) round($rounded);
+        }
+
+        return rtrim(rtrim(number_format($rounded, 2, '.', ''), '0'), '.');
+    }
+
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);

@@ -64,9 +64,9 @@
 
                 {{-- Mobile Toggle --}}
                 <button type="button" onclick="toggleMobileMenu()"
-                        class="md:hidden p-2 rounded-full text-[#2C3026] hover:bg-[#EFE8DC] transition-colors"
+                        class="md:hidden min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-full text-[#2C3026] hover:bg-[#EFE8DC] transition-colors"
                         aria-label="Toggle menu">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M4 6h16M4 12h16M4 18h16"/>
                     </svg>
                 </button>

@@ -222,6 +222,7 @@ class DatabaseSeeder extends Seeder
         }
 
         $this->call([
+            FoodCategorySeeder::class,
             CuratedRecipeSeeder::class,
             StorageTipSeeder::class,
         ]);

@@ -90,6 +90,7 @@ class KitchenAssistant extends Component
         $activeItems = FoodItem::where('user_id', auth()->id())
             ->active()
             ->orderBy('expiry_date', 'asc')
+            ->limit(100)
             ->get();
 
         $response = $aiService->askKitchenAssistant($cleanQuestion, $activeItems, $history);
@@ -132,6 +133,8 @@ class KitchenAssistant extends Component
     {
         $activeItems = FoodItem::where('user_id', auth()->id())
             ->active()
+            ->orderBy('expiry_date', 'asc')
+            ->limit(100)
             ->get();
 
         $urgentCount = $activeItems->filter(fn (FoodItem $item): bool => $item->days_remaining >= 0 && $item->days_remaining <= FoodItem::EXPIRING_SOON_DAYS)->count();
@@ -157,6 +160,8 @@ class KitchenAssistant extends Component
     {
         $activeItems = FoodItem::where('user_id', auth()->id())
             ->active()
+            ->orderBy('expiry_date', 'asc')
+            ->limit(100)
             ->get();
 
         $activeCount = $activeItems->count();

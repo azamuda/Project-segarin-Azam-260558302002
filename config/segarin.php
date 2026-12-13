@@ -109,6 +109,8 @@ return [
         [
             'title' => 'Tumis Sayur Hijau Bawang Gurih',
             'category' => 'Sayuran',
+            'category_slug' => 'sayuran',
+            'tags' => ['sayuran'],
             'prep_time' => '10 Menit',
             'difficulty' => 'Sangat Mudah',
             'keyword' => 'Bayam',
@@ -124,6 +126,8 @@ return [
         [
             'title' => 'Sup Ayam Hangat Wortel & Seledri',
             'category' => 'Daging & Sayur',
+            'category_slug' => 'daging',
+            'tags' => ['daging', 'sayuran', 'protein'],
             'prep_time' => '25 Menit',
             'difficulty' => 'Mudah',
             'keyword' => 'Ayam',
@@ -139,6 +143,8 @@ return [
         [
             'title' => 'Sambal Ceri Goreng Terasi Segar',
             'category' => 'Buah & Bumbu',
+            'category_slug' => 'buah',
+            'tags' => ['buah'],
             'prep_time' => '12 Menit',
             'difficulty' => 'Mudah',
             'keyword' => 'Tomat',
@@ -154,6 +160,8 @@ return [
         [
             'title' => 'Frittata Telur Sayuran Oven/Teflon',
             'category' => 'Telur & Campuran',
+            'category_slug' => 'telur',
+            'tags' => ['telur', 'sayuran', 'protein'],
             'prep_time' => '15 Menit',
             'difficulty' => 'Sangat Mudah',
             'keyword' => 'Telur',
@@ -169,6 +177,8 @@ return [
         [
             'title' => 'Ikan Goreng Bumbu Kuning Kemangi',
             'category' => 'Ikan & Seafood',
+            'category_slug' => 'ikan',
+            'tags' => ['ikan', 'protein'],
             'prep_time' => '20 Menit',
             'difficulty' => 'Mudah',
             'keyword' => 'Ikan',
@@ -183,6 +193,8 @@ return [
         [
             'title' => 'Smoothie Bowl Pisang & Buah Segar',
             'category' => 'Buah-buahan',
+            'category_slug' => 'buah',
+            'tags' => ['buah'],
             'prep_time' => '5 Menit',
             'difficulty' => 'Sangat Mudah',
             'keyword' => 'Pisang',
@@ -197,6 +209,8 @@ return [
         [
             'title' => 'Tumis Tahu Tempe Kecap Pedas',
             'category' => 'Protein Nabati',
+            'category_slug' => 'protein',
+            'tags' => ['protein'],
             'prep_time' => '15 Menit',
             'difficulty' => 'Sangat Mudah',
             'keyword' => 'Tahu',
@@ -211,6 +225,8 @@ return [
         [
             'title' => 'Roti Panggang Susu Kayu Manis',
             'category' => 'Sarapan & Roti',
+            'category_slug' => 'sarapan',
+            'tags' => ['sarapan'],
             'prep_time' => '10 Menit',
             'difficulty' => 'Sangat Mudah',
             'keyword' => 'Roti',

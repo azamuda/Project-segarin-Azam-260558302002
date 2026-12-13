@@ -137,13 +137,13 @@ test('admin can toggle user role and delete user', function () {
     $this->actingAs($admin);
 
     // Toggle role to admin
-    $response = $this->post(route('admin.users.toggle-role', $targetUser));
+    $response = $this->patch(route('admin.users.toggle-role', $targetUser));
     $response->assertRedirect();
     $targetUser->refresh();
     expect($targetUser->role)->toBe('admin');
 
     // Toggle role back to user
-    $this->post(route('admin.users.toggle-role', $targetUser));
+    $this->patch(route('admin.users.toggle-role', $targetUser));
     $targetUser->refresh();
     expect($targetUser->role)->toBe('user');
 

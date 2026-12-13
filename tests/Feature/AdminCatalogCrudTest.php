@@ -3,6 +3,7 @@
 use App\Livewire\User\InventoryManager;
 use App\Livewire\User\RecipeSuggestions;
 use App\Models\CuratedRecipe;
+use App\Models\FoodCategory;
 use App\Models\FoodItem;
 use App\Models\StorageTip;
 use App\Models\User;
@@ -249,4 +250,123 @@ test('segarin categories config covers all ten official food item categories inc
 
     expect($configuredNames)->toHaveCount(count(FoodItem::CATEGORIES))
         ->and($configuredNames)->toContain('Lainnya');
+});
+
+test('admin can create, update, and delete food categories synced with inventory manager', function () {
+    $admin = User::factory()->admin()->create();
+    $user = User::factory()->create();
+
+    $this->actingAs($user)
+        ->post(route('admin.categories.store'), ['name' => 'Ilegal'])
+        ->assertForbidden();
+
+    $this->actingAs($admin)
+        ->post(route('admin.categories.store'), [
+            'name' => 'Makanan Beku',
+            'icon' => '🧊',
+            'default_storage' => 'Freezer',
+            'avg_shelf_life' => '3 Bulan',
+            'status' => 'Aktif',
+        ])
+        ->assertRedirect(route('admin.dashboard'));
+
+    $category = FoodCategory::where('name', 'Makanan Beku')->first();
+    expect($category)->not->toBeNull()
+        ->and($category->slug)->toBe('makanan-beku');
+
+    $this->actingAs($user);
+
+    Livewire::test(InventoryManager::class)
+        ->set('name', 'Bakso Sapi Beku')
+        ->set('itemCategory', 'Makanan Beku')
+        ->set('itemStorage', 'Freezer')
+        ->set('quantity', '2')
+        ->set('unit', 'pack')
+        ->set('expiryDate', now()->addDays(30)->toDateString())
+        ->call('saveItem')
+        ->assertHasNoErrors();
+
+    expect(FoodItem::where('user_id', $user->id)->where('category', 'Makanan Beku')->exists())->toBeTrue();
+
+    $this->actingAs($admin)
+        ->patch(route('admin.categories.update', $category), [
+            'name' => 'Makanan Beku & Siap Masak',
+            'icon' => '🧊',
+            'default_storage' => 'Freezer (-18°C)',
+            'avg_shelf_life' => '4 Bulan',
+            'status' => 'Aktif',
+        ])
+        ->assertRedirect(route('admin.dashboard'));
+
+    expect($category->fresh()?->name)->toBe('Makanan Beku & Siap Masak');
+
+    $this->actingAs($admin)
+        ->delete(route('admin.categories.destroy', $category))
+        ->assertRedirect(route('admin.dashboard'));
+
+    expect(FoodCategory::find($category->id))->toBeNull()
+        ->and(FoodCategory::withTrashed()->find($category->id))->not->toBeNull();
+});
+
+test('admin gallery paginates server-side and preserves accurate global tab counts beyond 12 items', function () {
+    $admin = User::factory()->admin()->create();
+    $user = User::factory()->create();
+
+    for ($i = 1; $i <= 10; $i++) {
+        FoodItem::create([
+            'user_id' => $user->id,
+            'name' => "Bahan Aman {$i}",
+            'category' => 'Sayuran',
+            'storage' => 'Kulkas',
+            'quantity' => '1',
+            'unit' => 'pcs',
+            'expiry_date' => now()->addDays(10)->toDateString(),
+            'status' => 'active',
+        ]);
+    }
+
+    for ($i = 1; $i <= 3; $i++) {
+        FoodItem::create([
+            'user_id' => $user->id,
+            'name' => "Bahan Mendesak {$i}",
+            'category' => 'Sayuran',
+            'storage' => 'Kulkas',
+            'quantity' => '1',
+            'unit' => 'pcs',
+            'expiry_date' => now()->addDays(2)->toDateString(),
+            'status' => 'active',
+        ]);
+    }
+
+    for ($i = 1; $i <= 2; $i++) {
+        FoodItem::create([
+            'user_id' => $user->id,
+            'name' => "Bahan Basi {$i}",
+            'category' => 'Sayuran',
+            'storage' => 'Kulkas',
+            'quantity' => '1',
+            'unit' => 'pcs',
+            'expiry_date' => now()->subDays(2)->toDateString(),
+            'status' => 'active',
+        ]);
+    }
+
+    $this->actingAs($admin);
+
+    $response = $this->get(route('admin.dashboard'))
+        ->assertOk()
+        ->assertSee('Semua (15)')
+        ->assertSee('Segera Olah (3)')
+        ->assertSee('Kedaluwarsa (2)')
+        ->assertSee('Aman (10)');
+
+    expect($response->viewData('galleryItems')->count())->toBe(12)
+        ->and($response->viewData('galleryItems')->total())->toBe(15);
+
+    $expiredResponse = $this->get(route('admin.dashboard', ['gallery_status' => 'expired']))
+        ->assertOk()
+        ->assertSee('Bahan Basi 1')
+        ->assertDontSee('Bahan Aman 1');
+
+    expect($expiredResponse->viewData('galleryItems')->total())->toBe(2);
 });

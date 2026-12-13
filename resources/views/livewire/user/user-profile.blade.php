@@ -26,16 +26,16 @@
             <p class="text-xs text-[#6B6A62] font-mono">{{ $user->email }}</p>
             <p class="text-[11px] text-[#8C8A80]">Bergabung sejak {{ $user->created_at->translatedFormat('d F Y') }}</p>
 
-            <div class="grid grid-cols-3 gap-3 pt-3 border-t border-[#EDE5D8] max-w-md mx-auto sm:mx-0">
-                <div class="text-center sm:text-left">
+            <div class="grid grid-cols-3 gap-2 sm:gap-3 pt-3 border-t border-[#EDE5D8] max-w-md mx-auto sm:mx-0">
+                <div class="text-center sm:text-left min-w-0">
                     <span class="block text-base font-bold text-[#2C3026] font-serif">{{ $totalItems }}</span>
                     <span class="text-[10px] text-[#6B6A62]">Stok Tercatat</span>
                 </div>
-                <div class="text-center sm:text-left">
+                <div class="text-center sm:text-left min-w-0">
                     <span class="block text-base font-bold text-[#3A5A40] font-serif">{{ $totalConsumed }}</span>
                     <span class="text-[10px] text-[#6B6A62]">Bahan Diolah</span>
                 </div>
-                <div class="text-center sm:text-left">
+                <div class="text-center sm:text-left min-w-0">
                     <span class="block text-base font-bold text-[#A6443A] font-serif">{{ $totalWasted }}</span>
                     <span class="text-[10px] text-[#6B6A62]">Food Waste</span>
                 </div>

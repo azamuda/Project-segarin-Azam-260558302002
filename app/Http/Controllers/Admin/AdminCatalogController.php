@@ -4,16 +4,79 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\CuratedRecipe;
+use App\Models\FoodCategory;
 use App\Models\StorageTip;
 use App\Services\CatalogService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 class AdminCatalogController extends Controller
 {
+    /**
+     * Simpan kategori bahan makanan baru ke katalog platform.
+     */
+    public function storeCategory(Request $request): RedirectResponse
+    {
+        $payload = $this->validateCategoryPayload($request);
+        $category = FoodCategory::create($payload);
+
+        Log::info('Admin created food category', [
+            'admin_id' => $request->user()?->id,
+            'category_id' => $category->id,
+            'name' => $category->name,
+            'ip' => $request->ip(),
+        ]);
+
+        return redirect()
+            ->route('admin.dashboard')
+            ->with('status', "Kategori \"{$category->name}\" berhasil ditambahkan.");
+    }
+
+    /**
+     * Perbarui kategori bahan makanan yang sudah ada.
+     */
+    public function updateCategory(Request $request, FoodCategory $foodCategory): RedirectResponse
+    {
+        $payload = $this->validateCategoryPayload($request, $foodCategory->id);
+        $foodCategory->update($payload);
+
+        Log::info('Admin updated food category', [
+            'admin_id' => $request->user()?->id,
+            'category_id' => $foodCategory->id,
+            'name' => $foodCategory->name,
+            'ip' => $request->ip(),
+        ]);
+
+        return redirect()
+            ->route('admin.dashboard')
+            ->with('status', "Kategori \"{$foodCategory->name}\" berhasil diperbarui.");
+    }
+
+    /**
+     * Hapus kategori bahan makanan dari katalog aktif (soft delete).
+     */
+    public function destroyCategory(Request $request, FoodCategory $foodCategory): RedirectResponse
+    {
+        $categoryId = $foodCategory->id;
+        $name = $foodCategory->name;
+        $foodCategory->delete();
+
+        Log::info('Admin deleted food category', [
+            'admin_id' => $request->user()?->id,
+            'category_id' => $categoryId,
+            'name' => $name,
+            'ip' => $request->ip(),
+        ]);
+
+        return redirect()
+            ->route('admin.dashboard')
+            ->with('status', "Kategori \"{$name}\" berhasil dihapus.");
+    }
+
     /**
      * Simpan resep kurasi baru ke katalog platform.
      */
@@ -137,6 +200,51 @@ class AdminCatalogController extends Controller
     }
 
     /**
+     * Validasi dan normalisasi payload kategori bahan makanan dari form Admin.
+     *
+     * @return array<string, string>
+     */
+    private function validateCategoryPayload(Request $request, ?int $ignoreId = null): array
+    {
+        $validated = $request->validate([
+            'name' => [
+                'required',
+                'string',
+                'max:80',
+                Rule::unique('food_categories', 'name')->ignore($ignoreId),
+            ],
+            'icon' => ['nullable', 'string', 'max:16'],
+            'default_storage' => ['required', 'string', 'max:120'],
+            'avg_shelf_life' => ['required', 'string', 'max:80'],
+            'status' => ['nullable', 'string', Rule::in(['Aktif', 'Nonaktif'])],
+        ]);
+
+        $name = trim($validated['name']);
+        $baseSlug = Str::slug($name) ?: 'kategori';
+        $slug = $baseSlug;
+        $counter = 2;
+
+        while (FoodCategory::withTrashed()
+            ->where('slug', $slug)
+            ->when($ignoreId !== null, fn ($q) => $q->where('id', '!=', $ignoreId))
+            ->exists()) {
+            $slug = "{$baseSlug}-{$counter}";
+            $counter++;
+        }
+
+        $icon = trim((string) ($validated['icon'] ?? ''));
+
+        return [
+            'name' => $name,
+            'slug' => $slug,
+            'icon' => $icon !== '' ? $icon : '🥬',
+            'default_storage' => trim($validated['default_storage']),
+            'avg_shelf_life' => trim($validated['avg_shelf_life']),
+            'status' => $validated['status'] ?? 'Aktif',
+        ];
+    }
+
+    /**
      * Validasi dan normalisasi payload resep kurasi dari form Admin.
      *
      * @return array<string, mixed>
@@ -146,6 +254,7 @@ class AdminCatalogController extends Controller
         $validated = $request->validate([
             'title' => ['required', 'string', 'max:150'],
             'category' => ['required', 'string', 'max:80'],
+            'category_slug' => ['nullable', 'string', Rule::in(array_keys(CuratedRecipe::CATEGORY_SLUGS))],
             'prep_time' => ['required', 'string', 'max:50'],
             'difficulty' => ['required', 'string', Rule::in(CuratedRecipe::DIFFICULTIES)],
             'keyword' => ['nullable', 'string', 'max:80'],
@@ -169,10 +278,15 @@ class AdminCatalogController extends Controller
         }
 
         $keyword = trim((string) ($validated['keyword'] ?? ''));
+        $category = trim($validated['category']);
+        $slug = trim((string) ($validated['category_slug'] ?? ''));
+        $resolvedSlug = $slug !== '' ? $slug : CuratedRecipe::inferCategorySlug($category);
 
         return [
             'title' => trim($validated['title']),
-            'category' => trim($validated['category']),
+            'category' => $category,
+            'category_slug' => $resolvedSlug,
+            'tags' => CuratedRecipe::inferTags($category, $ingredients, $resolvedSlug),
             'prep_time' => trim($validated['prep_time']),
             'difficulty' => $validated['difficulty'],
             'keyword' => $keyword !== '' ? $keyword : $ingredients[0],

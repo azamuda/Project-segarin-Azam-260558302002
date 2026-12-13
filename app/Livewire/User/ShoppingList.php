@@ -5,6 +5,7 @@ namespace App\Livewire\User;
 use App\Livewire\Concerns\SyncsAppShell;
 use App\Models\FoodItem;
 use App\Models\ShoppingItem;
+use App\Services\CatalogService;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
@@ -35,10 +36,15 @@ class ShoppingList extends Component
 
     public function addItem(): void
     {
+        $allowedCategories = array_values(array_unique(array_merge(
+            app(CatalogService::class)->getCategoryNames(),
+            FoodItem::CATEGORIES
+        )));
+
         $this->validate([
             'name' => ['required', 'string', 'max:100'],
             'quantity' => ['required', 'string', 'max:50'],
-            'category' => ['required', 'string', Rule::in(FoodItem::CATEGORIES)],
+            'category' => ['required', 'string', Rule::in($allowedCategories)],
         ]);
 
         ShoppingItem::create([
@@ -66,7 +72,12 @@ class ShoppingList extends Component
         $this->resetValidation();
         $this->editingId = $item->id;
         $this->editName = $item->name;
-        $this->editCategory = FoodItem::normalizeCategory($item->category);
+        $allowedCategories = app(CatalogService::class)->getCategoryNames();
+        $trimmed = trim($item->category);
+
+        $this->editCategory = in_array($trimmed, $allowedCategories, true)
+            ? $trimmed
+            : FoodItem::normalizeCategory($trimmed);
         $this->editQuantity = $item->quantity;
     }
 
@@ -82,10 +93,15 @@ class ShoppingList extends Component
             return;
         }
 
+        $allowedCategories = array_values(array_unique(array_merge(
+            app(CatalogService::class)->getCategoryNames(),
+            FoodItem::CATEGORIES
+        )));
+
         $this->validate([
             'editName' => ['required', 'string', 'max:100'],
             'editQuantity' => ['required', 'string', 'max:50'],
-            'editCategory' => ['required', 'string', Rule::in(FoodItem::CATEGORIES)],
+            'editCategory' => ['required', 'string', Rule::in($allowedCategories)],
         ]);
 
         $item = ShoppingItem::where('user_id', auth()->id())->find($this->editingId);
@@ -203,10 +219,18 @@ class ShoppingList extends Component
     {
         $trimmed = trim($raw);
         if (preg_match('/^([0-9]+(?:[.,][0-9]+)?)\s*(.+)$/', $trimmed, $matches)) {
-            return [trim($matches[1]), trim($matches[2])];
+            $qty = str_replace(',', '.', trim($matches[1]));
+
+            return [(float) $qty > 0 ? $qty : '1', trim($matches[2])];
         }
 
-        return [$trimmed !== '' ? $trimmed : '1', 'pcs'];
+        if (preg_match('/^([0-9]+(?:[.,][0-9]+)?)$/', $trimmed, $matches)) {
+            $qty = str_replace(',', '.', trim($matches[1]));
+
+            return [(float) $qty > 0 ? $qty : '1', 'pcs'];
+        }
+
+        return ['1', $trimmed !== '' ? $trimmed : 'pcs'];
     }
 
     public function clearPurchased(): void
@@ -224,6 +248,7 @@ class ShoppingList extends Component
         $items = ShoppingItem::where('user_id', auth()->id())
             ->orderBy('is_purchased', 'asc')
             ->orderBy('created_at', 'desc')
+            ->limit(200)
             ->get();
 
         $pending = $items->where('is_purchased', false);
@@ -232,7 +257,7 @@ class ShoppingList extends Component
         return view('livewire.user.shopping-list', [
             'pending' => $pending,
             'completed' => $completed,
-            'categories' => FoodItem::CATEGORIES,
+            'categories' => app(CatalogService::class)->getCategoryNames(),
         ]);
     }
 }

@@ -3,11 +3,37 @@
 namespace App\Services;
 
 use App\Models\CuratedRecipe;
+use App\Models\FoodCategory;
+use App\Models\FoodItem;
 use App\Models\StorageTip;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
 
 class CatalogService
 {
+    /**
+     * Pastikan katalog kategori bahan makanan bawaan terisi ke database secara idempoten.
+     */
+    public function ensureDefaultCategoriesSeeded(): void
+    {
+        if (! Schema::hasTable('food_categories') || FoodCategory::withTrashed()->exists()) {
+            return;
+        }
+
+        foreach (config('segarin.categories', []) as $category) {
+            $name = (string) ($category['name'] ?? 'Lainnya');
+
+            FoodCategory::create([
+                'name' => $name,
+                'slug' => (string) ($category['slug'] ?? Str::slug($name)),
+                'icon' => (string) ($category['icon'] ?? '🥬'),
+                'default_storage' => (string) ($category['default_storage'] ?? 'Kulkas'),
+                'avg_shelf_life' => (string) ($category['avg_shelf_life'] ?? '7 Hari'),
+                'status' => (string) ($category['status'] ?? 'Aktif'),
+            ]);
+        }
+    }
+
     /**
      * Pastikan katalog resep bawaan terisi ke database secara idempoten (tidak mengisi ulang jika semua pernah dihapus).
      */
@@ -19,10 +45,17 @@ class CatalogService
 
         foreach (config('segarin.recipes', []) as $recipe) {
             $ingredients = array_values(array_map('strval', (array) ($recipe['matched_ingredients'] ?? [])));
+            $category = (string) ($recipe['category'] ?? 'Lainnya');
+            $slug = (string) ($recipe['category_slug'] ?? CuratedRecipe::inferCategorySlug($category));
+            $tags = is_array($recipe['tags'] ?? null) && $recipe['tags'] !== []
+                ? array_values(array_map('strval', $recipe['tags']))
+                : CuratedRecipe::inferTags($category, $ingredients, $slug);
 
             CuratedRecipe::create([
                 'title' => (string) ($recipe['title'] ?? 'Resep SegarIn'),
-                'category' => (string) ($recipe['category'] ?? 'Lainnya'),
+                'category' => $category,
+                'category_slug' => $slug,
+                'tags' => $tags,
                 'prep_time' => (string) ($recipe['prep_time'] ?? '15 Menit'),
                 'difficulty' => (string) ($recipe['difficulty'] ?? 'Mudah'),
                 'keyword' => (string) ($recipe['keyword'] ?? ($ingredients[0] ?? 'Bahan Dapur')),
@@ -58,6 +91,43 @@ class CatalogService
                 'temp' => (string) ($tip['temp'] ?? 'Suhu Ruang'),
             ]);
         }
+    }
+
+    /**
+     * Ambil seluruh kategori bahan makanan aktif dari database (atau fallback config jika tabel belum ada).
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public function getCategories(): array
+    {
+        if (! Schema::hasTable('food_categories')) {
+            return config('segarin.categories', []);
+        }
+
+        $this->ensureDefaultCategoriesSeeded();
+
+        return FoodCategory::query()
+            ->orderBy('id')
+            ->get()
+            ->map(fn (FoodCategory $category): array => $category->toCatalogArray())
+            ->all();
+    }
+
+    /**
+     * Ambil daftar nama kategori aktif untuk dropdown dan validasi User & Admin.
+     *
+     * @return array<int, string>
+     */
+    public function getCategoryNames(): array
+    {
+        $names = collect($this->getCategories())
+            ->where('status', 'Aktif')
+            ->pluck('name')
+            ->filter(fn (mixed $name): bool => is_string($name) && trim($name) !== '')
+            ->values()
+            ->all();
+
+        return $names !== [] ? $names : FoodItem::CATEGORIES;
     }
 
     /**

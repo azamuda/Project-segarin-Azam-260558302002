@@ -50,6 +50,8 @@ class RecipeSuggestions extends Component
     {
         $activeItems = FoodItem::where('user_id', auth()->id())
             ->active()
+            ->orderBy('expiry_date', 'asc')
+            ->limit(100)
             ->get();
 
         $this->smartPlan = $aiService->generateLocalPlan($activeItems);
@@ -73,6 +75,8 @@ class RecipeSuggestions extends Component
 
         $activeItems = FoodItem::where('user_id', auth()->id())
             ->active()
+            ->orderBy('expiry_date', 'asc')
+            ->limit(100)
             ->get();
 
         $this->smartPlan = $aiService->generateMealPlan($activeItems, trim($this->preference));
@@ -222,6 +226,8 @@ class RecipeSuggestions extends Component
         if (count($deductedNames) > 0) {
             $activeItems = FoodItem::where('user_id', $userId)
                 ->active()
+                ->orderBy('expiry_date', 'asc')
+                ->limit(100)
                 ->get();
             $this->smartPlan = app(KitchenAiService::class)->generateLocalPlan($activeItems, trim($this->preference));
             $this->syncAppShell();
@@ -238,6 +244,8 @@ class RecipeSuggestions extends Component
         $userId = auth()->id();
         $activeItems = FoodItem::where('user_id', $userId)
             ->active()
+            ->orderBy('expiry_date', 'asc')
+            ->limit(100)
             ->get();
 
         $usableItems = $activeItems->filter(fn (FoodItem $item): bool => $item->days_remaining >= 0);
@@ -269,23 +277,20 @@ class RecipeSuggestions extends Component
         });
 
         if ($this->selectedCategory !== 'all') {
-            $selected = strtolower($this->selectedCategory);
+            $selected = strtolower(trim($this->selectedCategory));
+            if ($selected === 'sayur') {
+                $selected = 'sayuran';
+            }
+
             $enrichedRecipes = $enrichedRecipes->filter(function (array $recipe) use ($selected): bool {
-                $categoryLower = strtolower($recipe['category']);
+                $slug = strtolower((string) ($recipe['category_slug'] ?? ''));
+                $tags = array_map('strtolower', (array) ($recipe['tags'] ?? []));
 
-                if ($selected === 'protein') {
-                    foreach (['telur', 'daging', 'ikan', 'tahu', 'tempe', 'protein'] as $token) {
-                        if (str_contains($categoryLower, $token)) {
-                            return true;
-                        }
-                    }
-
-                    return false;
+                if ($slug === $selected || in_array($selected, $tags, true)) {
+                    return true;
                 }
 
-                if ($selected === 'sarapan') {
-                    return str_contains($categoryLower, 'sarapan') || str_contains($categoryLower, 'roti');
-                }
+                $categoryLower = strtolower((string) ($recipe['category'] ?? ''));
 
                 return str_contains($categoryLower, $selected);
             });

@@ -226,8 +226,35 @@ test('login resets password after failed attempt and restricts demo quick fill t
         ->assertHasErrors(['email'])
         ->assertSet('password', '');
 
+    $this->app->detectEnvironment(fn (): string => 'local');
+
     Livewire::test(Login::class)
         ->call('fillDemo', 'arbitrary@attacker.com', 'Super Admin')
+        ->assertForbidden();
+});
+
+test('demo quick fill is available in staging and strictly blocked in production', function () {
+    $this->app->detectEnvironment(fn (): string => 'staging');
+
+    $this->get(route('login'))
+        ->assertOk()
+        ->assertSee('Akses Uji Coba Cepat')
+        ->assertSee('demo@segarin.id');
+
+    Livewire::test(Login::class)
+        ->call('fillDemo', 'demo@segarin.id', 'Akun Keluarga')
+        ->assertSet('email', 'demo@segarin.id')
+        ->assertSet('password', 'password123');
+
+    $this->app->detectEnvironment(fn (): string => 'production');
+
+    $this->get(route('login'))
+        ->assertOk()
+        ->assertDontSee('Akses Uji Coba Cepat')
+        ->assertDontSee('demo@segarin.id');
+
+    Livewire::test(Login::class)
+        ->call('fillDemo', 'demo@segarin.id', 'Akun Keluarga')
         ->assertForbidden();
 });
 

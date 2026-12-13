@@ -5,6 +5,7 @@ namespace App\Livewire\User;
 use App\Livewire\Concerns\SyncsAppShell;
 use App\Models\FoodItem;
 use App\Models\ShoppingItem;
+use App\Services\CatalogService;
 use App\Services\FoodInventoryService;
 use App\Services\FoodPhotoStorageService;
 use Carbon\Carbon;
@@ -174,12 +175,18 @@ class InventoryManager extends Component
         $this->name = $item->name;
         $this->existingPhotoPath = $item->photo_path;
         $this->photo = null;
-        $normalizedCategory = FoodItem::normalizeCategory($item->category);
+        $allowedCategories = app(CatalogService::class)->getCategoryNames();
+        $trimmedCategory = trim($item->category);
 
-        $this->itemCategory = $normalizedCategory;
+        if (in_array($trimmedCategory, $allowedCategories, true)) {
+            $this->itemCategory = $trimmedCategory;
+        } else {
+            $this->itemCategory = FoodItem::normalizeCategory($trimmedCategory);
+        }
+
         $this->itemStorage = in_array($item->storage, FoodItem::STORAGE_LOCATIONS, true)
             ? $item->storage
-            : FoodItem::defaultStorageForCategory($normalizedCategory);
+            : FoodItem::defaultStorageForCategory($this->itemCategory);
         $this->quantity = (string) $item->quantity;
         $this->unit = $item->unit;
         $this->purchasePrice = (float) ($item->purchase_price ?? 0);
@@ -191,12 +198,18 @@ class InventoryManager extends Component
 
     public function saveItem(FoodPhotoStorageService $photoStorage): void
     {
+        $this->quantity = str_replace(',', '.', trim((string) $this->quantity));
+        $allowedCategories = array_values(array_unique(array_merge(
+            app(CatalogService::class)->getCategoryNames(),
+            FoodItem::CATEGORIES
+        )));
+
         $this->validate([
             'name' => ['required', 'string', 'max:100'],
             'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
-            'itemCategory' => ['required', 'string', Rule::in(FoodItem::CATEGORIES)],
+            'itemCategory' => ['required', 'string', Rule::in($allowedCategories)],
             'itemStorage' => ['required', 'string', Rule::in(FoodItem::STORAGE_LOCATIONS)],
-            'quantity' => ['required', 'string', 'max:20'],
+            'quantity' => ['required', 'numeric', 'gt:0', 'max:99999999.99'],
             'unit' => ['required', 'string', 'max:20'],
             'purchasePrice' => ['nullable', 'numeric', 'min:0'],
             'purchaseDate' => ['nullable', 'date'],
@@ -213,9 +226,14 @@ class InventoryManager extends Component
             return;
         }
 
+        $trimmedCategory = trim($this->itemCategory);
+        $resolvedCategory = in_array($trimmedCategory, $allowedCategories, true)
+            ? $trimmedCategory
+            : FoodItem::normalizeCategory($trimmedCategory);
+
         $data = [
             'name' => $this->name,
-            'category' => FoodItem::normalizeCategory($this->itemCategory),
+            'category' => $resolvedCategory,
             'storage' => $this->itemStorage,
             'quantity' => $this->quantity,
             'unit' => $this->unit,
@@ -446,7 +464,7 @@ class InventoryManager extends Component
 
         $items = $query->paginate(9);
 
-        $categories = FoodItem::CATEGORIES;
+        $categories = app(CatalogService::class)->getCategoryNames();
         $storageLocations = FoodItem::STORAGE_LOCATIONS;
 
         $hasActiveFilters = $this->search !== ''

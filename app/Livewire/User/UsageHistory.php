@@ -5,6 +5,7 @@ namespace App\Livewire\User;
 use App\Livewire\Concerns\SyncsAppShell;
 use App\Models\FoodItem;
 use App\Models\FoodUsage;
+use App\Services\CatalogService;
 use App\Services\FoodInventoryService;
 use Carbon\Carbon;
 use Livewire\Attributes\Layout;
@@ -98,10 +99,12 @@ class UsageHistory extends Component
 
     public function saveUsage(FoodInventoryService $inventoryService): void
     {
+        $this->quantity = str_replace(',', '.', trim((string) $this->quantity));
+
         $this->validate([
             'itemName' => ['required', 'string', 'max:100'],
             'category' => ['required', 'string', 'max:100'],
-            'quantity' => ['required', 'string', 'max:20'],
+            'quantity' => ['required', 'numeric', 'gt:0', 'max:99999999.99'],
             'unit' => ['required', 'string', 'max:20'],
             'type' => ['required', 'in:consumed,wasted'],
             'reason' => ['nullable', 'string', 'max:255'],
@@ -181,7 +184,16 @@ class UsageHistory extends Component
         $activeInventory = FoodItem::where('user_id', $userId)
             ->active()
             ->orderBy('expiry_date', 'asc')
+            ->limit(100)
             ->get();
+
+        $usableInventory = $activeInventory
+            ->filter(fn (FoodItem $item): bool => $item->days_remaining >= 0)
+            ->values();
+
+        $expiredInventory = $activeInventory
+            ->filter(fn (FoodItem $item): bool => $item->days_remaining < 0)
+            ->values();
 
         return view('livewire.user.usage-history', [
             'usages' => $usages,
@@ -189,7 +201,9 @@ class UsageHistory extends Component
             'totalWasted' => $totalWasted,
             'totalLoss' => $totalLoss,
             'activeInventory' => $activeInventory,
-            'categories' => FoodItem::CATEGORIES,
+            'usableInventory' => $usableInventory,
+            'expiredInventory' => $expiredInventory,
+            'categories' => app(CatalogService::class)->getCategoryNames(),
         ]);
     }
 }

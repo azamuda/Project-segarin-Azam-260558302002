@@ -116,14 +116,14 @@
                         <button wire:click="addToShoppingList({{ $item->id }})"
                                 aria-label="Tambah {{ $item->name }} ke Daftar Belanja"
                                 title="Tambah ke Daftar Belanja"
-                                class="p-2.5 min-w-[40px] min-h-[40px] inline-flex items-center justify-center rounded-full text-[#6B6A62] hover:text-[#9C6B21] hover:bg-[#F8EFE0] transition-colors">
+                                class="p-2.5 min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-full text-[#6B6A62] hover:text-[#9C6B21] hover:bg-[#F8EFE0] transition-colors">
                             🛒
                         </button>
 
                         <button wire:click="openEditModal({{ $item->id }})"
                                 aria-label="Edit {{ $item->name }}"
                                 title="Edit"
-                                class="p-2.5 min-w-[40px] min-h-[40px] inline-flex items-center justify-center rounded-full text-[#6B6A62] hover:text-[#556343] hover:bg-[#E6EFE6] transition-colors">
+                                class="p-2.5 min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-full text-[#6B6A62] hover:text-[#556343] hover:bg-[#E6EFE6] transition-colors">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
                         </button>
 
@@ -131,7 +131,7 @@
                                 wire:confirm="Yakin ingin menghapus bahan ini dari inventaris?"
                                 aria-label="Hapus permanen {{ $item->name }}"
                                 title="Hapus Permanen"
-                                class="p-2.5 min-w-[40px] min-h-[40px] inline-flex items-center justify-center rounded-full text-[#8C8A80] hover:text-[#A6443A] hover:bg-[#F7E6E4] transition-colors">
+                                class="p-2.5 min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-full text-[#8C8A80] hover:text-[#A6443A] hover:bg-[#F7E6E4] transition-colors">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
                         </button>
                     </div>
@@ -255,8 +255,8 @@
                         <label for="inv-quantity" class="block text-xs font-semibold uppercase tracking-wider text-[#6B6A62] mb-1.5">
                             Jumlah <span class="text-[#A6443A]">*</span>
                         </label>
-                        <input id="inv-quantity" type="text" wire:model="quantity" placeholder="Misal: 500, 2, 1"
-                               class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-[#F7F3EB] border border-[#DDD4C6] text-[#2C3026] outline-none focus:border-[#556343]" />
+                        <input id="inv-quantity" type="number" step="any" min="0.01" wire:model="quantity" placeholder="Misal: 500, 2, 1.5"
+                               class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-[#F7F3EB] border border-[#DDD4C6] text-[#2C3026] outline-none font-mono focus:border-[#556343]" />
                         @error('quantity') <span class="text-[11px] text-[#A6443A] mt-1 block">{{ $message }}</span> @enderror
                     </div>
                     <div>

@@ -29,7 +29,7 @@ class Login extends Component
      */
     public function fillDemo(string $email, string $roleLabel): void
     {
-        abort_unless(app()->environment(['local', 'testing']), 403);
+        abort_unless(app()->environment(['local', 'staging']), 403);
 
         $allowedDemos = [
             'demo@segarin.id' => 'Akun Keluarga',

@@ -177,7 +177,7 @@
                                         wire:confirm="Hapus baris catatan riwayat ini?"
                                         aria-label="Hapus catatan {{ $row->item_name }}"
                                         title="Hapus baris catatan"
-                                        class="p-2 min-w-[36px] min-h-[36px] inline-flex items-center justify-center text-[#8C8A80] hover:text-[#A6443A] hover:bg-[#F7E6E4] rounded-full transition-colors">
+                                        class="p-2 min-w-[44px] min-h-[44px] inline-flex items-center justify-center text-[#8C8A80] hover:text-[#A6443A] hover:bg-[#F7E6E4] rounded-full transition-colors">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
                                     </svg>
@@ -218,16 +218,23 @@
                     </label>
                     <select id="usage-food-item" wire:model.live="selectedFoodItemId" class="w-full text-xs rounded-xl bg-[#F7F3EB] border border-[#DDD4C6] px-3 py-2.5 text-[#2C3026] outline-none focus:border-[#556343]">
                         <option value="">-- Input Bebas atau Pilih dari Inventaris --</option>
-                        @foreach($activeInventory as $act)
-                            @php
-                                $statusPrefix = match ($act->condition_status) {
-                                    'expired' => '[KEDALUWARSA]',
-                                    'expiring_soon' => '[SEGERA OLAH]',
-                                    default => '[AMAN]',
-                                };
-                            @endphp
-                            <option value="{{ $act->id }}">{{ $statusPrefix }} {{ $act->name }} (Sisa: {{ $act->quantity }} {{ $act->unit }})</option>
-                        @endforeach
+                        @if($usableInventory->isNotEmpty())
+                            <optgroup label="Bahan Layak Olah (Aman &amp; Segera Olah)">
+                                @foreach($usableInventory as $act)
+                                    @php
+                                        $statusPrefix = $act->condition_status === 'expiring_soon' ? '[SEGERA OLAH]' : '[AMAN]';
+                                    @endphp
+                                    <option value="{{ $act->id }}">{{ $statusPrefix }} {{ $act->name }} (Sisa: {{ $act->quantity }} {{ $act->unit }})</option>
+                                @endforeach
+                            </optgroup>
+                        @endif
+                        @if($expiredInventory->isNotEmpty())
+                            <optgroup label="Sudah Kedaluwarsa (Catat sebagai Food Waste)">
+                                @foreach($expiredInventory as $act)
+                                    <option value="{{ $act->id }}">[KEDALUWARSA] {{ $act->name }} (Sisa: {{ $act->quantity }} {{ $act->unit }})</option>
+                                @endforeach
+                            </optgroup>
+                        @endif
                     </select>
                 </div>
 
@@ -254,7 +261,7 @@
                         <label for="usage-quantity" class="block text-xs font-semibold text-[#2C3026] mb-1.5">
                             Jumlah <span class="text-[#A6443A]">*</span>
                         </label>
-                        <input id="usage-quantity" type="text" wire:model="quantity" class="w-full text-xs rounded-xl bg-[#F7F3EB] border border-[#DDD4C6] px-3 py-2.5 text-[#2C3026] outline-none focus:border-[#556343]" placeholder="1">
+                        <input id="usage-quantity" type="number" step="any" min="0.01" wire:model="quantity" class="w-full text-xs rounded-xl bg-[#F7F3EB] border border-[#DDD4C6] px-3 py-2.5 text-[#2C3026] font-mono outline-none focus:border-[#556343]" placeholder="1">
                         @error('quantity') <span class="text-[10px] text-[#A6443A] mt-1 block">{{ $message }}</span> @enderror
                     </div>
                     <div>

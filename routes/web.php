@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\AdminCatalogController;
 use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Http\Controllers\Auth\LogoutController;
+use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\FoodWasteReportController;
 use App\Livewire\Auth\ForgotPassword;
 use App\Livewire\Auth\Login;
@@ -33,7 +34,9 @@ Route::middleware('guest')->group(function () {
     Route::get('/login', Login::class)->name('login');
     Route::get('/register', Register::class)->name('register');
     Route::get('/forgot-password', ForgotPassword::class)->name('password.request');
+    Route::post('/forgot-password', [PasswordResetController::class, 'sendResetLink'])->name('password.email');
     Route::get('/reset-password/{token}', ResetPassword::class)->name('password.reset');
+    Route::post('/reset-password', [PasswordResetController::class, 'reset'])->name('password.update');
 });
 
 /**
@@ -65,12 +68,20 @@ Route::middleware('auth')->group(function () {
         Route::get('/reports/usage/export', [FoodWasteReportController::class, 'exportAdmin'])
             ->middleware('throttle:20,1')
             ->name('reports.usage.csv');
-        Route::match(['post', 'patch'], '/users/{user}/toggle-role', [AdminDashboardController::class, 'toggleUserRole'])
+        Route::patch('/users/{user}/role', [AdminDashboardController::class, 'toggleUserRole'])
             ->whereNumber('user')
             ->name('users.toggle-role');
         Route::delete('/users/{user}', [AdminDashboardController::class, 'destroyUser'])
             ->whereNumber('user')
             ->name('users.destroy');
+
+        Route::post('/categories', [AdminCatalogController::class, 'storeCategory'])->name('categories.store');
+        Route::patch('/categories/{foodCategory}', [AdminCatalogController::class, 'updateCategory'])
+            ->whereNumber('foodCategory')
+            ->name('categories.update');
+        Route::delete('/categories/{foodCategory}', [AdminCatalogController::class, 'destroyCategory'])
+            ->whereNumber('foodCategory')
+            ->name('categories.destroy');
 
         Route::post('/recipes', [AdminCatalogController::class, 'storeRecipe'])->name('recipes.store');
         Route::patch('/recipes/{curatedRecipe}', [AdminCatalogController::class, 'updateRecipe'])

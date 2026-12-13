@@ -103,11 +103,12 @@
                     <div wire:key="shop-pending-{{ $item->id }}"
                          class="p-4 rounded-2xl bg-[#FCFBF7] border border-[#E5DDD0] shadow-xs hover:border-[#556343]/40 transition-all flex items-center justify-between gap-3 group">
 
-                        <div class="flex items-center gap-3 min-w-0">
+                        <div class="flex items-center gap-2 min-w-0">
                             <button wire:click="toggleItem({{ $item->id }})"
                                     aria-label="Tandai {{ $item->name }} sudah dibeli"
                                     title="Tandai sudah dibeli"
-                                    class="w-6 h-6 rounded-lg border-2 border-[#DDD4C6] group-hover:border-[#556343] flex items-center justify-center transition-colors shrink-0 bg-[#F7F3EB]">
+                                    class="min-w-[44px] min-h-[44px] -ml-2 inline-flex items-center justify-center rounded-full shrink-0 hover:bg-[#E6EFE6]/60 transition-colors">
+                                <span class="w-6 h-6 rounded-lg border-2 border-[#DDD4C6] group-hover:border-[#556343] flex items-center justify-center transition-colors bg-[#F7F3EB]"></span>
                             </button>
                             <div class="min-w-0">
                                 <h3 class="font-bold text-sm text-[#2C3026] truncate">{{ $item->name }}</h3>
@@ -119,14 +120,14 @@
                             <button wire:click="startEdit({{ $item->id }})"
                                     aria-label="Ubah {{ $item->name }}"
                                     title="Ubah item"
-                                    class="p-2.5 min-w-[40px] min-h-[40px] inline-flex items-center justify-center rounded-full text-[#6B6A62] hover:text-[#556343] hover:bg-[#E6EFE6] transition-colors">
+                                    class="p-2.5 min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-full text-[#6B6A62] hover:text-[#556343] hover:bg-[#E6EFE6] transition-colors">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
                             </button>
 
                             <button wire:click="deleteItem({{ $item->id }})"
                                     aria-label="Hapus {{ $item->name }}"
                                     title="Hapus"
-                                    class="p-2.5 min-w-[40px] min-h-[40px] inline-flex items-center justify-center rounded-full text-[#8C8A80] hover:text-[#A6443A] hover:bg-[#F7E6E4] transition-colors">
+                                    class="p-2.5 min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-full text-[#8C8A80] hover:text-[#A6443A] hover:bg-[#F7E6E4] transition-colors">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                             </button>
                         </div>
@@ -157,11 +158,13 @@
                     <div wire:key="shop-completed-{{ $item->id }}"
                          class="p-4 rounded-2xl bg-[#EFE8DC]/70 border border-[#E2D9C8] transition-all flex items-center justify-between gap-3">
 
-                        <div class="flex items-center gap-3 min-w-0">
+                        <div class="flex items-center gap-2 min-w-0">
                             <button wire:click="toggleItem({{ $item->id }})"
                                     aria-label="Batalkan status beli {{ $item->name }}"
-                                    class="w-6 h-6 rounded-lg bg-[#3A5A40] border border-[#3A5A40] flex items-center justify-center shrink-0 text-[#FCFBF7] shadow-xs">
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                                    class="min-w-[44px] min-h-[44px] -ml-2 inline-flex items-center justify-center rounded-full shrink-0 hover:bg-[#E6EFE6]/60 transition-colors">
+                                <span class="w-6 h-6 rounded-lg bg-[#3A5A40] border border-[#3A5A40] flex items-center justify-center text-[#FCFBF7] shadow-xs">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                                </span>
                             </button>
                             <div class="min-w-0">
                                 <h3 class="font-medium text-sm text-[#6B6A62] line-through truncate">{{ $item->name }}</h3>
@@ -180,7 +183,7 @@
                             <button wire:click="deleteItem({{ $item->id }})"
                                     aria-label="Hapus {{ $item->name }}"
                                     title="Hapus"
-                                    class="p-2.5 min-w-[40px] min-h-[40px] inline-flex items-center justify-center rounded-full text-[#8C8A80] hover:text-[#A6443A] hover:bg-[#F7E6E4] transition-colors">
+                                    class="p-2.5 min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-full text-[#8C8A80] hover:text-[#A6443A] hover:bg-[#F7E6E4] transition-colors">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                             </button>
                         </div>

@@ -116,3 +116,19 @@ test('artisan command segarin:make-admin safely promotes user to admin', functio
     expect($user->role)->toBe('admin')
         ->and($user->isAdmin())->toBeTrue();
 });
+
+test('admin user role endpoint enforces patch method and numeric route constraint', function () {
+    $admin = User::factory()->admin()->create();
+    $target = User::factory()->create(['role' => 'user']);
+
+    $this->actingAs($admin);
+
+    $this->post("/admin/users/{$target->id}/role")->assertMethodNotAllowed();
+    $this->patch('/admin/users/abc/role')->assertNotFound();
+    $this->delete('/admin/users/abc')->assertNotFound();
+
+    $this->patch(route('admin.users.toggle-role', $target))
+        ->assertRedirect();
+
+    expect($target->fresh()?->role)->toBe('admin');
+});

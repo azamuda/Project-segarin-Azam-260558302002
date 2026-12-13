@@ -43,7 +43,7 @@
                         @click="show = ! show"
                         :class="show ? 'text-[#556343]' : 'text-[#6B6A62]'"
                         aria-label="Tampilkan atau sembunyikan kata sandi"
-                        class="absolute inset-y-0 right-0 flex items-center px-3.5 hover:text-[#2C3026]">
+                        class="absolute inset-y-0 right-0 flex min-w-[44px] items-center justify-center px-3 hover:text-[#2C3026]">
                     <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" />
                         <circle cx="12" cy="12" r="3" />
@@ -78,7 +78,7 @@
         </button>
     </form>
 
-    @if(app()->environment(['local', 'testing']))
+    @if(app()->environment(['local', 'staging']))
         {{-- Demo Quick-Fill --}}
         <div class="mt-6 border-t border-[#EFE8DC] pt-5">
             <p class="mb-2.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#6B6A62]">

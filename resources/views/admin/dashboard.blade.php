@@ -45,8 +45,8 @@
             </a>
             <button type="button" @click="sidebarOpen = false"
                     aria-label="Tutup menu navigasi admin"
-                    class="lg:hidden p-1.5 text-[#6B6A62] hover:text-[#2C3026] rounded-xl hover:bg-[#E2D9C8]/50 transition-colors">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    class="lg:hidden min-w-[44px] min-h-[44px] inline-flex items-center justify-center text-[#6B6A62] hover:text-[#2C3026] rounded-xl hover:bg-[#E2D9C8]/50 transition-colors">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
                 </svg>
             </button>
@@ -144,8 +144,8 @@
                 <form method="POST" action="{{ route('logout') }}" class="shrink-0">
                     @csrf
                     <button type="submit" title="Keluar" aria-label="Keluar dari akun admin"
-                            class="p-2 text-[#6B6A62] hover:text-[#A6443A] rounded-full hover:bg-[#F7E6E4] transition-colors">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            class="min-w-[44px] min-h-[44px] inline-flex items-center justify-center text-[#6B6A62] hover:text-[#A6443A] rounded-full hover:bg-[#F7E6E4] transition-colors">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
                         </svg>
                     </button>
@@ -163,8 +163,8 @@
                 <div class="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
                     <button type="button" @click="sidebarOpen = true"
                             aria-label="Buka menu navigasi admin"
-                            class="lg:hidden shrink-0 p-2 rounded-xl text-[#6B6A62] hover:bg-[#EFE8DC] transition-colors">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            class="lg:hidden shrink-0 min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-xl text-[#6B6A62] hover:bg-[#EFE8DC] transition-colors">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
                         </svg>
                     </button>
@@ -344,14 +344,14 @@
             {{-- ── 3. Dua Kolom: Pantauan Inventaris & Kurasi Resep/Tips ───── --}}
             <div id="galeri-dapur" class="grid grid-cols-1 lg:grid-cols-3 gap-6">
 
-                {{-- Kolom Kiri: Galeri Pantauan Inventaris Dapur --}}
-                <div class="lg:col-span-2 space-y-4" x-data="{ galleryFilter: 'all' }">
+                {{-- Kolom Kiri: Galeri Pantauan Inventaris Dapur (Filter & Paginasi Server-Side) --}}
+                <div class="lg:col-span-2 space-y-4">
                     <div class="p-6 rounded-3xl bg-[#FCFBF7] border border-[#E5DDD0] shadow-card">
                         
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-5 border-b border-[#EDE5D8]">
                             <div class="flex items-center gap-3">
                                 <div class="w-10 h-10 rounded-full bg-[#EFE8DC] text-[#556343] flex items-center justify-center">
-                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
                                     </svg>
                                 </div>
@@ -362,88 +362,45 @@
                             </div>
 
                             <div class="flex flex-wrap items-center gap-1 p-1 rounded-full bg-[#EFE8DC] border border-[#E2D9C8] self-start sm:self-auto text-xs font-semibold">
-                                <button type="button" @click="galleryFilter = 'all'"
-                                        :class="galleryFilter === 'all' ? 'bg-[#556343] text-[#FCFBF7] shadow-xs' : 'text-[#6B6A62] hover:text-[#2C3026]'"
-                                        class="px-3 py-1.5 rounded-full transition-all">
-                                    Semua ({{ $galleryCounts['all'] }})
-                                </button>
-                                <button type="button" @click="galleryFilter = 'expiring_soon'"
-                                        :class="galleryFilter === 'expiring_soon' ? 'bg-[#556343] text-[#FCFBF7] shadow-xs' : 'text-[#6B6A62] hover:text-[#2C3026]'"
-                                        class="px-2.5 py-1.5 rounded-full transition-all">
-                                    Segera Olah ({{ $galleryCounts['expiring_soon'] }})
-                                </button>
-                                <button type="button" @click="galleryFilter = 'expired'"
-                                        :class="galleryFilter === 'expired' ? 'bg-[#556343] text-[#FCFBF7] shadow-xs' : 'text-[#6B6A62] hover:text-[#2C3026]'"
-                                        class="px-2.5 py-1.5 rounded-full transition-all">
-                                    Kedaluwarsa ({{ $galleryCounts['expired'] }})
-                                </button>
-                                <button type="button" @click="galleryFilter = 'safe'"
-                                        :class="galleryFilter === 'safe' ? 'bg-[#556343] text-[#FCFBF7] shadow-xs' : 'text-[#6B6A62] hover:text-[#2C3026]'"
-                                        class="px-2.5 py-1.5 rounded-full transition-all">
-                                    Aman ({{ $galleryCounts['safe'] }})
-                                </button>
+                                @foreach([
+                                    'all' => 'Semua (' . $galleryCounts['all'] . ')',
+                                    'expiring_soon' => 'Segera Olah (' . $galleryCounts['expiring_soon'] . ')',
+                                    'expired' => 'Kedaluwarsa (' . $galleryCounts['expired'] . ')',
+                                    'safe' => 'Aman (' . $galleryCounts['safe'] . ')',
+                                ] as $statusKey => $statusLabel)
+                                    <a href="{{ route('admin.dashboard', array_filter(['gallery_status' => $statusKey === 'all' ? null : $statusKey, 'user_search' => $userSearch !== '' ? $userSearch : null])) }}#galeri-dapur"
+                                       class="px-2.5 sm:px-3 py-1.5 rounded-full transition-all whitespace-nowrap {{ $galleryStatus === $statusKey ? 'bg-[#556343] text-[#FCFBF7] shadow-xs' : 'text-[#6B6A62] hover:text-[#2C3026]' }}">
+                                        {{ $statusLabel }}
+                                    </a>
+                                @endforeach
                             </div>
                         </div>
 
                         {{-- Item Cards Grid --}}
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-5">
                             @forelse($galleryItems as $item)
-                                @php
-                                    $condition = $item->condition_status;
-                                    $badgeStyle = match($condition) {
-                                        'expired' => 'bg-[#F7E6E4] text-[#A6443A]',
-                                        'expiring_soon' => 'bg-[#F8EFE0] text-[#9C6B21]',
-                                        default => 'bg-[#E6EFE6] text-[#3A5A40]',
-                                    };
-                                @endphp
-                                <div x-show="galleryFilter === 'all' || galleryFilter === '{{ $condition }}'"
-                                     class="rounded-2xl overflow-hidden border border-[#E5DDD0] bg-[#FCFBF7] shadow-xs hover:shadow-card-hover transition-all flex flex-col justify-between group">
-                                    <div class="p-3.5 relative h-28 flex flex-col justify-between text-white overflow-hidden"
-                                         style="background: linear-gradient(145deg, {{ $item->card_color }}E6, {{ $item->card_color }});">
-                                        @if($item->photo_url)
-                                            <img src="{{ $item->photo_url }}" alt="{{ $item->name }}"
-                                                 class="absolute inset-0 w-full h-full object-cover opacity-55 group-hover:scale-105 transition-transform duration-500">
-                                            <div class="absolute inset-0 bg-gradient-to-t from-[#2C3026]/70 via-[#2C3026]/30 to-transparent"></div>
-                                        @endif
-                                        <div class="relative z-10 flex items-center justify-between">
-                                            <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-[#FCFBF7]/90 text-[#2C3026] font-mono">
-                                                {{ $item->quantity }} {{ $item->unit }}
-                                            </span>
-                                            <span class="text-[9px] font-bold px-2.5 py-0.5 rounded-full {{ $badgeStyle }}">
-                                                {{ $item->status_label }}
-                                            </span>
-                                        </div>
-                                        <div class="relative z-10 text-[11px] text-[#FCFBF7]/95 flex items-center justify-between gap-2">
-                                            <span class="truncate">📍 {{ $item->storage }}</span>
-                                            <span class="text-[10px] text-[#FCFBF7]/85 truncate">{{ $item->category_icon }} {{ $item->user->name ?? 'User' }}</span>
-                                        </div>
-                                    </div>
-
-                                    <div class="p-4 flex-1 flex flex-col justify-between bg-[#FCFBF7]">
-                                        <div>
-                                            <h4 class="font-serif font-bold text-base text-[#2C3026]">{{ $item->name }}</h4>
-                                            <p class="text-[11px] text-[#6B6A62]">{{ $item->category }}</p>
-                                            @if($item->notes)
-                                                <p class="text-[11px] text-[#8C8A80] italic mt-1 line-clamp-1">"{{ $item->notes }}"</p>
-                                            @endif
-                                        </div>
-
-                                        <div class="mt-4 pt-3 border-t border-[#EDE5D8] flex items-center justify-between text-xs">
-                                            <span class="font-mono text-[10px] text-[#8C8A80]">
-                                                Exp: {{ $item->expiry_date->format('d M Y') }}
-                                            </span>
-                                            <span class="text-xs font-semibold text-[#3A5A40]">
-                                                Stok Terverifikasi
-                                            </span>
-                                        </div>
-                                    </div>
-                                </div>
+                                <x-ui.food-card :item="$item" :ownerName="$item->user->name ?? 'User'" wireKeyPrefix="admin-gallery">
+                                    <x-slot:footer>
+                                        <span class="font-mono text-[10px] text-[#8C8A80]">
+                                            Pemilik: {{ $item->user->name ?? 'User' }}
+                                        </span>
+                                        <span class="text-xs font-semibold text-[#3A5A40]">
+                                            Stok Terverifikasi
+                                        </span>
+                                    </x-slot:footer>
+                                </x-ui.food-card>
                             @empty
                                 <div class="col-span-full py-10 text-center text-xs text-[#6B6A62]">
-                                    Belum ada bahan pangan aktif yang tercatat di seluruh dapur.
+                                    Belum ada bahan pangan aktif yang sesuai filter ini.
                                 </div>
                             @endforelse
                         </div>
+
+                        @if($galleryItems->hasPages())
+                            <div class="mt-5 pt-4 border-t border-[#EDE5D8]">
+                                {{ $galleryItems->fragment('galeri-dapur')->links() }}
+                            </div>
+                        @endif
                     </div>
                 </div>
 
@@ -668,27 +625,61 @@
 
             {{-- ── 5. Katalog Kurasi Kategori Makanan ──────────────────── --}}
             <div id="kategori-master" class="p-6 rounded-3xl bg-[#FCFBF7] border border-[#E5DDD0] shadow-card space-y-4">
-                <div class="flex items-center justify-between pb-3 border-b border-[#EDE5D8]">
+                <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#EDE5D8]">
                     <div>
                         <span class="text-[9px] font-bold uppercase tracking-[0.2em] text-[#9C6B21]">Manajemen Kategori Makanan</span>
                         <h3 class="font-serif text-xl font-bold text-[#2C3026]">Katalog Kurasi Kategori Makanan ({{ count($categories) }})</h3>
                     </div>
+                    <button type="button"
+                            @click="$dispatch('open-category-modal', { mode: 'create' })"
+                            class="btn-press inline-flex items-center gap-1 px-3.5 py-2 rounded-full text-xs font-semibold text-[#FCFBF7] bg-[#556343] hover:bg-[#445035] transition-colors shadow-xs">
+                        <span>+ Tambah Kategori</span>
+                    </button>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 pt-2">
                     @foreach($categories as $cat)
-                        <div class="p-4 rounded-2xl bg-[#F7F3EB] border border-[#E5DDD0] space-y-2">
-                            <div class="flex items-center justify-between">
-                                <span class="text-2xl">{{ $cat['icon'] }}</span>
-                                <span class="text-[10px] font-bold text-[#3A5A40] bg-[#E6EFE6] px-2.5 py-0.5 rounded-full">
-                                    {{ $cat['items_count'] }} Bahan Terdaftar
-                                </span>
+                        <div class="p-4 rounded-2xl bg-[#F7F3EB] border border-[#E5DDD0] flex flex-col justify-between space-y-3">
+                            <div class="space-y-2">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-2xl">{{ $cat['icon'] }}</span>
+                                    <span class="text-[10px] font-bold text-[#3A5A40] bg-[#E6EFE6] px-2.5 py-0.5 rounded-full">
+                                        {{ $cat['items_count'] }} Bahan Terdaftar
+                                    </span>
+                                </div>
+                                <div>
+                                    <h4 class="font-serif font-bold text-sm text-[#2C3026]">{{ $cat['name'] }}</h4>
+                                    <p class="text-[11px] text-[#9C6B21] font-medium mt-0.5">Lokasi: {{ $cat['default_storage'] }}</p>
+                                    <p class="text-[10px] text-[#6B6A62]">Masa simpan rata-rata: {{ $cat['avg_shelf_life'] }}</p>
+                                </div>
                             </div>
-                            <div>
-                                <h4 class="font-serif font-bold text-sm text-[#2C3026]">{{ $cat['name'] }}</h4>
-                                <p class="text-[11px] text-[#9C6B21] font-medium mt-0.5">Lokasi: {{ $cat['default_storage'] }}</p>
-                                <p class="text-[10px] text-[#6B6A62]">Masa simpan rata-rata: {{ $cat['avg_shelf_life'] }}</p>
-                            </div>
+
+                            @if(($cat['id'] ?? 0) > 0)
+                                <div class="pt-2 border-t border-[#EDE5D8] flex items-center justify-between gap-2">
+                                    <span class="text-[10px] font-semibold {{ ($cat['status'] ?? 'Aktif') === 'Aktif' ? 'text-[#3A5A40]' : 'text-[#A6443A]' }}">
+                                        {{ $cat['status'] ?? 'Aktif' }}
+                                    </span>
+                                    <div class="flex items-center gap-1.5">
+                                        <button type="button"
+                                                @click="$dispatch('open-category-modal', @js(['mode' => 'edit', 'category' => $cat]))"
+                                                class="px-2.5 py-1 rounded-full text-[10px] font-semibold border border-[#DDD4C6] bg-[#FCFBF7] hover:bg-[#EFE8DC] text-[#2C3026] transition-colors">
+                                            Edit
+                                        </button>
+                                        <form method="POST"
+                                              action="{{ route('admin.categories.destroy', $cat['id']) }}"
+                                              data-confirm="Hapus kategori {{ $cat['name'] }} dari katalog?"
+                                              onsubmit="return confirm(this.dataset.confirm);"
+                                              class="inline">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit"
+                                                    class="px-2.5 py-1 rounded-full text-[10px] font-semibold bg-[#F7E6E4] hover:bg-[#F0D5D2] text-[#A6443A] transition-colors">
+                                                Hapus
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
+                            @endif
                         </div>
                     @endforeach
                 </div>
@@ -708,6 +699,7 @@
         formAction: '{{ route('admin.recipes.store') }}',
         title: '',
         category: 'Sayuran',
+        category_slug: 'sayuran',
         prep_time: '15 Menit',
         difficulty: 'Mudah',
         keyword: '',
@@ -721,6 +713,7 @@
                 this.formAction = '{{ url('/admin/recipes') }}/' + r.id;
                 this.title = r.title ?? '';
                 this.category = r.category ?? 'Sayuran';
+                this.category_slug = r.category_slug ?? 'sayuran';
                 this.prep_time = r.prep_time ?? '15 Menit';
                 this.difficulty = r.difficulty ?? 'Mudah';
                 this.keyword = r.keyword ?? '';
@@ -731,6 +724,7 @@
                 this.formAction = '{{ route('admin.recipes.store') }}';
                 this.title = '';
                 this.category = 'Sayuran';
+                this.category_slug = 'sayuran';
                 this.prep_time = '15 Menit';
                 this.difficulty = 'Mudah';
                 this.keyword = '';
@@ -745,39 +739,11 @@
             });
         }
      }"
-     @open-recipe-modal.window="openModal($event.detail)"
-     @keydown.escape.window="if (open) open = false"
-     @keydown.tab="
-        if (!open) return;
-        const focusables = Array.from($el.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]):not([type=hidden]), select:not([disabled]), textarea:not([disabled]), [tabindex]')).filter(el => el.offsetParent !== null && el.tabIndex !== -1);
-        if (focusables.length === 0) { $event.preventDefault(); return; }
-        const first = focusables[0];
-        const last = focusables[focusables.length - 1];
-        if ($event.shiftKey && (document.activeElement === first || !$el.contains(document.activeElement))) {
-            $event.preventDefault();
-            last.focus();
-        } else if (!$event.shiftKey && (document.activeElement === last || !$el.contains(document.activeElement))) {
-            $event.preventDefault();
-            first.focus();
-        }
-     "
-     x-show="open"
-     role="dialog"
-     aria-modal="true"
-     aria-labelledby="admin-recipe-modal-title"
-     class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#39442B]/60 backdrop-blur-xs"
-     style="display: none;">
-    <div @click.outside="open = false" class="w-full max-w-lg bg-[#FCFBF7] rounded-3xl border border-[#E5DDD0] shadow-raised overflow-hidden max-h-[90vh] flex flex-col">
-        <div class="px-6 py-4 bg-[#556343] text-[#FCFBF7] flex items-center justify-between border-b border-[#FCFBF7]/10 shrink-0">
-            <h3 id="admin-recipe-modal-title" class="font-serif font-bold text-lg" x-text="isEdit ? 'Ubah Resep Kurasi' : 'Tambah Resep Kurasi'"></h3>
-            <button type="button" @click="open = false" aria-label="Tutup modal resep" class="p-2 -mr-2 rounded-full text-[#FCFBF7]/80 hover:text-[#FCFBF7] hover:bg-[#FCFBF7]/10 transition-colors">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
-                </svg>
-            </button>
-        </div>
-
-        <form :action="formAction" method="POST" class="p-6 space-y-4 overflow-y-auto flex-1 text-xs">
+     @open-recipe-modal.window="openModal($event.detail)">
+    <x-ui.modal id="admin-recipe-modal"
+                mode="alpine"
+                alpineTitleExpression="isEdit ? 'Ubah Resep Kurasi' : 'Tambah Resep Kurasi'">
+        <form :action="formAction" method="POST" class="p-6 space-y-4 text-xs">
             @csrf
             <template x-if="isEdit">
                 <input type="hidden" name="_method" value="PATCH">
@@ -790,18 +756,30 @@
                        class="w-full rounded-xl bg-[#F7F3EB] border border-[#DDD4C6] px-3.5 py-2.5 text-[#2C3026] outline-none focus:border-[#556343]" />
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                    <label for="admin-recipe-category" class="block font-semibold text-[#2C3026] mb-1">Kategori Menu</label>
+                    <label for="admin-recipe-category" class="block font-semibold text-[#2C3026] mb-1">Label Kategori Menu</label>
                     <input id="admin-recipe-category" type="text" name="category" x-model="category" required maxlength="80"
                            placeholder="Sayuran / Protein Nabati"
-                           class="w-full rounded-xl bg-[#F7F3EB] border border-[#DDD4C6] px-3 py-2.5 text-[#2C3026] outline-none focus:border-[#556343]" />
+                           class="w-full rounded-xl bg-[#F7F3EB] border border-[#DDD4C6] px-3.5 py-2.5 text-[#2C3026] outline-none focus:border-[#556343]" />
                 </div>
+                <div>
+                    <label for="admin-recipe-slug" class="block font-semibold text-[#2C3026] mb-1">Tab Filter Standar</label>
+                    <select id="admin-recipe-slug" name="category_slug" x-model="category_slug" required
+                            class="w-full rounded-xl bg-[#F7F3EB] border border-[#DDD4C6] px-3 py-2.5 text-[#2C3026] outline-none focus:border-[#556343]">
+                        @foreach($recipeCategorySlugs as $slugKey => $slugLabel)
+                            <option value="{{ $slugKey }}">{{ $slugLabel }}</option>
+                        @endforeach
+                    </select>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                     <label for="admin-recipe-prep" class="block font-semibold text-[#2C3026] mb-1">Waktu Masak</label>
                     <input id="admin-recipe-prep" type="text" name="prep_time" x-model="prep_time" required maxlength="50"
                            placeholder="15 Menit"
-                           class="w-full rounded-xl bg-[#F7F3EB] border border-[#DDD4C6] px-3 py-2.5 text-[#2C3026] outline-none focus:border-[#556343]" />
+                           class="w-full rounded-xl bg-[#F7F3EB] border border-[#DDD4C6] px-3.5 py-2.5 text-[#2C3026] outline-none focus:border-[#556343]" />
                 </div>
                 <div>
                     <label for="admin-recipe-difficulty" class="block font-semibold text-[#2C3026] mb-1">Tingkat Kesulitan</label>
@@ -850,7 +828,7 @@
                 </button>
             </div>
         </form>
-    </div>
+    </x-ui.modal>
 </div>
 
 {{-- ── Modal CRUD Tips Penyimpanan Admin ────────────────────────────────── --}}
@@ -897,39 +875,12 @@
             });
         }
      }"
-     @open-tip-modal.window="openModal($event.detail)"
-     @keydown.escape.window="if (open) open = false"
-     @keydown.tab="
-        if (!open) return;
-        const focusables = Array.from($el.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]):not([type=hidden]), select:not([disabled]), textarea:not([disabled]), [tabindex]')).filter(el => el.offsetParent !== null && el.tabIndex !== -1);
-        if (focusables.length === 0) { $event.preventDefault(); return; }
-        const first = focusables[0];
-        const last = focusables[focusables.length - 1];
-        if ($event.shiftKey && (document.activeElement === first || !$el.contains(document.activeElement))) {
-            $event.preventDefault();
-            last.focus();
-        } else if (!$event.shiftKey && (document.activeElement === last || !$el.contains(document.activeElement))) {
-            $event.preventDefault();
-            first.focus();
-        }
-     "
-     x-show="open"
-     role="dialog"
-     aria-modal="true"
-     aria-labelledby="admin-tip-modal-title"
-     class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#39442B]/60 backdrop-blur-xs"
-     style="display: none;">
-    <div @click.outside="open = false" class="w-full max-w-lg bg-[#FCFBF7] rounded-3xl border border-[#E5DDD0] shadow-raised overflow-hidden max-h-[90vh] flex flex-col">
-        <div class="px-6 py-4 bg-[#39442B] text-[#FCFBF7] flex items-center justify-between border-b border-[#FCFBF7]/10 shrink-0">
-            <h3 id="admin-tip-modal-title" class="font-serif font-bold text-lg" x-text="isEdit ? 'Ubah Tips Penyimpanan' : 'Tambah Tips Penyimpanan'"></h3>
-            <button type="button" @click="open = false" aria-label="Tutup modal tips" class="p-2 -mr-2 rounded-full text-[#FCFBF7]/80 hover:text-[#FCFBF7] hover:bg-[#FCFBF7]/10 transition-colors">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
-                </svg>
-            </button>
-        </div>
-
-        <form :action="formAction" method="POST" class="p-6 space-y-4 overflow-y-auto flex-1 text-xs">
+     @open-tip-modal.window="openModal($event.detail)">
+    <x-ui.modal id="admin-tip-modal"
+                mode="alpine"
+                headerVariant="deep"
+                alpineTitleExpression="isEdit ? 'Ubah Tips Penyimpanan' : 'Tambah Tips Penyimpanan'">
+        <form :action="formAction" method="POST" class="p-6 space-y-4 text-xs">
             @csrf
             <template x-if="isEdit">
                 <input type="hidden" name="_method" value="PATCH">
@@ -1000,7 +951,102 @@
                 </button>
             </div>
         </form>
-    </div>
+    </x-ui.modal>
+</div>
+
+{{-- ── Modal CRUD Kategori Bahan Makanan Admin ──────────────────────────── --}}
+<div x-data="{
+        open: false,
+        isEdit: false,
+        formAction: '{{ route('admin.categories.store') }}',
+        name: '',
+        icon: '🥬',
+        default_storage: 'Kulkas',
+        avg_shelf_life: '5 - 7 Hari',
+        status: 'Aktif',
+        openModal(payload) {
+            this.isEdit = payload?.mode === 'edit' && payload?.category?.id;
+            if (this.isEdit) {
+                const c = payload.category;
+                this.formAction = '{{ url('/admin/categories') }}/' + c.id;
+                this.name = c.name ?? '';
+                this.icon = c.icon ?? '🥬';
+                this.default_storage = c.default_storage ?? 'Kulkas';
+                this.avg_shelf_life = c.avg_shelf_life ?? '5 - 7 Hari';
+                this.status = c.status ?? 'Aktif';
+            } else {
+                this.formAction = '{{ route('admin.categories.store') }}';
+                this.name = '';
+                this.icon = '🥬';
+                this.default_storage = 'Kulkas';
+                this.avg_shelf_life = '5 - 7 Hari';
+                this.status = 'Aktif';
+            }
+            this.open = true;
+            this.$nextTick(() => {
+                const el = this.$el.querySelector('input:not([type=hidden]), select, textarea, button');
+                if (el) el.focus();
+            });
+        }
+     }"
+     @open-category-modal.window="openModal($event.detail)">
+    <x-ui.modal id="admin-category-modal"
+                mode="alpine"
+                maxWidth="max-w-md"
+                alpineTitleExpression="isEdit ? 'Ubah Kategori Bahan' : 'Tambah Kategori Bahan'">
+        <form :action="formAction" method="POST" class="p-6 space-y-4 text-xs">
+            @csrf
+            <template x-if="isEdit">
+                <input type="hidden" name="_method" value="PATCH">
+            </template>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div class="sm:col-span-2">
+                    <label for="admin-category-name" class="block font-semibold text-[#2C3026] mb-1">Nama Kategori</label>
+                    <input id="admin-category-name" type="text" name="name" x-model="name" required maxlength="80"
+                           placeholder="Misal: Umbi-umbian"
+                           class="w-full rounded-xl bg-[#F7F3EB] border border-[#DDD4C6] px-3.5 py-2.5 text-[#2C3026] outline-none focus:border-[#556343]" />
+                </div>
+                <div>
+                    <label for="admin-category-icon" class="block font-semibold text-[#2C3026] mb-1">Ikon Emoji</label>
+                    <input id="admin-category-icon" type="text" name="icon" x-model="icon" maxlength="16"
+                           placeholder="🥬"
+                           class="w-full rounded-xl bg-[#F7F3EB] border border-[#DDD4C6] px-3.5 py-2.5 text-[#2C3026] outline-none focus:border-[#556343]" />
+                </div>
+            </div>
+
+            <div>
+                <label for="admin-category-storage" class="block font-semibold text-[#2C3026] mb-1">Lokasi Simpan Default</label>
+                <input id="admin-category-storage" type="text" name="default_storage" x-model="default_storage" required maxlength="120"
+                       placeholder="Crisper Box / Rak dapur"
+                       class="w-full rounded-xl bg-[#F7F3EB] border border-[#DDD4C6] px-3.5 py-2.5 text-[#2C3026] outline-none focus:border-[#556343]" />
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                    <label for="admin-category-shelf-life" class="block font-semibold text-[#2C3026] mb-1">Rata-rata Masa Simpan</label>
+                    <input id="admin-category-shelf-life" type="text" name="avg_shelf_life" x-model="avg_shelf_life" required maxlength="80"
+                           placeholder="5 - 10 Hari"
+                           class="w-full rounded-xl bg-[#F7F3EB] border border-[#DDD4C6] px-3.5 py-2.5 text-[#2C3026] outline-none focus:border-[#556343]" />
+                </div>
+                <div>
+                    <label for="admin-category-status" class="block font-semibold text-[#2C3026] mb-1">Status</label>
+                    <select id="admin-category-status" name="status" x-model="status"
+                            class="w-full rounded-xl bg-[#F7F3EB] border border-[#DDD4C6] px-3 py-2.5 text-[#2C3026] outline-none focus:border-[#556343]">
+                        <option value="Aktif">Aktif</option>
+                        <option value="Nonaktif">Nonaktif</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="pt-3 flex items-center justify-end gap-2 border-t border-[#EDE5D8]">
+                <button type="button" @click="open = false" class="px-4 py-2 rounded-full font-semibold text-[#6B6A62] hover:text-[#2C3026]">Batal</button>
+                <button type="submit" class="btn-press px-5 py-2.5 rounded-full font-semibold text-[#FCFBF7] bg-[#556343] hover:bg-[#445035] shadow-btn">
+                    <span x-text="isEdit ? 'Simpan Perubahan' : 'Simpan Kategori'"></span>
+                </button>
+            </div>
+        </form>
+    </x-ui.modal>
 </div>
 
 @livewireScripts

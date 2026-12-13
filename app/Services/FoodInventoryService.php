@@ -15,12 +15,18 @@ class FoodInventoryService
     /**
      * Parse nilai numerik dari kolom quantity (mendukung angka bulat maupun desimal titik/koma).
      */
-    public function parseNumericQuantity(string $quantity): ?float
+    public function parseNumericQuantity(int|float|string|null $quantity): ?float
     {
-        $normalized = str_replace(',', '.', trim($quantity));
+        if (is_int($quantity) || is_float($quantity)) {
+            $val = round((float) $quantity, 2);
+
+            return $val > 0 ? $val : null;
+        }
+
+        $normalized = str_replace(',', '.', trim((string) ($quantity ?? '')));
 
         if (preg_match('/^([0-9]+(?:\.[0-9]+)?)/', $normalized, $matches)) {
-            $value = (float) $matches[1];
+            $value = round((float) $matches[1], 2);
 
             return $value > 0 ? $value : null;
         }
@@ -33,13 +39,7 @@ class FoodInventoryService
      */
     public function formatQuantity(float $value): string
     {
-        $rounded = round($value, 2);
-
-        if (abs($rounded - round($rounded)) < 0.0001) {
-            return (string) (int) round($rounded);
-        }
-
-        return rtrim(rtrim(number_format($rounded, 2, '.', ''), '0'), '.');
+        return FoodItem::formatNumericQuantity($value);
     }
 
     /**
@@ -280,7 +280,7 @@ class FoodInventoryService
                 $formattedUsed = $this->formatQuantity($deductAmount);
 
                 $freshItem->update([
-                    'quantity' => $formattedRemaining,
+                    'quantity' => $remainingQty,
                     'purchase_price' => $remainingPrice,
                 ]);
 
@@ -289,7 +289,7 @@ class FoodInventoryService
                     'food_item_id' => $freshItem->id,
                     'item_name' => $freshItem->name,
                     'category' => $freshItem->category,
-                    'quantity' => $formattedUsed,
+                    'quantity' => $deductAmount,
                     'unit' => $freshItem->unit,
                     'type' => $type,
                     'reason' => $reason,

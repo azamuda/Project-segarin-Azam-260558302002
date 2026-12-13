@@ -6,6 +6,7 @@ use App\Models\User;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
+use Illuminate\Support\Str;
 
 #[Signature('segarin:make-admin {email? : Alamat email akun pengguna yang akan dijadikan Administrator}')]
 #[Description('Menetapkan role Admin secara aman kepada akun pengguna yang dipilih')]
@@ -16,9 +17,10 @@ class AssignAdminRoleCommand extends Command
      */
     public function handle(): int
     {
-        $email = $this->argument('email') ?? $this->ask('Masukkan alamat email akun yang ingin ditetapkan sebagai Admin');
+        $rawEmail = $this->argument('email') ?? $this->ask('Masukkan alamat email akun yang ingin ditetapkan sebagai Admin');
+        $email = Str::lower(trim((string) $rawEmail));
 
-        if (! $email) {
+        if ($email === '') {
             $this->error('Alamat email tidak boleh kosong.');
 
             return self::FAILURE;

@@ -61,8 +61,8 @@
             </a>
             <button type="button" @click="sidebarOpen = false"
                     aria-label="Tutup menu navigasi"
-                    class="lg:hidden p-2 text-[#6B6A62] hover:text-[#2C3026] rounded-xl hover:bg-[#E2D9C8]/50 transition-colors">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    class="lg:hidden min-w-[44px] min-h-[44px] inline-flex items-center justify-center text-[#6B6A62] hover:text-[#2C3026] rounded-xl hover:bg-[#E2D9C8]/50 transition-colors">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
                 </svg>
             </button>
@@ -282,8 +282,8 @@
                 <form method="POST" action="{{ route('logout') }}" class="shrink-0">
                     @csrf
                     <button type="submit" title="Keluar dari akun" aria-label="Keluar dari akun"
-                            class="p-2 text-[#6B6A62] hover:text-[#A6443A] rounded-full hover:bg-[#F7E6E4] transition-all duration-150">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            class="min-w-[44px] min-h-[44px] inline-flex items-center justify-center text-[#6B6A62] hover:text-[#A6443A] rounded-full hover:bg-[#F7E6E4] transition-all duration-150">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75"
                                   d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
                         </svg>
@@ -304,7 +304,7 @@
                 <div class="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
                     <button type="button" @click="sidebarOpen = true"
                             aria-label="Buka menu navigasi"
-                            class="lg:hidden shrink-0 p-2 rounded-xl text-[#6B6A62] hover:bg-[#EFE8DC] transition-colors">
+                            class="lg:hidden shrink-0 min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-xl text-[#6B6A62] hover:bg-[#EFE8DC] transition-colors">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M4 6h16M4 12h16M4 18h16"/>
                         </svg>
@@ -333,11 +333,13 @@
                 <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
                     @if(!request()->routeIs('inventory'))
                         <a href="{{ route('inventory', ['create' => 1]) }}" wire:navigate
-                           class="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold text-[#FCFBF7] bg-[#556343] hover:bg-[#445035] transition-all shadow-btn btn-press">
-                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                           aria-label="Tambah Stok"
+                           title="Tambah Stok"
+                           class="inline-flex min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 items-center justify-center gap-1.5 px-2.5 sm:px-4 py-2 rounded-full text-xs font-semibold text-[#FCFBF7] bg-[#556343] hover:bg-[#445035] transition-all shadow-btn btn-press">
+                            <svg class="w-4 h-4 sm:w-3.5 sm:h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
                             </svg>
-                            <span>Tambah Stok</span>
+                            <span class="hidden sm:inline">Tambah Stok</span>
                         </a>
                     @endif
 
@@ -381,7 +383,7 @@
                 ✓
             </div>
             <span class="text-xs font-semibold text-[#FCFBF7] leading-snug flex-1" x-text="message"></span>
-            <button type="button" @click="show = false" aria-label="Tutup notifikasi" class="ml-1 p-1 text-[#EFE8DC]/60 hover:text-[#FCFBF7] text-xs shrink-0">✕</button>
+            <button type="button" @click="show = false" aria-label="Tutup notifikasi" class="ml-1 min-w-[44px] min-h-[44px] -my-2 -mr-2 inline-flex items-center justify-center rounded-full text-[#EFE8DC]/70 hover:text-[#FCFBF7] text-xs shrink-0">✕</button>
         </div>
 
         {{-- Konten Halaman --}}

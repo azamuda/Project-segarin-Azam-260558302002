@@ -10,12 +10,13 @@ use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\Title;
 use Livewire\Component;
+use Livewire\WithPagination;
 
 #[Layout('components.layouts.app')]
 #[Title('Dashboard Persediaan — SegarIn')]
 class Dashboard extends Component
 {
-    use SyncsAppShell;
+    use SyncsAppShell, WithPagination;
 
     public string $activeFilter = 'all'; // all, expiring_soon, expired, safe
 
@@ -27,9 +28,151 @@ class Dashboard extends Component
 
     public bool $showKitchenScene = true;
 
+    // State Modal Potong Stok Parsial
+    public bool $showConsumeModal = false;
+
+    #[Locked]
+    public ?int $consumeItemId = null;
+
+    #[Locked]
+    public string $consumeItemName = '';
+
+    #[Locked]
+    public string $consumeItemUnit = 'pcs';
+
+    #[Locked]
+    public float $consumeMaxAmount = 1;
+
+    public string $consumeAmount = '1';
+
+    public string $consumeMode = 'partial'; // partial, all
+
+    #[Locked]
+    public string $consumeReason = 'Diolah sebagian dari Dashboard';
+
+    public function updatingActiveFilter(): void
+    {
+        $this->resetPage();
+    }
+
     public function toggleKitchenScene(): void
     {
         $this->showKitchenScene = ! $this->showKitchenScene;
+    }
+
+    /**
+     * Buka modal potong stok parsial untuk bahan di Dashboard (atau langsung habiskan bila stok <= 1).
+     */
+    public function openConsumeModal(int $itemId, FoodInventoryService $inventoryService, ?string $customReason = null): void
+    {
+        $item = FoodItem::where('user_id', auth()->id())
+            ->active()
+            ->find($itemId);
+
+        if (! $item) {
+            return;
+        }
+
+        $parsedQty = $inventoryService->parseNumericQuantity($item->quantity);
+        if ($parsedQty === null || $parsedQty <= 1) {
+            $this->markAsConsumed($itemId, $inventoryService);
+
+            return;
+        }
+
+        $this->resetValidation();
+        $this->consumeItemId = $item->id;
+        $this->consumeItemName = $item->name;
+        $this->consumeItemUnit = $item->unit;
+        $this->consumeMaxAmount = $parsedQty;
+        $this->consumeAmount = '1';
+        $this->consumeMode = 'partial';
+        $this->consumeReason = $customReason ?: 'Diolah sebagian dari Dashboard';
+        $this->showConsumeModal = true;
+    }
+
+    /**
+     * Simpan pengurangan stok parsial atau habiskan seluruh stok dari modal Dashboard.
+     */
+    public function confirmConsume(FoodInventoryService $inventoryService): void
+    {
+        if (! $this->consumeItemId) {
+            return;
+        }
+
+        $item = FoodItem::where('user_id', auth()->id())
+            ->active()
+            ->find($this->consumeItemId);
+
+        if (! $item) {
+            $this->showConsumeModal = false;
+
+            return;
+        }
+
+        if ($this->consumeMode === 'all') {
+            $this->showConsumeModal = false;
+            $this->markAsConsumed($item->id, $inventoryService);
+
+            return;
+        }
+
+        $maxAmount = $inventoryService->parseNumericQuantity($item->quantity) ?? 1.0;
+
+        $this->consumeAmount = str_replace(',', '.', trim($this->consumeAmount));
+
+        $this->validate([
+            'consumeAmount' => ['required', 'numeric', 'gt:0', 'lte:'.$maxAmount],
+        ], [
+            'consumeAmount.required' => 'Jumlah yang diolah wajib diisi.',
+            'consumeAmount.numeric' => 'Jumlah harus berupa angka.',
+            'consumeAmount.gt' => 'Jumlah minimal lebih dari 0.',
+            'consumeAmount.lte' => 'Jumlah tidak boleh melebihi stok tersedia.',
+        ]);
+
+        $amount = (float) $this->consumeAmount;
+        $reason = $this->consumeReason ?: 'Diolah sebagian dari Dashboard';
+        $result = $inventoryService->consumeItem($item, $amount, $reason);
+
+        $this->showConsumeModal = false;
+        $this->reset(['consumeItemId', 'consumeItemName', 'consumeAmount']);
+        $this->consumeReason = 'Diolah sebagian dari Dashboard';
+
+        if ($result['processed']) {
+            $this->syncAppShell();
+            $message = $result['fully_consumed']
+                ? "✨ {$item->name} telah habis diolah/dikonsumsi!"
+                : "✨ {$result['used_quantity']} {$item->unit} {$item->name} diolah. Sisa stok: {$result['remaining_quantity']} {$item->unit}.";
+            $this->dispatch('notify', message: $message);
+        }
+    }
+
+    /**
+     * Buka modal potong stok untuk kartu Saran Olahan Segera (atau langsung potong bila stok <= 1).
+     */
+    public function openQuickCookModal(string $ingredientName, FoodInventoryService $inventoryService, string $recipeTitle = 'Resep Pilihan'): void
+    {
+        $cleanIngredient = mb_substr(trim($ingredientName), 0, 100);
+        if ($cleanIngredient === '') {
+            return;
+        }
+
+        $matched = $inventoryService->matchIngredients((int) auth()->id(), [$cleanIngredient])->first();
+
+        if (! $matched) {
+            $this->cookRecipe($cleanIngredient, $inventoryService);
+
+            return;
+        }
+
+        $parsedQty = $inventoryService->parseNumericQuantity($matched->quantity);
+        if ($parsedQty !== null && $parsedQty > 1) {
+            $this->openConsumeModal($matched->id, $inventoryService, "Diolah melalui resep: {$recipeTitle}");
+
+            return;
+        }
+
+        $this->cookRecipe($cleanIngredient, $inventoryService);
     }
 
     public function markAsConsumed(int $itemId, FoodInventoryService $inventoryService): void
@@ -96,35 +239,53 @@ class Dashboard extends Component
     public function render()
     {
         $userId = auth()->id();
-        $allItems = FoodItem::where('user_id', $userId)
+        $today = now()->toDateString();
+        $threshold = now()->addDays(FoodItem::EXPIRING_SOON_DAYS)->toDateString();
+
+        $summaryRow = FoodItem::where('user_id', $userId)
             ->active()
+            ->selectRaw(
+                'COUNT(*) as total_count, '
+                .'SUM(CASE WHEN expiry_date < ? THEN 1 ELSE 0 END) as expired_count, '
+                .'SUM(CASE WHEN expiry_date >= ? AND expiry_date <= ? THEN 1 ELSE 0 END) as expiring_count, '
+                .'SUM(CASE WHEN expiry_date > ? THEN 1 ELSE 0 END) as safe_count',
+                [$today, $today, $threshold, $threshold]
+            )
+            ->first();
+
+        $totalActive = (int) ($summaryRow->total_count ?? 0);
+        $expiredCount = (int) ($summaryRow->expired_count ?? 0);
+        $expiringCount = (int) ($summaryRow->expiring_count ?? 0);
+        $safeCount = (int) ($summaryRow->safe_count ?? 0);
+
+        $filteredItems = FoodItem::where('user_id', $userId)
+            ->active()
+            ->when($this->activeFilter === 'safe', fn ($q) => $q->safe())
+            ->when($this->activeFilter === 'expiring_soon', fn ($q) => $q->expiringSoon())
+            ->when($this->activeFilter === 'expired', fn ($q) => $q->expired())
             ->orderBy('expiry_date', 'asc')
-            ->get();
-
-        $safeItems = $allItems->filter(fn ($item) => $item->days_remaining > FoodItem::EXPIRING_SOON_DAYS);
-        $expiringItems = $allItems->filter(fn ($item) => $item->days_remaining >= 0 && $item->days_remaining <= FoodItem::EXPIRING_SOON_DAYS);
-        $expiredItems = $allItems->filter(fn ($item) => $item->days_remaining < 0);
-
-        $filteredItems = match ($this->activeFilter) {
-            'safe' => $safeItems,
-            'expiring_soon' => $expiringItems,
-            'expired' => $expiredItems,
-            default => $allItems,
-        };
+            ->paginate(8);
 
         $stats = [
-            'safe' => $safeItems->count(),
-            'expiring_soon' => $expiringItems->count(),
-            'expired' => $expiredItems->count(),
-            'total' => $allItems->count(),
-            'fresh_rate' => $allItems->count() > 0
-                ? (int) round((($safeItems->count() + $expiringItems->count()) / $allItems->count()) * 100)
+            'safe' => $safeCount,
+            'expiring_soon' => $expiringCount,
+            'expired' => $expiredCount,
+            'total' => $totalActive,
+            'fresh_rate' => $totalActive > 0
+                ? (int) round((($safeCount + $expiringCount) / $totalActive) * 100)
                 : 100,
         ];
 
+        $urgentItems = FoodItem::where('user_id', $userId)
+            ->active()
+            ->expiringSoon()
+            ->orderBy('expiry_date', 'asc')
+            ->limit(3)
+            ->get();
+
         // Buat saran olahan dinamis dari bahan yang segera kedaluwarsa
         $recipes = [];
-        foreach ($expiringItems->take(3) as $expItem) {
+        foreach ($urgentItems as $expItem) {
             $cat = strtolower($expItem->category);
             $daysText = $expItem->days_remaining === 0 ? 'hari ini' : "dalam {$expItem->days_remaining} hari";
 
@@ -174,7 +335,7 @@ class Dashboard extends Component
             'filteredItems' => $filteredItems,
             'stats' => $stats,
             'recipes' => $recipes,
-            'totalActive' => $allItems->count(),
+            'totalActive' => $totalActive,
             'pendingShoppingCount' => $pendingShoppingCount,
         ]);
     }

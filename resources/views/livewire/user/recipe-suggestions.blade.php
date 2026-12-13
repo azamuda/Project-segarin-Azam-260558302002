@@ -123,7 +123,7 @@
         <div class="flex flex-wrap items-center gap-1.5 w-full lg:w-auto">
             @foreach([
                 'all' => 'Semua',
-                'sayur' => 'Sayuran',
+                'sayuran' => 'Sayuran',
                 'daging' => 'Daging',
                 'ikan' => 'Ikan',
                 'telur' => 'Telur',
@@ -132,7 +132,7 @@
                 'sarapan' => 'Sarapan & Roti',
             ] as $key => $label)
                 <button wire:click="$set('selectedCategory', '{{ $key }}')"
-                        class="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all {{ $selectedCategory === $key ? 'bg-[#556343] text-[#FCFBF7] shadow-xs' : 'bg-[#EFE8DC] text-[#6B6A62] hover:text-[#2C3026]' }}">
+                        class="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all {{ ($selectedCategory === $key || ($key === 'sayuran' && $selectedCategory === 'sayur')) ? 'bg-[#556343] text-[#FCFBF7] shadow-xs' : 'bg-[#EFE8DC] text-[#6B6A62] hover:text-[#2C3026]' }}">
                     {{ $label }}
                 </button>
             @endforeach

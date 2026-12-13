@@ -112,7 +112,11 @@
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
 
         {{-- Grafik Bar Tren 7 Hari --}}
-        <div class="lg:col-span-2 p-6 rounded-3xl bg-[#FCFBF7] border border-[#E5DDD0] shadow-card space-y-4">
+        <div x-data="{
+                activeIndex: {{ max(0, $recentDays->count() - 1) }},
+                days: @js($recentDays->values()->all())
+             }"
+             class="lg:col-span-2 p-6 rounded-3xl bg-[#FCFBF7] border border-[#E5DDD0] shadow-card space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-[#EDE5D8]">
                 <div>
                     <span class="text-[9px] font-bold uppercase tracking-[0.2em] text-[#9C6B21]">Aktivitas Harian</span>
@@ -128,38 +132,55 @@
                 </div>
             </div>
 
-            <div class="grid grid-cols-7 gap-2 sm:gap-4 pt-6 pb-2 items-end h-56 text-center">
-                @php
-                    $maxVal = max(1, $recentDays->max(fn($d) => max($d['consumed'], $d['wasted'])));
-                @endphp
-                @foreach($recentDays as $idx => $day)
+            <div class="overflow-x-auto pb-1">
+                <div class="grid grid-cols-7 gap-1.5 sm:gap-3 pt-6 pb-2 items-end h-60 min-w-[290px] text-center">
                     @php
-                        $cHeight = round(($day['consumed'] / $maxVal) * 100);
-                        $wHeight = round(($day['wasted'] / $maxVal) * 100);
+                        $maxVal = max(1, $recentDays->max(fn($d) => max($d['consumed'], $d['wasted'])));
                     @endphp
-                    <div wire:key="stat-day-{{ $idx }}" class="flex flex-col items-center justify-end h-full gap-2">
-                        <div class="w-full flex items-end justify-center gap-1 sm:gap-1.5 h-40">
-                            {{-- Bar Consumed --}}
-                            <div class="w-3.5 sm:w-5 bg-[#3A5A40] rounded-t-md transition-all duration-300 relative group flex justify-center"
-                                 style="height: {{ max(6, $cHeight) }}%"
-                                 title="Diolah: {{ $day['consumed'] }}">
-                                <span class="absolute -top-5 text-[10px] font-mono font-bold text-[#3A5A40] sm:opacity-85 group-hover:opacity-100">
-                                    {{ $day['consumed'] }}
-                                </span>
+                    @foreach($recentDays as $idx => $day)
+                        @php
+                            $cHeight = round(($day['consumed'] / $maxVal) * 100);
+                            $wHeight = round(($day['wasted'] / $maxVal) * 100);
+                        @endphp
+                        <button type="button"
+                                wire:key="stat-day-{{ $idx }}"
+                                @click="activeIndex = {{ $idx }}"
+                                :aria-pressed="activeIndex === {{ $idx }}"
+                                aria-label="{{ $day['day'] }} {{ $day['date'] }}: {{ $day['consumed'] }} diolah, {{ $day['wasted'] }} terbuang"
+                                :class="activeIndex === {{ $idx }} ? 'bg-[#F7F3EB] ring-2 ring-[#556343]/30' : 'hover:bg-[#F7F3EB]/60'"
+                                class="flex flex-col items-center justify-end h-full min-h-[44px] gap-1.5 rounded-2xl px-1 py-2 transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#556343]">
+                            <div class="w-full flex items-end justify-center gap-1 sm:gap-1.5 h-36">
+                                {{-- Bar Consumed --}}
+                                <div class="w-3 sm:w-5 bg-[#3A5A40] rounded-t-md transition-all duration-300 relative flex justify-center"
+                                     style="height: {{ max(6, $cHeight) }}%">
+                                    <span class="absolute -top-5 text-[10px] font-mono font-bold text-[#3A5A40]">
+                                        {{ $day['consumed'] }}
+                                    </span>
+                                </div>
+                                {{-- Bar Wasted --}}
+                                <div class="w-3 sm:w-5 bg-[#A6443A] rounded-t-md transition-all duration-300 relative flex justify-center"
+                                     style="height: {{ max(6, $wHeight) }}%">
+                                    <span class="absolute -top-5 text-[10px] font-mono font-bold text-[#A6443A]">
+                                        {{ $day['wasted'] }}
+                                    </span>
+                                </div>
                             </div>
-                            {{-- Bar Wasted --}}
-                            <div class="w-3.5 sm:w-5 bg-[#A6443A] rounded-t-md transition-all duration-300 relative group flex justify-center"
-                                 style="height: {{ max(6, $wHeight) }}%"
-                                 title="Terbuang: {{ $day['wasted'] }}">
-                                <span class="absolute -top-5 text-[10px] font-mono font-bold text-[#A6443A] sm:opacity-85 group-hover:opacity-100">
-                                    {{ $day['wasted'] }}
-                                </span>
-                            </div>
-                        </div>
-                        <div class="text-[11px] font-semibold text-[#2C3026]">{{ $day['day'] }}</div>
-                        <div class="text-[9px] text-[#8C8A80] font-mono">{{ $day['date'] }}</div>
-                    </div>
-                @endforeach
+                            <div class="text-[11px] font-semibold text-[#2C3026] leading-tight">{{ $day['day'] }}</div>
+                            <div class="text-[9px] text-[#8C8A80] font-mono leading-tight">{{ $day['date'] }}</div>
+                        </button>
+                    @endforeach
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 rounded-2xl bg-[#F7F3EB] border border-[#EDE5D8] text-xs" aria-live="polite">
+                <span class="font-semibold text-[#2C3026]">
+                    Detail <span x-text="days[activeIndex]?.day + ' (' + days[activeIndex]?.date + ')'"></span>
+                </span>
+                <div class="flex items-center gap-3 font-mono text-[11px]">
+                    <span class="text-[#3A5A40] font-bold">Diolah: <span x-text="days[activeIndex]?.consumed ?? 0"></span></span>
+                    <span class="text-[#B2AFA5]">&bull;</span>
+                    <span class="text-[#A6443A] font-bold">Terbuang: <span x-text="days[activeIndex]?.wasted ?? 0"></span></span>
+                </div>
             </div>
         </div>
 

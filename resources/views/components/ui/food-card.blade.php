@@ -2,6 +2,7 @@
     'item',
     'showPrice' => false,
     'wireKeyPrefix' => 'food-card',
+    'ownerName' => null,
 ])
 
 @php
@@ -39,7 +40,9 @@
                 </svg>
                 <span>{{ $item->storage }}</span>
             </span>
-            <span class="text-base leading-none" aria-hidden="true">{{ $item->category_icon }}</span>
+            <span class="text-[11px] leading-none truncate" @if(! $ownerName) aria-hidden="true" @endif>
+                {{ $item->category_icon }}@if($ownerName) {{ $ownerName }}@endif
+            </span>
         </div>
     </div>
 
@@ -73,6 +76,10 @@
         @if(isset($actions))
             <div class="mt-4 pt-3 border-t border-[#EDE5D8] flex items-center justify-between gap-2 flex-wrap">
                 {{ $actions }}
+            </div>
+        @elseif(isset($footer))
+            <div class="mt-4 pt-3 border-t border-[#EDE5D8] flex items-center justify-between gap-2 text-xs">
+                {{ $footer }}
             </div>
         @endif
     </div>
