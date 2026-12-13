@@ -4,7 +4,7 @@
         <h1 class="font-serif text-3xl font-semibold tracking-tight text-[#2C3026]">
             Lupa Kata Sandi?
         </h1>
-        <p class="text-sm leading-relaxed text-[#6B6A62]">
+        <p class="text-sm leading-relaxed text-[#5A5952]">
             Masukkan alamat email yang terdaftar di SegarIn dan kami akan mengirimkan tautan untuk mengatur ulang kata sandi Anda.
         </p>
     </div>
@@ -27,7 +27,7 @@
                    autofocus
                    autocomplete="email"
                    placeholder="nama@email.com"
-                   class="w-full rounded-xl border border-[#DDD4C6] bg-[#FCFBF7] px-4 py-3 text-sm text-[#2C3026] placeholder:text-[#8D8B82] focus:border-[#556343] focus:outline-none focus:ring-2 focus:ring-[#556343]/25" />
+                   class="w-full rounded-xl border border-[#DDD4C6] bg-[#FCFBF7] px-4 py-3 text-sm text-[#2C3026] placeholder:text-[#5F5E57] focus:border-[#556343] focus:outline-none focus:ring-2 focus:ring-[#556343]/25" />
             @error('email')
                 <p class="mt-1.5 text-xs font-medium text-[#A6443A]">{{ $message }}</p>
             @enderror
@@ -42,9 +42,9 @@
         </button>
     </form>
 
-    <p class="mt-6 text-center text-sm text-[#6B6A62]">
+    <p class="mt-6 text-center text-sm text-[#5A5952]">
         Sudah ingat kata sandi Anda?
-        <a href="{{ route('login') }}" wire:navigate class="font-semibold text-[#556343] underline decoration-[#556343]/40 underline-offset-4 hover:text-[#39442B]">
+        <a href="{{ route('login') }}" wire:navigate class="min-h-[44px] inline-flex items-center px-1 font-semibold text-[#556343] underline decoration-[#556343]/40 underline-offset-4 hover:text-[#39442B]">
             Kembali ke halaman masuk
         </a>
     </p>

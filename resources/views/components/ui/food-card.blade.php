@@ -9,7 +9,7 @@
     $condition = $item->condition_status;
     $badgeStyle = match ($condition) {
         'expired' => 'bg-[#F7E6E4] text-[#A6443A] border-[#A6443A]/20',
-        'expiring_soon' => 'bg-[#F8EFE0] text-[#9C6B21] border-[#9C6B21]/20',
+        'expiring_soon' => 'bg-[#F8EFE0] text-[#7D5312] border-[#7D5312]/20',
         default => 'bg-[#E6EFE6] text-[#3A5A40] border-[#3A5A40]/20',
     };
 @endphp
@@ -53,12 +53,12 @@
                 {{ $item->name }}
             </h3>
             <div class="flex items-center justify-between gap-2 mt-0.5">
-                <p class="text-[11px] font-medium text-[#6B6A62]">{{ $item->category }}</p>
-                <span class="text-[10px] font-mono text-[#6B6A62]">Exp: {{ $item->expiry_date->format('d M Y') }}</span>
+                <p class="text-[11px] font-medium text-[#5A5952]">{{ $item->category }}</p>
+                <span class="text-[10px] font-mono text-[#5A5952]">Exp: {{ $item->expiry_date->format('d M Y') }}</span>
             </div>
 
             @if($showPrice && $item->purchase_price > 0)
-                <p class="text-[11px] text-[#9C6B21] font-mono mt-1.5">
+                <p class="text-[11px] text-[#7D5312] font-mono mt-1.5">
                     Beli: Rp {{ number_format($item->purchase_price, 0, ',', '.') }}
                     @if($item->purchase_date)
                         ({{ $item->purchase_date->format('d/m/Y') }})
@@ -67,7 +67,7 @@
             @endif
 
             @if($item->notes)
-                <p class="text-[11px] text-[#6B6A62] italic mt-2 bg-[#F7F3EB] px-2.5 py-1.5 rounded-xl border border-[#EDE5D8] line-clamp-2">
+                <p class="text-[11px] text-[#5A5952] italic mt-2 bg-[#F7F3EB] px-2.5 py-1.5 rounded-xl border border-[#EDE5D8] line-clamp-2">
                     "{{ $item->notes }}"
                 </p>
             @endif

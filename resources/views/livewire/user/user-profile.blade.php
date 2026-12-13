@@ -3,8 +3,8 @@
     {{-- ── 1. Header Profil ────────────────────────────────────────────────── --}}
     <div>
         <div class="flex items-center gap-2.5 mb-2">
-            <div class="w-5 h-px bg-[#9C6B21]/60"></div>
-            <span class="text-[9px] font-bold uppercase tracking-[0.2em] text-[#9C6B21]">Pengaturan Akun</span>
+            <div class="w-5 h-px bg-[#7D5312]/60"></div>
+            <span class="text-[9px] font-bold uppercase tracking-[0.2em] text-[#7D5312]">Pengaturan Akun</span>
         </div>
         <h1 class="font-serif text-2xl sm:text-3xl font-bold text-[#2C3026] leading-tight">
             Profil Pengguna SegarIn
@@ -19,25 +19,25 @@
         <div class="flex-1 text-center sm:text-left space-y-2">
             <div class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
                 <h2 class="font-serif text-xl font-bold text-[#2C3026]">{{ $user->name }}</h2>
-                <span class="inline-flex self-center sm:self-auto items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider {{ $user->isAdmin() ? 'bg-[#F8EFE0] text-[#9C6B21] border border-[#9C6B21]/25' : 'bg-[#E6EFE6] text-[#3A5A40] border border-[#3A5A40]/20' }}">
+                <span class="inline-flex self-center sm:self-auto items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider {{ $user->isAdmin() ? 'bg-[#F8EFE0] text-[#7D5312] border border-[#7D5312]/25' : 'bg-[#E6EFE6] text-[#3A5A40] border border-[#3A5A40]/20' }}">
                     Role: {{ strtoupper($user->role) }}
                 </span>
             </div>
-            <p class="text-xs text-[#6B6A62] font-mono">{{ $user->email }}</p>
-            <p class="text-[11px] text-[#8C8A80]">Bergabung sejak {{ $user->created_at->translatedFormat('d F Y') }}</p>
+            <p class="text-xs text-[#5A5952] font-mono">{{ $user->email }}</p>
+            <p class="text-[11px] text-[#5F5E57]">Bergabung sejak {{ $user->created_at->translatedFormat('d F Y') }}</p>
 
             <div class="grid grid-cols-3 gap-2 sm:gap-3 pt-3 border-t border-[#EDE5D8] max-w-md mx-auto sm:mx-0">
                 <div class="text-center sm:text-left min-w-0">
                     <span class="block text-base font-bold text-[#2C3026] font-serif">{{ $totalItems }}</span>
-                    <span class="text-[10px] text-[#6B6A62]">Stok Tercatat</span>
+                    <span class="text-[10px] text-[#5A5952]">Stok Tercatat</span>
                 </div>
                 <div class="text-center sm:text-left min-w-0">
                     <span class="block text-base font-bold text-[#3A5A40] font-serif">{{ $totalConsumed }}</span>
-                    <span class="text-[10px] text-[#6B6A62]">Bahan Diolah</span>
+                    <span class="text-[10px] text-[#5A5952]">Bahan Diolah</span>
                 </div>
                 <div class="text-center sm:text-left min-w-0">
                     <span class="block text-base font-bold text-[#A6443A] font-serif">{{ $totalWasted }}</span>
-                    <span class="text-[10px] text-[#6B6A62]">Food Waste</span>
+                    <span class="text-[10px] text-[#5A5952]">Food Waste</span>
                 </div>
             </div>
         </div>
@@ -61,8 +61,8 @@
 
                 <div>
                     <label for="profile-email" class="block text-xs font-semibold text-[#2C3026] mb-1.5">Alamat Email (Akun)</label>
-                    <input id="profile-email" type="email" value="{{ $email }}" disabled class="w-full text-xs rounded-xl bg-[#EFE8DC] border border-[#E2D9C8] px-3.5 py-2.5 text-[#6B6A62] cursor-not-allowed">
-                    <span class="text-[10px] text-[#8C8A80] mt-1 block">Email digunakan sebagai identitas login unik.</span>
+                    <input id="profile-email" type="email" value="{{ $email }}" disabled class="w-full text-xs rounded-xl bg-[#EFE8DC] border border-[#E2D9C8] px-3.5 py-2.5 text-[#5A5952] cursor-not-allowed">
+                    <span class="text-[10px] text-[#5F5E57] mt-1 block">Email digunakan sebagai identitas login unik.</span>
                 </div>
 
                 <button type="submit" class="btn-press px-5 py-2.5 rounded-full text-xs font-semibold text-[#FCFBF7] bg-[#556343] hover:bg-[#445035] shadow-btn transition-all">
@@ -96,7 +96,7 @@
                     @error('newPasswordConfirmation') <span class="text-[10px] text-[#A6443A] mt-1 block">{{ $message }}</span> @enderror
                 </div>
 
-                <button type="submit" class="btn-press px-5 py-2.5 rounded-full text-xs font-semibold text-[#FCFBF7] bg-[#9C6B21] hover:bg-[#7E5518] shadow-copper-btn transition-all">
+                <button type="submit" class="btn-press px-5 py-2.5 rounded-full text-xs font-semibold text-[#FCFBF7] bg-[#7D5312] hover:bg-[#7E5518] shadow-copper-btn transition-all">
                     Perbarui Kata Sandi
                 </button>
             </form>
@@ -110,11 +110,11 @@
             <div>
                 <span class="text-[9px] font-bold uppercase tracking-[0.2em] text-[#556343]">Notifikasi Otomatis</span>
                 <h3 class="font-serif text-base font-bold text-[#2C3026]">Pengingat Proaktif Kedaluwarsa</h3>
-                <p class="text-xs text-[#6B6A62] mt-0.5">
+                <p class="text-xs text-[#5A5952] mt-0.5">
                     Terima ringkasan email harian setiap pukul 07:30 WIB untuk bahan yang mendekati atau melewati kedaluwarsa.
                 </p>
             </div>
-            <span class="inline-flex self-start sm:self-auto items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold {{ $urgentPreviewCount > 0 ? 'bg-[#F8EFE0] text-[#9C6B21] border border-[#9C6B21]/20' : 'bg-[#E6EFE6] text-[#3A5A40] border border-[#3A5A40]/20' }}">
+            <span class="inline-flex self-start sm:self-auto items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold {{ $urgentPreviewCount > 0 ? 'bg-[#F8EFE0] text-[#7D5312] border border-[#7D5312]/20' : 'bg-[#E6EFE6] text-[#3A5A40] border border-[#3A5A40]/20' }}">
                 {{ $urgentPreviewCount }} bahan dalam pantauan (H-{{ $expiryReminderDays }})
             </span>
         </div>
@@ -126,7 +126,7 @@
                            class="mt-0.5 h-4 w-4 rounded border-[#DDD4C6] text-[#556343] focus:ring-[#556343]">
                     <div>
                         <span class="block text-xs font-semibold text-[#2C3026]">Aktifkan pengingat email harian</span>
-                        <span class="block text-[11px] text-[#6B6A62] mt-0.5">Kirim ringkasan otomatis bila ada bahan perlu segera diolah.</span>
+                        <span class="block text-[11px] text-[#5A5952] mt-0.5">Kirim ringkasan otomatis bila ada bahan perlu segera diolah.</span>
                     </div>
                 </label>
 
@@ -143,7 +143,7 @@
             </div>
 
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2">
-                <p class="text-[11px] text-[#8C8A80]">
+                <p class="text-[11px] text-[#5F5E57]">
                     @if($user->last_expiry_reminded_at)
                         Pengingat terakhir dikirim: {{ $user->last_expiry_reminded_at->translatedFormat('d M Y, H:i') }} WIB
                     @else

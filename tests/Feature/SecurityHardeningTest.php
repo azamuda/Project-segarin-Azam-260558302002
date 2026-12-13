@@ -13,6 +13,7 @@ use App\Models\FoodUsage;
 use App\Models\ShoppingItem;
 use App\Models\User;
 use Illuminate\Http\Client\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Notification;
@@ -345,4 +346,58 @@ test('shopping list edit normalizes legacy category values so updates pass valid
     $item->refresh();
     expect($item->name)->toBe('Keju Cheddar Parut')
         ->and($item->category)->toBe('Susu dan produk olahan');
+});
+
+test('login blocks open redirect payloads and enforces role safety on intended urls', function (string $maliciousIntended) {
+    $user = User::factory()->create([
+        'email' => 'safe-redirect-user@segarin.id',
+        'password' => 'password123',
+        'role' => 'user',
+    ]);
+
+    session(['url.intended' => $maliciousIntended]);
+
+    Livewire::test(Login::class)
+        ->set('email', $user->email)
+        ->set('password', 'password123')
+        ->call('authenticate')
+        ->assertRedirect(route('dashboard'));
+})->with([
+    'external https host' => ['https://evil.com/phish'],
+    'protocol relative' => ['//evil.com/phish'],
+    'backslash bypass' => ['/\evil.com'],
+    'userinfo authority confusion' => ['https://localhost@evil.com/dashboard'],
+    'javascript scheme' => ['javascript:alert(1)'],
+    'non-admin targeting admin dashboard' => ['/admin/dashboard'],
+]);
+
+test('login mount clears unsafe intended url and preserves valid same-origin intended urls', function () {
+    session(['url.intended' => 'https://evil.com/steal']);
+
+    Livewire::test(Login::class);
+
+    expect(session()->has('url.intended'))->toBeFalse();
+
+    $user = User::factory()->create([
+        'email' => 'valid-intended@segarin.id',
+        'password' => 'password123',
+        'role' => 'user',
+    ]);
+
+    session(['url.intended' => '/inventory?statusFilter=expired']);
+
+    Livewire::test(Login::class)
+        ->set('email', $user->email)
+        ->set('password', 'password123')
+        ->call('authenticate')
+        ->assertRedirect('/inventory?statusFilter=expired');
+
+    Auth::logout();
+    session(['url.intended' => url('/inventory?statusFilter=expired')]);
+
+    Livewire::test(Login::class)
+        ->set('email', $user->email)
+        ->set('password', 'password123')
+        ->call('authenticate')
+        ->assertRedirect('/inventory?statusFilter=expired');
 });

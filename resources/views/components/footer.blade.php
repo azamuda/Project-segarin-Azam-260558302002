@@ -56,7 +56,7 @@
                 @php
                     $anchorBase = request()->routeIs('home') ? '' : route('home');
                 @endphp
-                <ul class="space-y-2.5 text-sm">
+                <ul class="space-y-1 text-sm">
                     @foreach([
                         $anchorBase.'#beranda' => 'Beranda',
                         $anchorBase.'#fitur' => 'Fitur Inventaris',
@@ -65,8 +65,8 @@
                     ] as $href => $label)
                     <li>
                         <a href="{{ $href }}"
-                           class="group inline-flex items-center gap-2 text-[#EFE8DC]/80 hover:text-[#FCFBF7] transition-all duration-200 py-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E8D3B0] rounded">
-                            <svg class="w-3.5 h-3.5 text-[#C7D3BA]/70 group-hover:text-[#E8D3B0] group-hover:translate-x-1 transition-all duration-200 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                           class="group min-h-[44px] inline-flex items-center gap-2 text-[#EFE8DC]/85 hover:text-[#FCFBF7] transition-all duration-200 py-1.5 pr-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E8D3B0] rounded">
+                            <svg class="w-3.5 h-3.5 text-[#C7D3BA]/70 group-hover:text-[#E8D3B0] group-hover:translate-x-1 transition-all duration-200 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/>
                             </svg>
                             <span class="group-hover:translate-x-0.5 transition-transform duration-200 font-medium">{{ $label }}</span>
@@ -104,8 +104,8 @@
 
                 <div class="pt-1">
                     <a href="mailto:pengembang@segarin.local"
-                       class="group inline-flex items-center gap-2.5 px-3.5 py-2 rounded-full bg-[#2B3420]/70 hover:bg-[#556343] border border-[#FCFBF7]/12 text-xs text-[#EFE8DC]/90 hover:text-[#FCFBF7] transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E8D3B0]">
-                        <svg class="w-3.5 h-3.5 text-[#E8D3B0] group-hover:scale-110 transition-transform duration-200 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                       class="group min-h-[44px] inline-flex items-center gap-2.5 px-4 py-2.5 rounded-full bg-[#2B3420]/70 hover:bg-[#556343] border border-[#FCFBF7]/12 text-xs text-[#EFE8DC]/90 hover:text-[#FCFBF7] transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E8D3B0]">
+                        <svg class="w-3.5 h-3.5 text-[#E8D3B0] group-hover:scale-110 transition-transform duration-200 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
                         </svg>
                         <span class="font-mono">pengembang@segarin.local</span>
@@ -117,7 +117,7 @@
 
         {{-- Bagian Copyright --}}
         <div class="pt-6 sm:pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
-            <p class="text-xs text-[#EFE8DC]/70 text-center sm:text-left">
+            <p class="text-xs text-[#EFE8DC]/80 text-center sm:text-left">
                 &copy; {{ date('Y') }} <span class="text-[#FCFBF7] font-medium">SegarIn</span>. Hak cipta dilindungi.
             </p>
 
@@ -127,21 +127,21 @@
                     Versi 1.0
                 </span>
 
-                <span class="text-[#FCFBF7]/20 select-none">·</span>
+                <span class="text-[#FCFBF7]/20 select-none" aria-hidden="true">·</span>
 
                 @auth
                     <a href="{{ auth()->user()->isAdmin() ? route('admin.dashboard') : route('dashboard') }}"
-                       class="group inline-flex items-center gap-1.5 text-xs font-semibold text-[#E8D3B0] hover:text-white transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E8D3B0] rounded px-1.5 py-0.5">
+                       class="group min-h-[44px] inline-flex items-center gap-1.5 text-xs font-semibold text-[#E8D3B0] hover:text-white transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E8D3B0] rounded px-2 py-1">
                         <span>Buka Dashboard</span>
-                        <svg class="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform duration-200 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <svg class="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform duration-200 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
                         </svg>
                     </a>
                 @else
                     <a href="{{ route('login') }}"
-                       class="group inline-flex items-center gap-1.5 text-xs font-semibold text-[#E8D3B0] hover:text-white transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E8D3B0] rounded px-1.5 py-0.5">
+                       class="group min-h-[44px] inline-flex items-center gap-1.5 text-xs font-semibold text-[#E8D3B0] hover:text-white transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E8D3B0] rounded px-2 py-1">
                         <span>Portal Masuk</span>
-                        <svg class="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform duration-200 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <svg class="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform duration-200 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
                         </svg>
                     </a>

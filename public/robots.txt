@@ -1,2 +1,13 @@
 User-agent: *
-Disallow:
+Allow: /
+Disallow: /admin
+Disallow: /dashboard
+Disallow: /inventory
+Disallow: /shopping
+Disallow: /history
+Disallow: /recipes
+Disallow: /assistant
+Disallow: /statistics
+Disallow: /tips
+Disallow: /profile
+Disallow: /reports

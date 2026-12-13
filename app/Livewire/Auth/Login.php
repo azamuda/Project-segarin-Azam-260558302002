@@ -25,6 +25,16 @@ class Login extends Component
     public ?string $demoNotice = null;
 
     /**
+     * Bersihkan intended URL sesi jika tidak valid atau berasal dari origin eksternal.
+     */
+    public function mount(): void
+    {
+        if (session()->has('url.intended') && $this->normalizeSafeIntendedPath(session('url.intended')) === null) {
+            session()->forget('url.intended');
+        }
+    }
+
+    /**
      * Isi kredensial demo cepat untuk pengujian antarmuka lokal.
      */
     public function fillDemo(string $email, string $roleLabel): void
@@ -95,7 +105,90 @@ class Login extends Component
             ? route('admin.dashboard')
             : route('dashboard');
 
-        $this->redirectIntended(default: $defaultRoute);
+        $this->redirect($this->resolveSafeIntendedUrl($defaultRoute));
+    }
+
+    /**
+     * Validasi URL tujuan setelah login agar hanya mengarah ke path same-origin yang aman.
+     */
+    private function resolveSafeIntendedUrl(string $defaultRoute): string
+    {
+        $intended = session()->pull('url.intended');
+        $safePath = $this->normalizeSafeIntendedPath($intended);
+
+        if ($safePath === null) {
+            return $defaultRoute;
+        }
+
+        if (! Auth::user()?->isAdmin() && ($safePath === '/admin' || str_starts_with($safePath, '/admin/'))) {
+            return $defaultRoute;
+        }
+
+        return $safePath;
+    }
+
+    /**
+     * Normalisasi URL intended menjadi path relatif lokal yang tervalidasi atau null jika tidak aman.
+     */
+    private function normalizeSafeIntendedPath(mixed $url): ?string
+    {
+        if (! is_string($url)) {
+            return null;
+        }
+
+        $trimmed = trim($url);
+
+        if ($trimmed === '' || preg_match('/[\x00-\x1F\x7F\\\\]/', $trimmed) === 1 || str_starts_with($trimmed, '//')) {
+            return null;
+        }
+
+        $parts = parse_url($trimmed);
+
+        if (! is_array($parts) || isset($parts['user']) || isset($parts['pass'])) {
+            return null;
+        }
+
+        if (str_starts_with($trimmed, '/')) {
+            if (isset($parts['scheme']) || isset($parts['host'])) {
+                return null;
+            }
+
+            $path = $parts['path'] ?? '/';
+        } else {
+            $scheme = strtolower((string) ($parts['scheme'] ?? ''));
+            $host = strtolower((string) ($parts['host'] ?? ''));
+            $requestScheme = strtolower(request()->getScheme());
+            $requestHost = strtolower(request()->getHost());
+
+            if (! in_array($scheme, ['http', 'https'], true) || $host === '' || $scheme !== $requestScheme || $host !== $requestHost) {
+                return null;
+            }
+
+            $urlPort = (int) ($parts['port'] ?? ($scheme === 'https' ? 443 : 80));
+            $requestPort = (int) (request()->getPort() ?: ($requestScheme === 'https' ? 443 : 80));
+
+            if ($urlPort !== $requestPort) {
+                return null;
+            }
+
+            $path = $parts['path'] ?? '/';
+        }
+
+        if (! str_starts_with($path, '/') || str_starts_with($path, '//')) {
+            return null;
+        }
+
+        $normalized = $path;
+
+        if (isset($parts['query']) && $parts['query'] !== '') {
+            $normalized .= '?'.$parts['query'];
+        }
+
+        if (isset($parts['fragment']) && $parts['fragment'] !== '') {
+            $normalized .= '#'.$parts['fragment'];
+        }
+
+        return $normalized;
     }
 
     public function render(): View

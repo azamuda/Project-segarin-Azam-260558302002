@@ -56,12 +56,12 @@
         <div class="px-5 py-4 flex items-center justify-between border-b border-[#E2D9C8]">
             <a href="{{ route('dashboard') }}" wire:navigate @click="sidebarOpen = false" class="group inline-flex items-center gap-2.5">
                 <x-brand-logo size="sm" :tagline="false" :inverted="true" />
-                <span class="text-[9px] font-bold uppercase tracking-[0.18em] text-[#6B6A62] px-2 py-0.5 rounded-full
+                <span class="text-[9px] font-bold uppercase tracking-[0.18em] text-[#5A5952] px-2 py-0.5 rounded-full
                              border border-[#DDD4C6] bg-[#FCFBF7]">v1.0</span>
             </a>
             <button type="button" @click="sidebarOpen = false"
                     aria-label="Tutup menu navigasi"
-                    class="lg:hidden min-w-[44px] min-h-[44px] inline-flex items-center justify-center text-[#6B6A62] hover:text-[#2C3026] rounded-xl hover:bg-[#E2D9C8]/50 transition-colors">
+                    class="lg:hidden min-w-[44px] min-h-[44px] inline-flex items-center justify-center text-[#5A5952] hover:text-[#2C3026] rounded-xl hover:bg-[#E2D9C8]/50 transition-colors">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
                 </svg>
@@ -72,7 +72,7 @@
         <nav class="flex-1 px-3 py-4 overflow-y-auto space-y-1">
 
             {{-- Label grup --}}
-            <p class="px-3 mb-2 mt-1 text-[10px] font-bold uppercase tracking-[0.2em] text-[#6B6A62]">
+            <p class="px-3 mb-2 mt-1 text-[10px] font-bold uppercase tracking-[0.2em] text-[#5A5952]">
                 Menu Utama
             </p>
 
@@ -107,7 +107,7 @@
                     <span>Inventaris Stok</span>
                 </div>
                 <span x-show="urgentCount > 0" x-text="urgentCount" x-cloak
-                      class="text-[10px] font-bold px-2 py-0.5 rounded-full {{ request()->routeIs('inventory') ? 'bg-[#FCFBF7] text-[#556343]' : 'bg-[#F8EFE0] text-[#9C6B21] border border-[#9C6B21]/20' }}">
+                      class="text-[10px] font-bold px-2 py-0.5 rounded-full {{ request()->routeIs('inventory') ? 'bg-[#FCFBF7] text-[#556343]' : 'bg-[#F8EFE0] text-[#7D5312] border border-[#7D5312]/20' }}">
                     {{ $expiringCount ?? 0 }}
                 </span>
             </a>
@@ -127,7 +127,7 @@
                     <span>Daftar Belanja</span>
                 </div>
                 <span x-show="shoppingCount > 0" x-text="shoppingCount" x-cloak
-                      class="text-[10px] font-bold px-2 py-0.5 rounded-full {{ request()->routeIs('shopping') ? 'bg-[#FCFBF7] text-[#556343]' : 'bg-[#FCFBF7] text-[#6B6A62] border border-[#E5DDD0]' }}">
+                      class="text-[10px] font-bold px-2 py-0.5 rounded-full {{ request()->routeIs('shopping') ? 'bg-[#FCFBF7] text-[#556343]' : 'bg-[#FCFBF7] text-[#5A5952] border border-[#E5DDD0]' }}">
                     {{ $pendingShoppingCount ?? 0 }}
                 </span>
             </a>
@@ -148,7 +148,7 @@
             </a>
 
             {{-- Label Wawasan & Resep --}}
-            <p class="px-3 mb-2 mt-5 text-[10px] font-bold uppercase tracking-[0.2em] text-[#6B6A62]">
+            <p class="px-3 mb-2 mt-5 text-[10px] font-bold uppercase tracking-[0.2em] text-[#5A5952]">
                 Wawasan &amp; Resep
             </p>
 
@@ -166,7 +166,7 @@
                     </svg>
                     <span>Saran Menu Olahan</span>
                 </div>
-                <span class="text-[9px] font-bold px-2 py-0.5 rounded-full tracking-wide {{ request()->routeIs('recipes') ? 'bg-[#FCFBF7] text-[#556343]' : 'bg-[#F8EFE0] text-[#9C6B21]' }}">
+                <span class="text-[9px] font-bold px-2 py-0.5 rounded-full tracking-wide {{ request()->routeIs('recipes') ? 'bg-[#FCFBF7] text-[#556343]' : 'bg-[#F8EFE0] text-[#7D5312]' }}">
                     Anti-Basi
                 </span>
             </a>
@@ -221,7 +221,7 @@
             </a>
 
             {{-- Label Pengaturan --}}
-            <p class="px-3 mb-2 mt-5 text-[10px] font-bold uppercase tracking-[0.2em] text-[#6B6A62]">
+            <p class="px-3 mb-2 mt-5 text-[10px] font-bold uppercase tracking-[0.2em] text-[#5A5952]">
                 Pengaturan
             </p>
 
@@ -243,7 +243,7 @@
             {{-- Panel Administrator (Admin Only) --}}
             @if(auth()->user()?->isAdmin())
             <div class="pt-4 mt-3 border-t border-[#E2D9C8]">
-                <p class="px-3 mb-2 text-[10px] font-bold uppercase tracking-[0.2em] text-[#9C6B21]">
+                <p class="px-3 mb-2 text-[10px] font-bold uppercase tracking-[0.2em] text-[#7D5312]">
                     Otoritas Khusus
                 </p>
                 <a href="{{ route('admin.dashboard') }}" @click="sidebarOpen = false"
@@ -273,7 +273,7 @@
                         <p class="text-xs font-bold text-[#2C3026] truncate leading-tight" x-text="userName">
                             {{ auth()->user()->name ?? 'Pengguna' }}
                         </p>
-                        <p class="text-[10px] text-[#6B6A62] truncate mt-0.5">
+                        <p class="text-[10px] text-[#5A5952] truncate mt-0.5">
                             {{ auth()->user()->email ?? '' }}
                         </p>
                     </div>
@@ -282,7 +282,7 @@
                 <form method="POST" action="{{ route('logout') }}" class="shrink-0">
                     @csrf
                     <button type="submit" title="Keluar dari akun" aria-label="Keluar dari akun"
-                            class="min-w-[44px] min-h-[44px] inline-flex items-center justify-center text-[#6B6A62] hover:text-[#A6443A] rounded-full hover:bg-[#F7E6E4] transition-all duration-150">
+                            class="min-w-[44px] min-h-[44px] inline-flex items-center justify-center text-[#5A5952] hover:text-[#A6443A] rounded-full hover:bg-[#F7E6E4] transition-all duration-150">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75"
                                   d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
@@ -304,7 +304,7 @@
                 <div class="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
                     <button type="button" @click="sidebarOpen = true"
                             aria-label="Buka menu navigasi"
-                            class="lg:hidden shrink-0 min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-xl text-[#6B6A62] hover:bg-[#EFE8DC] transition-colors">
+                            class="lg:hidden shrink-0 min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-xl text-[#5A5952] hover:bg-[#EFE8DC] transition-colors">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M4 6h16M4 12h16M4 18h16"/>
                         </svg>
@@ -314,16 +314,16 @@
                             <p class="text-base sm:text-lg font-serif font-bold text-[#2C3026] leading-tight truncate">
                                 {{ $currentPageTitle }}
                             </p>
-                            <p class="text-[11px] sm:text-xs text-[#6B6A62] flex items-center gap-1.5 min-w-0">
+                            <p class="text-[11px] sm:text-xs text-[#5A5952] flex items-center gap-1.5 min-w-0">
                                 <span class="truncate">{{ now()->translatedFormat('l, d F Y') }}</span>
-                                <span class="text-[#B2AFA5] hidden sm:inline shrink-0">•</span>
+                                <span class="text-[#5F5E57] hidden sm:inline shrink-0">•</span>
                                 <span class="text-xs font-medium text-[#556343] hidden sm:inline truncate" x-text="userName">{{ auth()->user()->name }}</span>
                             </p>
                         </div>
 
                         {{-- Soft Earthy Role Pill --}}
-                        <span class="hidden md:inline-flex shrink-0 items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider {{ auth()->user()->isAdmin() ? 'bg-[#F8EFE0] text-[#9C6B21] border border-[#9C6B21]/20' : 'bg-[#E6EFE6] text-[#3A5A40] border border-[#3A5A40]/20' }}">
-                            <span class="w-1.5 h-1.5 rounded-full {{ auth()->user()->isAdmin() ? 'bg-[#9C6B21]' : 'bg-[#3A5A40]' }}"></span>
+                        <span class="hidden md:inline-flex shrink-0 items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider {{ auth()->user()->isAdmin() ? 'bg-[#F8EFE0] text-[#7D5312] border border-[#7D5312]/20' : 'bg-[#E6EFE6] text-[#3A5A40] border border-[#3A5A40]/20' }}">
+                            <span class="w-1.5 h-1.5 rounded-full {{ auth()->user()->isAdmin() ? 'bg-[#7D5312]' : 'bg-[#3A5A40]' }}"></span>
                             <span>{{ strtoupper(auth()->user()->role ?? 'USER') }}</span>
                         </span>
                     </div>
@@ -345,8 +345,8 @@
 
                     @if(auth()->user()?->isAdmin() && !request()->routeIs('admin.*'))
                         <a href="{{ route('admin.dashboard') }}"
-                           class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold text-[#9C6B21] bg-[#F8EFE0] border border-[#9C6B21]/25 hover:bg-[#EFE8DC] transition-colors">
-                            <span class="w-1.5 h-1.5 rounded-full bg-[#9C6B21]"></span>
+                           class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold text-[#7D5312] bg-[#F8EFE0] border border-[#7D5312]/25 hover:bg-[#EFE8DC] transition-colors">
+                            <span class="w-1.5 h-1.5 rounded-full bg-[#7D5312]"></span>
                             <span>Mode Admin</span>
                         </a>
                     @endif
@@ -356,7 +356,7 @@
                         <button type="submit"
                                 class="btn-press inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold
                                        text-[#2C3026] hover:text-[#A6443A] bg-[#FCFBF7] hover:bg-[#F7E6E4] border border-[#E5DDD0] hover:border-[#A6443A]/30 transition-all shadow-xs">
-                            <svg class="w-3.5 h-3.5 text-[#6B6A62]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <svg class="w-3.5 h-3.5 text-[#5A5952]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                       d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
                             </svg>

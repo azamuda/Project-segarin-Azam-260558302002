@@ -33,7 +33,7 @@
                 Segar<span class="{{ $inverted ? 'text-[#556343]' : 'text-[#E8D3B0]' }}">In</span>
             </span>
             @if ($tagline)
-                <span class="{{ $dimensions['sub'] }} uppercase tracking-widest {{ $inverted ? 'text-[#6B6A62]' : 'text-[#EFE8DC]/75' }} -mt-0.5">
+                <span class="{{ $dimensions['sub'] }} uppercase tracking-widest {{ $inverted ? 'text-[#5A5952]' : 'text-[#EFE8DC]/75' }} -mt-0.5">
                     Manajemen Stok Dapur
                 </span>
             @endif

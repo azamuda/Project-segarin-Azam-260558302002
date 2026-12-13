@@ -4,13 +4,13 @@
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
             <div class="flex items-center gap-2 mb-1.5">
-                <span class="w-4 h-px bg-[#9C6B21]"></span>
-                <span class="text-[9px] font-bold uppercase tracking-[0.2em] text-[#9C6B21]">Manajemen Persediaan</span>
+                <span class="w-4 h-px bg-[#7D5312]"></span>
+                <span class="text-[9px] font-bold uppercase tracking-[0.2em] text-[#7D5312]">Manajemen Persediaan</span>
             </div>
             <h1 class="font-serif text-2xl sm:text-3xl font-bold text-[#2C3026] leading-tight">
                 Inventaris Bahan Dapur
             </h1>
-            <p class="text-xs sm:text-sm text-[#6B6A62] mt-0.5">
+            <p class="text-xs sm:text-sm text-[#5A5952] mt-0.5">
                 Catat dan pantau seluruh bahan di kulkas, freezer, maupun rak dapur Anda.
             </p>
         </div>
@@ -29,14 +29,14 @@
             {{-- Search Input Live Debounce --}}
             <div class="sm:col-span-4 relative">
                 <label for="inv-search" class="sr-only">Cari bahan makanan</label>
-                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#8C8A80]">
+                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#5F5E57]">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
                 </div>
                 <input id="inv-search"
                        type="text"
                        wire:model.live.debounce.300ms="search"
                        placeholder="Cari sayuran, daging, susu..."
-                       class="w-full pl-9 pr-4 py-2.5 text-xs sm:text-sm rounded-xl bg-[#F7F3EB] border border-[#DDD4C6] text-[#2C3026] placeholder:text-[#8C8A80] outline-none focus:border-[#556343] transition-all" />
+                       class="w-full pl-9 pr-4 py-2.5 text-xs sm:text-sm rounded-xl bg-[#F7F3EB] border border-[#DDD4C6] text-[#2C3026] placeholder:text-[#5F5E57] outline-none focus:border-[#556343] transition-all" />
             </div>
 
             {{-- Kategori Dropdown --}}
@@ -89,7 +89,7 @@
                     'expired' => 'Kedaluwarsa'
                 ] as $key => $label)
                     <button wire:click="$set('statusFilter', '{{ $key }}')"
-                            class="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all {{ $statusFilter === $key ? 'bg-[#556343] text-[#FCFBF7] shadow-xs' : 'text-[#6B6A62] hover:text-[#2C3026] bg-[#EFE8DC]' }}">
+                            class="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all {{ $statusFilter === $key ? 'bg-[#556343] text-[#FCFBF7] shadow-xs' : 'text-[#5A5952] hover:text-[#2C3026] bg-[#EFE8DC]' }}">
                         {{ $label }}
                     </button>
                 @endforeach
@@ -97,7 +97,7 @@
 
             @if($hasActiveFilters)
                 <button wire:click="resetFilters"
-                        class="px-3 py-1.5 rounded-full text-xs font-semibold text-[#9C6B21] hover:text-[#2C3026] bg-[#F8EFE0] hover:bg-[#EFE8DC] border border-[#9C6B21]/25 whitespace-nowrap transition-all">
+                        class="px-3 py-1.5 rounded-full text-xs font-semibold text-[#7D5312] hover:text-[#2C3026] bg-[#F8EFE0] hover:bg-[#EFE8DC] border border-[#7D5312]/25 whitespace-nowrap transition-all">
                     Reset Filter
                 </button>
             @endif
@@ -116,14 +116,14 @@
                         <button wire:click="addToShoppingList({{ $item->id }})"
                                 aria-label="Tambah {{ $item->name }} ke Daftar Belanja"
                                 title="Tambah ke Daftar Belanja"
-                                class="p-2.5 min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-full text-[#6B6A62] hover:text-[#9C6B21] hover:bg-[#F8EFE0] transition-colors">
+                                class="p-2.5 min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-full text-[#5A5952] hover:text-[#7D5312] hover:bg-[#F8EFE0] transition-colors">
                             🛒
                         </button>
 
                         <button wire:click="openEditModal({{ $item->id }})"
                                 aria-label="Edit {{ $item->name }}"
                                 title="Edit"
-                                class="p-2.5 min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-full text-[#6B6A62] hover:text-[#556343] hover:bg-[#E6EFE6] transition-colors">
+                                class="p-2.5 min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-full text-[#5A5952] hover:text-[#556343] hover:bg-[#E6EFE6] transition-colors">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
                         </button>
 
@@ -131,7 +131,7 @@
                                 wire:confirm="Yakin ingin menghapus bahan ini dari inventaris?"
                                 aria-label="Hapus permanen {{ $item->name }}"
                                 title="Hapus Permanen"
-                                class="p-2.5 min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-full text-[#8C8A80] hover:text-[#A6443A] hover:bg-[#F7E6E4] transition-colors">
+                                class="p-2.5 min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-full text-[#5F5E57] hover:text-[#A6443A] hover:bg-[#F7E6E4] transition-colors">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
                         </button>
                     </div>
@@ -162,10 +162,10 @@
                 </x-slot:actions>
             </x-ui.food-card>
         @empty
-            <div class="col-span-full py-16 text-center text-[#8C8A80] bg-[#FCFBF7] rounded-3xl border border-[#E5DDD0]">
+            <div class="col-span-full py-16 text-center text-[#5F5E57] bg-[#FCFBF7] rounded-3xl border border-[#E5DDD0]">
                 <svg class="w-12 h-12 text-[#556343]/40 mx-auto mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
                 <p class="font-serif text-lg text-[#2C3026]">Belum ada bahan makanan yang sesuai kriteria.</p>
-                <p class="text-xs text-[#6B6A62] mt-1">Coba sesuaikan kata kunci pencarian atau tambahkan stok baru.</p>
+                <p class="text-xs text-[#5A5952] mt-1">Coba sesuaikan kata kunci pencarian atau tambahkan stok baru.</p>
                 <button wire:click="openCreateModal" class="mt-4 px-5 py-2.5 bg-[#556343] text-[#FCFBF7] rounded-full text-xs font-semibold shadow-btn">
                     + Tambah Bahan Sekarang
                 </button>
@@ -186,7 +186,7 @@
             <form wire:submit="saveItem" class="p-6 space-y-4">
                 {{-- Nama Bahan --}}
                 <div>
-                    <label for="inv-name" class="block text-xs font-semibold uppercase tracking-wider text-[#6B6A62] mb-1.5">
+                    <label for="inv-name" class="block text-xs font-semibold uppercase tracking-wider text-[#5A5952] mb-1.5">
                         Nama Bahan Makanan <span class="text-[#A6443A]">*</span>
                     </label>
                     <input id="inv-name" type="text" wire:model="name" placeholder="Misal: Bayam Hijau Organik, Daging Sapi..."
@@ -196,12 +196,12 @@
 
                 {{-- Upload Foto Opsional --}}
                 <div>
-                    <label for="inv-photo" class="block text-xs font-semibold uppercase tracking-wider text-[#6B6A62] mb-1.5">
+                    <label for="inv-photo" class="block text-xs font-semibold uppercase tracking-wider text-[#5A5952] mb-1.5">
                         Foto Barang (Opsional)
                     </label>
                     <input id="inv-photo" type="file" wire:model="photo" accept="image/*"
-                           class="w-full text-xs text-[#6B6A62] file:mr-3 file:py-1.5 file:px-3 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-[#556343] file:text-[#FCFBF7] hover:file:bg-[#445035] cursor-pointer" />
-                    <div wire:loading wire:target="photo" class="mt-1.5 text-xs text-[#9C6B21] font-medium">
+                           class="w-full text-xs text-[#5A5952] file:mr-3 file:py-1.5 file:px-3 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-[#556343] file:text-[#FCFBF7] hover:file:bg-[#445035] cursor-pointer" />
+                    <div wire:loading wire:target="photo" class="mt-1.5 text-xs text-[#7D5312] font-medium">
                         Mengunggah pratinjau foto...
                     </div>
                     @error('photo') <span class="text-[11px] text-[#A6443A] mt-1 block">{{ $message }}</span> @enderror
@@ -224,7 +224,7 @@
                         <div class="mt-2 flex items-center gap-3">
                             <img src="{{ $existingPhotoUrl }}" alt="Foto tersimpan" class="w-14 h-14 rounded-xl object-cover border border-[#E5DDD0]">
                             <div class="flex-1">
-                                <p class="text-xs text-[#6B6A62]">Foto saat ini tersimpan di server.</p>
+                                <p class="text-xs text-[#5A5952]">Foto saat ini tersimpan di server.</p>
                                 <button type="button" wire:click="removePhoto" class="text-[11px] text-[#A6443A] hover:underline mt-0.5">Hapus foto</button>
                             </div>
                         </div>
@@ -234,14 +234,14 @@
                 {{-- Kategori & Tempat Penyimpanan --}}
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                        <label for="inv-category" class="block text-xs font-semibold uppercase tracking-wider text-[#6B6A62] mb-1.5">Kategori</label>
+                        <label for="inv-category" class="block text-xs font-semibold uppercase tracking-wider text-[#5A5952] mb-1.5">Kategori</label>
                         <select id="inv-category" wire:model.live="itemCategory" class="w-full px-3 py-2.5 text-sm rounded-xl bg-[#F7F3EB] border border-[#DDD4C6] text-[#2C3026] outline-none focus:border-[#556343]">
                             @foreach($categories as $cat) <option value="{{ $cat }}">{{ $cat }}</option> @endforeach
                         </select>
                         @error('itemCategory') <span class="text-[11px] text-[#A6443A] mt-1 block">{{ $message }}</span> @enderror
                     </div>
                     <div>
-                        <label for="inv-storage" class="block text-xs font-semibold uppercase tracking-wider text-[#6B6A62] mb-1.5">Lokasi Simpan</label>
+                        <label for="inv-storage" class="block text-xs font-semibold uppercase tracking-wider text-[#5A5952] mb-1.5">Lokasi Simpan</label>
                         <select id="inv-storage" wire:model="itemStorage" class="w-full px-3 py-2.5 text-sm rounded-xl bg-[#F7F3EB] border border-[#DDD4C6] text-[#2C3026] outline-none focus:border-[#556343]">
                             @foreach($storageLocations as $loc) <option value="{{ $loc }}">{{ $loc }}</option> @endforeach
                         </select>
@@ -252,7 +252,7 @@
                 {{-- Jumlah & Satuan --}}
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                        <label for="inv-quantity" class="block text-xs font-semibold uppercase tracking-wider text-[#6B6A62] mb-1.5">
+                        <label for="inv-quantity" class="block text-xs font-semibold uppercase tracking-wider text-[#5A5952] mb-1.5">
                             Jumlah <span class="text-[#A6443A]">*</span>
                         </label>
                         <input id="inv-quantity" type="number" step="any" min="0.01" wire:model="quantity" placeholder="Misal: 500, 2, 1.5"
@@ -260,7 +260,7 @@
                         @error('quantity') <span class="text-[11px] text-[#A6443A] mt-1 block">{{ $message }}</span> @enderror
                     </div>
                     <div>
-                        <label for="inv-unit" class="block text-xs font-semibold uppercase tracking-wider text-[#6B6A62] mb-1.5">
+                        <label for="inv-unit" class="block text-xs font-semibold uppercase tracking-wider text-[#5A5952] mb-1.5">
                             Satuan <span class="text-[#A6443A]">*</span>
                         </label>
                         <input id="inv-unit" type="text" wire:model="unit" placeholder="gram, ikat, liter, pcs"
@@ -272,13 +272,13 @@
                 {{-- Harga Beli & Tanggal Pembelian --}}
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                        <label for="inv-price" class="block text-xs font-semibold uppercase tracking-wider text-[#6B6A62] mb-1.5">Harga Beli (Rp)</label>
+                        <label for="inv-price" class="block text-xs font-semibold uppercase tracking-wider text-[#5A5952] mb-1.5">Harga Beli (Rp)</label>
                         <input id="inv-price" type="number" wire:model="purchasePrice" placeholder="0"
                                class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-[#F7F3EB] border border-[#DDD4C6] text-[#2C3026] outline-none font-mono focus:border-[#556343]" />
                         @error('purchasePrice') <span class="text-[11px] text-[#A6443A] mt-1 block">{{ $message }}</span> @enderror
                     </div>
                     <div>
-                        <label for="inv-purchase-date" class="block text-xs font-semibold uppercase tracking-wider text-[#6B6A62] mb-1.5">Tanggal Pembelian</label>
+                        <label for="inv-purchase-date" class="block text-xs font-semibold uppercase tracking-wider text-[#5A5952] mb-1.5">Tanggal Pembelian</label>
                         <input id="inv-purchase-date" type="date" wire:model="purchaseDate"
                                class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-[#F7F3EB] border border-[#DDD4C6] text-[#2C3026] outline-none focus:border-[#556343]" />
                         @error('purchaseDate') <span class="text-[11px] text-[#A6443A] mt-1 block">{{ $message }}</span> @enderror
@@ -288,7 +288,7 @@
                 {{-- Tanggal Kedaluwarsa --}}
                 <div>
                     <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
-                        <label for="inv-expiry-date" class="block text-xs font-semibold uppercase tracking-wider text-[#6B6A62]">
+                        <label for="inv-expiry-date" class="block text-xs font-semibold uppercase tracking-wider text-[#5A5952]">
                             Estimasi Tanggal Kedaluwarsa <span class="text-[#A6443A]">*</span>
                         </label>
                         <div class="flex flex-wrap items-center gap-1">
@@ -307,7 +307,7 @@
 
                 {{-- Catatan Opsional --}}
                 <div>
-                    <label for="inv-notes" class="block text-xs font-semibold uppercase tracking-wider text-[#6B6A62] mb-1.5">Catatan Tambahan (Opsional)</label>
+                    <label for="inv-notes" class="block text-xs font-semibold uppercase tracking-wider text-[#5A5952] mb-1.5">Catatan Tambahan (Opsional)</label>
                     <input id="inv-notes" type="text" wire:model="notes" placeholder="Misal: Beli di pasar induk, baru dibuka..."
                            class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-[#F7F3EB] border border-[#DDD4C6] text-[#2C3026] outline-none focus:border-[#556343]" />
                     @error('notes') <span class="text-[11px] text-[#A6443A] mt-1 block">{{ $message }}</span> @enderror
@@ -316,7 +316,7 @@
                 {{-- Submit Footer --}}
                 <div class="pt-4 flex items-center justify-end gap-3 border-t border-[#EDE5D8]">
                     <button type="button" wire:click="$set('showModal', false)"
-                            class="px-4 py-2 rounded-full text-xs font-semibold text-[#6B6A62] hover:text-[#2C3026]">
+                            class="px-4 py-2 rounded-full text-xs font-semibold text-[#5A5952] hover:text-[#2C3026]">
                         Batal
                     </button>
                     <button type="submit"
@@ -338,19 +338,19 @@
                     maxWidth="max-w-md"
                     headerVariant="light">
             <form wire:submit="confirmConsume" class="p-6 space-y-4">
-                <p class="text-xs text-[#6B6A62] leading-relaxed">
+                <p class="text-xs text-[#5A5952] leading-relaxed">
                     Stok tersedia saat ini: <strong class="text-[#2C3026] font-mono">{{ $consumeMaxAmount }} {{ $consumeItemUnit }}</strong>. Pilih apakah ingin mengurangi sebagian porsi atau menghabiskan semuanya.
                 </p>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     <button type="button"
                             wire:click="$set('consumeMode', 'partial')"
-                            class="px-4 py-2.5 rounded-2xl text-xs font-semibold border transition-all text-left {{ $consumeMode === 'partial' ? 'bg-[#E6EFE6] border-[#3A5A40] text-[#3A5A40]' : 'bg-[#F7F3EB] border-[#E5DDD0] text-[#6B6A62]' }}">
+                            class="px-4 py-2.5 rounded-2xl text-xs font-semibold border transition-all text-left {{ $consumeMode === 'partial' ? 'bg-[#E6EFE6] border-[#3A5A40] text-[#3A5A40]' : 'bg-[#F7F3EB] border-[#E5DDD0] text-[#5A5952]' }}">
                         Kurangi Sebagian
                     </button>
                     <button type="button"
                             wire:click="$set('consumeMode', 'all')"
-                            class="px-4 py-2.5 rounded-2xl text-xs font-semibold border transition-all text-left {{ $consumeMode === 'all' ? 'bg-[#556343] border-[#556343] text-[#FCFBF7]' : 'bg-[#F7F3EB] border-[#E5DDD0] text-[#6B6A62]' }}">
+                            class="px-4 py-2.5 rounded-2xl text-xs font-semibold border transition-all text-left {{ $consumeMode === 'all' ? 'bg-[#556343] border-[#556343] text-[#FCFBF7]' : 'bg-[#F7F3EB] border-[#E5DDD0] text-[#5A5952]' }}">
                         Habiskan Semua
                     </button>
                 </div>
@@ -372,7 +372,7 @@
                 @endif
 
                 <div class="pt-3 flex items-center justify-end gap-2.5 border-t border-[#EDE5D8]">
-                    <button type="button" wire:click="$set('showConsumeModal', false)" class="px-4 py-2 rounded-full text-xs font-semibold text-[#6B6A62] hover:bg-[#EFE8DC]">
+                    <button type="button" wire:click="$set('showConsumeModal', false)" class="px-4 py-2 rounded-full text-xs font-semibold text-[#5A5952] hover:bg-[#EFE8DC]">
                         Batal
                     </button>
                     <button type="submit" class="btn-press px-5 py-2.5 rounded-full text-xs font-semibold text-[#FCFBF7] bg-[#556343] hover:bg-[#445035] shadow-btn">

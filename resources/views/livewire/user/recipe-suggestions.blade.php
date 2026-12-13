@@ -4,22 +4,22 @@
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
             <div class="flex items-center gap-2 mb-1.5">
-                <span class="w-4 h-px bg-[#9C6B21]"></span>
-                <span class="text-[9px] font-bold uppercase tracking-[0.2em] text-[#9C6B21]">
+                <span class="w-4 h-px bg-[#7D5312]"></span>
+                <span class="text-[9px] font-bold uppercase tracking-[0.2em] text-[#7D5312]">
                     {{ $isLiveAiConfigured ? 'Asisten Dapur · Gemini AI Aktif' : 'Asisten Dapur · Smart Local Engine' }}
                 </span>
             </div>
             <h1 class="font-serif text-2xl sm:text-3xl font-bold text-[#2C3026] leading-tight">
                 Saran Menu Olahan Cerdas
             </h1>
-            <p class="text-xs sm:text-sm text-[#6B6A62] mt-0.5">
+            <p class="text-xs sm:text-sm text-[#5A5952] mt-0.5">
                 Rekomendasi hidangan praktis berbasis bahan makanan nyata di dapur Anda yang mendekati tanggal kedaluwarsa.
             </p>
         </div>
 
         @if($expiringCount > 0)
-            <div class="flex items-center gap-2 px-4 py-2 rounded-full bg-[#F8EFE0] border border-[#9C6B21]/25 text-xs text-[#9C6B21] font-medium self-start sm:self-auto">
-                <span class="w-2 h-2 rounded-full bg-[#9C6B21] animate-ping"></span>
+            <div class="flex items-center gap-2 px-4 py-2 rounded-full bg-[#F8EFE0] border border-[#7D5312]/25 text-xs text-[#7D5312] font-medium self-start sm:self-auto">
+                <span class="w-2 h-2 rounded-full bg-[#7D5312] animate-ping"></span>
                 <span>Ada <strong>{{ $expiringCount }} bahan</strong> perlu diselamatkan segera!</span>
             </div>
         @endif
@@ -71,12 +71,12 @@
                         <div wire:key="smart-sug-{{ $idx }}"
                              class="p-4 rounded-2xl bg-[#FCFBF7] text-[#2C3026] border border-[#E5DDD0] flex flex-col justify-between space-y-3">
                             <div class="space-y-2">
-                                <div class="flex items-center justify-between gap-2 text-[10px] text-[#6B6A62]">
-                                    <span class="font-bold uppercase tracking-wider text-[#9C6B21]">Rekomendasi #{{ $idx + 1 }}</span>
+                                <div class="flex items-center justify-between gap-2 text-[10px] text-[#5A5952]">
+                                    <span class="font-bold uppercase tracking-wider text-[#7D5312]">Rekomendasi #{{ $idx + 1 }}</span>
                                     <span>⏱️ {{ $sug['prep_time'] }} · {{ $sug['difficulty'] }}</span>
                                 </div>
                                 <h3 class="font-serif font-bold text-base text-[#2C3026] leading-snug">{{ $sug['title'] }}</h3>
-                                <p class="text-[11px] text-[#6B6A62] leading-relaxed">{{ $sug['reason'] }}</p>
+                                <p class="text-[11px] text-[#5A5952] leading-relaxed">{{ $sug['reason'] }}</p>
 
                                 <div class="flex flex-wrap gap-1 pt-1">
                                     @foreach($sug['ingredients'] as $ing)
@@ -86,7 +86,7 @@
                                     @endforeach
                                 </div>
 
-                                <ol class="list-decimal list-inside text-[11px] text-[#6B6A62] space-y-1 pt-1 border-t border-[#EDE5D8]">
+                                <ol class="list-decimal list-inside text-[11px] text-[#5A5952] space-y-1 pt-1 border-t border-[#EDE5D8]">
                                     @foreach($sug['steps'] as $step)
                                         <li class="leading-snug">{{ $step }}</li>
                                     @endforeach
@@ -110,14 +110,14 @@
     <div class="p-4 sm:p-5 rounded-3xl bg-[#FCFBF7] border border-[#E5DDD0] shadow-card flex flex-col lg:flex-row gap-3 items-center justify-between">
         <div class="relative w-full lg:w-80">
             <label for="recipe-search" class="sr-only">Cari resep atau bahan</label>
-            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#8C8A80]">
+            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#5F5E57]">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
             </div>
             <input id="recipe-search"
                    type="text"
                    wire:model.live.debounce.300ms="search"
                    placeholder="Cari resep atau bahan (misal: Ayam, Bayam, Telur)..."
-                   class="w-full pl-9 pr-4 py-2.5 text-xs sm:text-sm rounded-xl bg-[#F7F3EB] border border-[#DDD4C6] text-[#2C3026] placeholder:text-[#8C8A80] outline-none focus:border-[#556343]" />
+                   class="w-full pl-9 pr-4 py-2.5 text-xs sm:text-sm rounded-xl bg-[#F7F3EB] border border-[#DDD4C6] text-[#2C3026] placeholder:text-[#5F5E57] outline-none focus:border-[#556343]" />
         </div>
 
         <div class="flex flex-wrap items-center gap-1.5 w-full lg:w-auto">
@@ -132,7 +132,7 @@
                 'sarapan' => 'Sarapan & Roti',
             ] as $key => $label)
                 <button wire:click="$set('selectedCategory', '{{ $key }}')"
-                        class="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all {{ ($selectedCategory === $key || ($key === 'sayuran' && $selectedCategory === 'sayur')) ? 'bg-[#556343] text-[#FCFBF7] shadow-xs' : 'bg-[#EFE8DC] text-[#6B6A62] hover:text-[#2C3026]' }}">
+                        class="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all {{ ($selectedCategory === $key || ($key === 'sayuran' && $selectedCategory === 'sayur')) ? 'bg-[#556343] text-[#FCFBF7] shadow-xs' : 'bg-[#EFE8DC] text-[#5A5952] hover:text-[#2C3026]' }}">
                     {{ $label }}
                 </button>
             @endforeach
@@ -143,7 +143,7 @@
     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
         @forelse($recipes as $recipe)
             <div wire:key="recipe-{{ Str::slug($recipe['title']) }}"
-                 class="p-6 rounded-3xl bg-[#FCFBF7] border {{ count($recipe['expiring_ingredients']) > 0 ? 'border-[#9C6B21]/50 ring-1 ring-[#9C6B21]/20' : 'border-[#E5DDD0]' }} shadow-card hover:shadow-card-hover transition-all flex flex-col justify-between group">
+                 class="p-6 rounded-3xl bg-[#FCFBF7] border {{ count($recipe['expiring_ingredients']) > 0 ? 'border-[#7D5312]/50 ring-1 ring-[#7D5312]/20' : 'border-[#E5DDD0]' }} shadow-card hover:shadow-card-hover transition-all flex flex-col justify-between group">
 
                 <div>
                     {{-- Badges --}}
@@ -153,7 +153,7 @@
                                 {{ $recipe['category'] }}
                             </span>
                             @if(count($recipe['expiring_ingredients']) > 0)
-                                <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-[#F8EFE0] text-[#9C6B21] border border-[#9C6B21]/25">
+                                <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-[#F8EFE0] text-[#7D5312] border border-[#7D5312]/25">
                                     🔥 Prioritas Bahan Hampir Basi
                                 </span>
                             @elseif(count($recipe['available_ingredients']) > 0)
@@ -162,7 +162,7 @@
                                 </span>
                             @endif
                         </div>
-                        <div class="flex items-center gap-2 text-xs text-[#6B6A62]">
+                        <div class="flex items-center gap-2 text-xs text-[#5A5952]">
                             <span>⏱️ {{ $recipe['prep_time'] }}</span>
                             <span>•</span>
                             <span>{{ $recipe['difficulty'] }}</span>
@@ -173,13 +173,13 @@
                         {{ $recipe['title'] }}
                     </h3>
 
-                    <p class="text-xs text-[#6B6A62] mt-2 leading-relaxed">
+                    <p class="text-xs text-[#5A5952] mt-2 leading-relaxed">
                         {{ $recipe['description'] }}
                     </p>
 
                     {{-- Target Bahan Yang Diselamatkan --}}
                     <div class="mt-4 pt-3 border-t border-[#EDE5D8]">
-                        <span class="text-[10px] font-bold uppercase tracking-wider text-[#9C6B21]">Bahan Utama:</span>
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-[#7D5312]">Bahan Utama:</span>
                         <div class="flex flex-wrap gap-1.5 mt-1.5">
                             @foreach($recipe['matched_ingredients'] as $ing)
                                 @php
@@ -187,7 +187,7 @@
                                     $isAvailable = in_array($ing, $recipe['available_ingredients']);
                                 @endphp
                                 <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full border flex items-center gap-1
-                                      {{ $isExpiring ? 'bg-[#F8EFE0] border-[#9C6B21]/30 text-[#9C6B21]' : ($isAvailable ? 'bg-[#E6EFE6] border-[#3A5A40]/25 text-[#3A5A40]' : 'bg-[#F7F3EB] border-[#E5DDD0] text-[#2C3026]') }}">
+                                      {{ $isExpiring ? 'bg-[#F8EFE0] border-[#7D5312]/30 text-[#7D5312]' : ($isAvailable ? 'bg-[#E6EFE6] border-[#3A5A40]/25 text-[#3A5A40]' : 'bg-[#F7F3EB] border-[#E5DDD0] text-[#2C3026]') }}">
                                     <span>{{ $isExpiring ? '⚠️' : ($isAvailable ? '✓' : '🥬') }}</span>
                                     <span>{{ $ing }}</span>
                                 </span>
@@ -197,8 +197,8 @@
 
                     {{-- Langkah Singkat --}}
                     <div class="mt-4 p-4 rounded-2xl bg-[#F7F3EB] border border-[#EDE5D8] space-y-1.5">
-                        <span class="text-[10px] font-bold uppercase tracking-wider text-[#6B6A62]">Langkah Kilat:</span>
-                        <ol class="list-decimal list-inside text-xs text-[#6B6A62] space-y-1 pl-1">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-[#5A5952]">Langkah Kilat:</span>
+                        <ol class="list-decimal list-inside text-xs text-[#5A5952] space-y-1 pl-1">
                             @foreach($recipe['steps'] as $step)
                                 <li class="leading-relaxed">{{ $step }}</li>
                             @endforeach
@@ -221,9 +221,9 @@
                 </div>
             </div>
         @empty
-            <div class="col-span-full py-12 text-center bg-[#FCFBF7] rounded-3xl border border-[#E5DDD0] text-[#8C8A80]">
+            <div class="col-span-full py-12 text-center bg-[#FCFBF7] rounded-3xl border border-[#E5DDD0] text-[#5F5E57]">
                 <p class="font-serif text-base text-[#2C3026]">Tidak ada resep yang cocok dengan pencarian Anda.</p>
-                <p class="text-xs text-[#6B6A62] mt-1">Coba kata kunci lain atau pilih kategori "Semua".</p>
+                <p class="text-xs text-[#5A5952] mt-1">Coba kata kunci lain atau pilih kategori "Semua".</p>
             </div>
         @endforelse
     </div>
@@ -235,7 +235,7 @@
                     closeAction="$set('showCookModal', false)"
                     headerVariant="light">
             <form wire:submit="confirmCook" class="p-6 space-y-4">
-                <p class="text-xs text-[#6B6A62] leading-relaxed">
+                <p class="text-xs text-[#5A5952] leading-relaxed">
                     Beberapa bahan di dapur memiliki stok lebih dari 1 porsi. Pilih jumlah yang ingin dikurangi untuk resep ini agar sisa bahan tetap tercatat aktif.
                 </p>
 
@@ -244,7 +244,7 @@
                         <div wire:key="cook-adj-{{ $adj['id'] }}" class="p-4 rounded-2xl bg-[#F7F3EB] border border-[#E5DDD0] space-y-2.5">
                             <div class="flex items-center justify-between gap-2">
                                 <span class="font-serif font-bold text-sm text-[#2C3026]">{{ $adj['name'] }}</span>
-                                <span class="text-[11px] font-mono text-[#6B6A62]">Stok: {{ $adj['quantity_label'] }} {{ $adj['unit'] }}</span>
+                                <span class="text-[11px] font-mono text-[#5A5952]">Stok: {{ $adj['quantity_label'] }} {{ $adj['unit'] }}</span>
                             </div>
 
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 items-center">
@@ -272,7 +272,7 @@
                                                    max="{{ $adj['max_quantity'] }}"
                                                    wire:model="cookAdjustments.{{ $idx }}.amount"
                                                    class="w-full text-xs rounded-xl bg-[#FCFBF7] border border-[#DDD4C6] px-3 py-2 text-[#2C3026] font-mono outline-none focus:border-[#556343]" />
-                                            <span class="text-xs text-[#6B6A62] shrink-0">{{ $adj['unit'] }}</span>
+                                            <span class="text-xs text-[#5A5952] shrink-0">{{ $adj['unit'] }}</span>
                                         </div>
                                         @error("cookAdjustments.{$idx}.amount")
                                             <span class="text-[10px] text-[#A6443A] mt-1 block">{{ $message }}</span>
@@ -285,7 +285,7 @@
                 </div>
 
                 <div class="pt-3 flex items-center justify-end gap-2.5 border-t border-[#EDE5D8]">
-                    <button type="button" wire:click="$set('showCookModal', false)" class="px-4 py-2 rounded-full text-xs font-semibold text-[#6B6A62] hover:bg-[#EFE8DC]">
+                    <button type="button" wire:click="$set('showCookModal', false)" class="px-4 py-2 rounded-full text-xs font-semibold text-[#5A5952] hover:bg-[#EFE8DC]">
                         Batal
                     </button>
                     <button type="submit" class="btn-press px-5 py-2.5 rounded-full text-xs font-semibold text-[#FCFBF7] bg-[#556343] hover:bg-[#445035] shadow-btn">

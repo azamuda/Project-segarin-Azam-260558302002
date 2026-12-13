@@ -23,13 +23,13 @@
         </div>
 
         <div class="space-y-2">
-            <span class="inline-flex items-center gap-1.5 rounded-full bg-[#F8EFE0] border border-[#9C6B21]/25 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.2em] text-[#9C6B21]">
+            <span class="inline-flex items-center gap-1.5 rounded-full bg-[#F8EFE0] border border-[#7D5312]/25 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.2em] text-[#7D5312]">
                 Galat 404
             </span>
             <h1 class="font-serif text-3xl sm:text-4xl font-bold text-[#2C3026]">
                 Halaman Tidak Ditemukan
             </h1>
-            <p class="text-sm text-[#6B6A62] leading-relaxed">
+            <p class="text-sm text-[#5A5952] leading-relaxed">
                 Maaf, halaman dapur yang Anda cari tidak tersedia atau tautannya sudah berpindah.
             </p>
         </div>

@@ -22,7 +22,7 @@
     };
 
     $closeBtnClass = $headerVariant === 'light'
-        ? 'text-[#6B6A62] hover:text-[#2C3026] hover:bg-[#EFE8DC]'
+        ? 'text-[#5A5952] hover:text-[#2C3026] hover:bg-[#EFE8DC]'
         : 'text-[#FCFBF7]/80 hover:text-[#FCFBF7] hover:bg-[#FCFBF7]/10';
 @endphp
 

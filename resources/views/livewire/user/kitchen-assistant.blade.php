@@ -64,7 +64,7 @@
                     <div class="max-w-2xl w-fit {{ $msg['role'] === 'user' ? 'items-end' : 'items-start' }} flex flex-col gap-1.5">
 
                         {{-- Label Pengirim --}}
-                        <div class="flex items-center gap-2 px-1 text-[10px] font-semibold uppercase tracking-wider text-[#6B6A62]">
+                        <div class="flex items-center gap-2 px-1 text-[10px] font-semibold uppercase tracking-wider text-[#5A5952]">
                             @if($msg['role'] === 'user')
                                 <span>Anda</span>
                             @else
@@ -73,12 +73,12 @@
                                     <span>Asisten SegarIn</span>
                                 </span>
                                 @if(!empty($msg['mode_label']))
-                                    <span class="px-2 py-0.5 rounded-full bg-[#EFE8DC] text-[#6B6A62] border border-[#E2D9C8] normal-case tracking-normal font-medium">
+                                    <span class="px-2 py-0.5 rounded-full bg-[#EFE8DC] text-[#5A5952] border border-[#E2D9C8] normal-case tracking-normal font-medium">
                                         {{ $msg['mode_label'] }}
                                     </span>
                                 @endif
                             @endif
-                            <span class="font-mono text-[#8C8A80]">{{ $msg['time'] }}</span>
+                            <span class="font-mono text-[#5F5E57]">{{ $msg['time'] }}</span>
                         </div>
 
                         {{-- Bubble Pesan --}}
@@ -97,7 +97,7 @@
 
             {{-- Indikator Loading Livewire --}}
             <div wire:loading wire:target="ask,askQuickPrompt" class="flex justify-start">
-                <div class="rounded-2xl rounded-tl-sm px-5 py-3.5 bg-[#EFE8DC] border border-[#E2D9C8] text-[#6B6A62] text-xs font-medium inline-flex items-center gap-2.5">
+                <div class="rounded-2xl rounded-tl-sm px-5 py-3.5 bg-[#EFE8DC] border border-[#E2D9C8] text-[#5A5952] text-xs font-medium inline-flex items-center gap-2.5">
                     <span class="w-2 h-2 rounded-full bg-[#556343] animate-ping"></span>
                     <span>Asisten SegarIn sedang menyiapkan jawaban berdasarkan stok dapur Anda...</span>
                 </div>
@@ -106,7 +106,7 @@
 
         {{-- Pertanyaan Cepat (Quick Prompts) --}}
         <div class="px-5 sm:px-7 py-3.5 bg-[#EFE8DC]/65 border-t border-[#E5DDD0]">
-            <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-[#6B6A62] mb-2.5">
+            <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-[#5A5952] mb-2.5">
                 Pertanyaan Cepat
             </p>
             <div class="flex flex-wrap gap-2">
@@ -131,7 +131,7 @@
                            type="text"
                            wire:model="question"
                            placeholder="Tanya apa saja, misal: 'Apa resep yang enak untuk memasak nasi goreng?' atau cek stok kulkas"
-                           class="w-full rounded-xl border border-[#DDD4C6] bg-[#FCFBF7] px-4 py-3 text-sm text-[#2C3026] placeholder:text-[#8C8A80] focus:border-[#556343] focus:outline-none focus:ring-2 focus:ring-[#556343]/25" />
+                           class="w-full rounded-xl border border-[#DDD4C6] bg-[#FCFBF7] px-4 py-3 text-sm text-[#2C3026] placeholder:text-[#5F5E57] focus:border-[#556343] focus:outline-none focus:ring-2 focus:ring-[#556343]/25" />
                 </div>
 
                 <button type="submit"

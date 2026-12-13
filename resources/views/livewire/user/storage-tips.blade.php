@@ -4,13 +4,13 @@
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
             <div class="flex items-center gap-2.5 mb-2">
-                <div class="w-5 h-px bg-[#9C6B21]/60"></div>
-                <span class="text-[9px] font-bold uppercase tracking-[0.2em] text-[#9C6B21]">Panduan Preservasi</span>
+                <div class="w-5 h-px bg-[#7D5312]/60"></div>
+                <span class="text-[9px] font-bold uppercase tracking-[0.2em] text-[#7D5312]">Panduan Preservasi</span>
             </div>
             <h1 class="font-serif text-2xl sm:text-3xl font-bold text-[#2C3026] leading-tight">
                 Tips Penyimpanan Bahan Makanan
             </h1>
-            <p class="text-sm text-[#6B6A62] mt-1">
+            <p class="text-sm text-[#5A5952] mt-1">
                 Panduan praktis memperpanjang masa simpan dan menjaga nutrisi bahan dapur agar tidak cepat membusuk.
             </p>
         </div>
@@ -20,14 +20,14 @@
     <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div class="relative w-full lg:w-72">
             <label for="tips-search" class="sr-only">Cari tips penyimpanan</label>
-            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#8C8A80]">
+            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#5F5E57]">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
             </div>
             <input id="tips-search"
                    type="text"
                    wire:model.live.debounce.300ms="search"
                    placeholder="Cari tips penyimpanan..."
-                   class="w-full pl-9 pr-4 py-2.5 text-xs rounded-xl bg-[#FCFBF7] border border-[#DDD4C6] text-[#2C3026] placeholder:text-[#8C8A80] outline-none focus:border-[#556343]" />
+                   class="w-full pl-9 pr-4 py-2.5 text-xs rounded-xl bg-[#FCFBF7] border border-[#DDD4C6] text-[#2C3026] placeholder:text-[#5F5E57] outline-none focus:border-[#556343]" />
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
@@ -41,7 +41,7 @@
                 'pantry' => '🧄 Bumbu & Pantry'
             ] as $key => $label)
                 <button wire:click="$set('selectedCategory', '{{ $key }}')"
-                        class="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all {{ $selectedCategory === $key ? 'bg-[#556343] text-[#FCFBF7] shadow-xs' : 'bg-[#FCFBF7] border border-[#E5DDD0] text-[#6B6A62] hover:text-[#2C3026]' }}">
+                        class="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all {{ $selectedCategory === $key ? 'bg-[#556343] text-[#FCFBF7] shadow-xs' : 'bg-[#FCFBF7] border border-[#E5DDD0] text-[#5A5952] hover:text-[#2C3026]' }}">
                     {{ $label }}
                 </button>
             @endforeach
@@ -57,10 +57,10 @@
                     <div class="flex items-start justify-between">
                         <span class="text-2xl p-2.5 rounded-2xl bg-[#F7F3EB] border border-[#EDE5D8]">{{ $tip['icon'] }}</span>
                         <div class="text-right">
-                            <span class="text-[10px] font-bold uppercase tracking-wider text-[#9C6B21] bg-[#F8EFE0] border border-[#9C6B21]/20 px-2.5 py-0.5 rounded-full">
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-[#7D5312] bg-[#F8EFE0] border border-[#7D5312]/20 px-2.5 py-0.5 rounded-full">
                                 {{ $tip['duration'] }}
                             </span>
-                            <span class="block text-[10px] text-[#8C8A80] font-mono mt-1">Suhu: {{ $tip['temp'] }}</span>
+                            <span class="block text-[10px] text-[#5F5E57] font-mono mt-1">Suhu: {{ $tip['temp'] }}</span>
                         </div>
                     </div>
 
@@ -69,7 +69,7 @@
                         <h2 class="font-serif text-base font-bold text-[#2C3026] leading-snug mt-0.5">
                             {{ $tip['title'] }}
                         </h2>
-                        <p class="text-[11px] text-[#9C6B21] font-medium mt-1 flex items-center gap-1">
+                        <p class="text-[11px] text-[#7D5312] font-medium mt-1 flex items-center gap-1">
                             <span>📍 Lokasi:</span>
                             <span class="underline underline-offset-2">{{ $tip['storage'] }}</span>
                         </p>
@@ -93,7 +93,7 @@
                 </div>
             </div>
         @empty
-            <div class="col-span-full py-12 text-center text-[#8C8A80] bg-[#FCFBF7] rounded-3xl border border-[#E5DDD0]">
+            <div class="col-span-full py-12 text-center text-[#5F5E57] bg-[#FCFBF7] rounded-3xl border border-[#E5DDD0]">
                 <p class="font-serif text-base text-[#2C3026]">Tidak ada tips untuk kategori ini.</p>
             </div>
         @endforelse

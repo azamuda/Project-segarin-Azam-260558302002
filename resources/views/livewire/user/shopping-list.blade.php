@@ -4,13 +4,13 @@
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
             <div class="flex items-center gap-2 mb-1.5">
-                <span class="w-4 h-px bg-[#9C6B21]"></span>
-                <span class="text-[9px] font-bold uppercase tracking-[0.2em] text-[#9C6B21]">Kolaborasi Keluarga</span>
+                <span class="w-4 h-px bg-[#7D5312]"></span>
+                <span class="text-[9px] font-bold uppercase tracking-[0.2em] text-[#7D5312]">Kolaborasi Keluarga</span>
             </div>
             <h1 class="font-serif text-2xl sm:text-3xl font-bold text-[#2C3026] leading-tight">
                 Daftar Belanja Kebutuhan Dapur
             </h1>
-            <p class="text-xs sm:text-sm text-[#6B6A62] mt-0.5">
+            <p class="text-xs sm:text-sm text-[#5A5952] mt-0.5">
                 Rencanakan belanjaan sebelum ke pasar/supermarket agar tidak membeli bahan berlebih.
             </p>
         </div>
@@ -40,7 +40,7 @@
             <div class="flex-1">
                 <div class="flex items-center justify-between text-xs mb-1.5">
                     <span class="font-semibold text-[#2C3026]">Progres Belanja</span>
-                    <span class="font-mono font-bold text-[#9C6B21]">{{ $completed->count() }} / {{ $totalShop }} item ({{ $shopProgress }}%)</span>
+                    <span class="font-mono font-bold text-[#7D5312]">{{ $completed->count() }} / {{ $totalShop }} item ({{ $shopProgress }}%)</span>
                 </div>
                 <div class="w-full h-2 rounded-full bg-[#EFE8DC] overflow-hidden border border-[#E2D9C8]">
                     <div class="h-full bg-[#3A5A40] rounded-full transition-all duration-500" style="width: {{ $shopProgress }}%"></div>
@@ -55,14 +55,14 @@
             <div class="flex-1">
                 <label for="shop-add-name" class="sr-only">Nama bahan belanjaan</label>
                 <input id="shop-add-name" type="text" wire:model="name" placeholder="Mau beli apa? (Misal: Bawang Bombay, Telur Ayam...)"
-                       class="w-full px-4 py-2.5 text-sm rounded-xl bg-[#F7F3EB] border border-[#DDD4C6] text-[#2C3026] outline-none focus:border-[#556343] placeholder:text-[#8C8A80]" />
+                       class="w-full px-4 py-2.5 text-sm rounded-xl bg-[#F7F3EB] border border-[#DDD4C6] text-[#2C3026] outline-none focus:border-[#556343] placeholder:text-[#5F5E57]" />
                 @error('name') <span class="text-[11px] text-[#A6443A] mt-1 block">{{ $message }}</span> @enderror
             </div>
 
             <div class="w-full sm:w-36">
                 <label for="shop-add-qty" class="sr-only">Jumlah belanjaan</label>
                 <input id="shop-add-qty" type="text" wire:model="quantity" placeholder="Jumlah (1 kg, 2 pack)"
-                       class="w-full px-3 py-2.5 text-sm rounded-xl bg-[#F7F3EB] border border-[#DDD4C6] text-[#2C3026] outline-none focus:border-[#556343] placeholder:text-[#8C8A80]" />
+                       class="w-full px-3 py-2.5 text-sm rounded-xl bg-[#F7F3EB] border border-[#DDD4C6] text-[#2C3026] outline-none focus:border-[#556343] placeholder:text-[#5F5E57]" />
                 @error('quantity') <span class="text-[11px] text-[#A6443A] mt-1 block">{{ $message }}</span> @enderror
             </div>
 
@@ -92,7 +92,7 @@
             <div class="flex items-center justify-between pb-2 border-b border-[#E5DDD0]">
                 <h2 class="font-serif font-bold text-lg text-[#2C3026] flex items-center gap-2">
                     <span>Perlu Dibeli</span>
-                    <span class="text-xs font-mono font-bold px-2.5 py-0.5 rounded-full bg-[#F8EFE0] text-[#9C6B21]">
+                    <span class="text-xs font-mono font-bold px-2.5 py-0.5 rounded-full bg-[#F8EFE0] text-[#7D5312]">
                         {{ $pending->count() }}
                     </span>
                 </h2>
@@ -112,7 +112,7 @@
                             </button>
                             <div class="min-w-0">
                                 <h3 class="font-bold text-sm text-[#2C3026] truncate">{{ $item->name }}</h3>
-                                <span class="text-xs text-[#6B6A62]">{{ $item->quantity }} · {{ $item->category }}</span>
+                                <span class="text-xs text-[#5A5952]">{{ $item->quantity }} · {{ $item->category }}</span>
                             </div>
                         </div>
 
@@ -120,23 +120,23 @@
                             <button wire:click="startEdit({{ $item->id }})"
                                     aria-label="Ubah {{ $item->name }}"
                                     title="Ubah item"
-                                    class="p-2.5 min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-full text-[#6B6A62] hover:text-[#556343] hover:bg-[#E6EFE6] transition-colors">
+                                    class="p-2.5 min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-full text-[#5A5952] hover:text-[#556343] hover:bg-[#E6EFE6] transition-colors">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
                             </button>
 
                             <button wire:click="deleteItem({{ $item->id }})"
                                     aria-label="Hapus {{ $item->name }}"
                                     title="Hapus"
-                                    class="p-2.5 min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-full text-[#8C8A80] hover:text-[#A6443A] hover:bg-[#F7E6E4] transition-colors">
+                                    class="p-2.5 min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-full text-[#5F5E57] hover:text-[#A6443A] hover:bg-[#F7E6E4] transition-colors">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                             </button>
                         </div>
                     </div>
                 @empty
-                    <div class="p-8 text-center text-[#8C8A80] bg-[#FCFBF7] rounded-2xl border border-[#E5DDD0]">
+                    <div class="p-8 text-center text-[#5F5E57] bg-[#FCFBF7] rounded-2xl border border-[#E5DDD0]">
                         <svg class="w-8 h-8 text-[#556343]/40 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                         <p class="font-serif text-sm text-[#2C3026]">Belum ada daftar belanjaan baru.</p>
-                        <p class="text-xs text-[#6B6A62] mt-0.5">Semua kebutuhan dapur telah terbeli!</p>
+                        <p class="text-xs text-[#5A5952] mt-0.5">Semua kebutuhan dapur telah terbeli!</p>
                     </div>
                 @endforelse
             </div>
@@ -145,7 +145,7 @@
         {{-- Kolom Kanan: Sudah Dibeli (Siap Masuk Kulkas) --}}
         <div class="space-y-3">
             <div class="flex items-center justify-between pb-2 border-b border-[#E5DDD0]">
-                <h2 class="font-serif font-bold text-lg text-[#6B6A62] flex items-center gap-2">
+                <h2 class="font-serif font-bold text-lg text-[#5A5952] flex items-center gap-2">
                     <span>Sudah Dibeli</span>
                     <span class="text-xs font-mono font-bold px-2.5 py-0.5 rounded-full bg-[#E6EFE6] text-[#3A5A40]">
                         {{ $completed->count() }}
@@ -167,8 +167,8 @@
                                 </span>
                             </button>
                             <div class="min-w-0">
-                                <h3 class="font-medium text-sm text-[#6B6A62] line-through truncate">{{ $item->name }}</h3>
-                                <span class="text-[11px] text-[#8C8A80]">{{ $item->quantity }} · Selesai dibeli</span>
+                                <h3 class="font-medium text-sm text-[#5A5952] line-through truncate">{{ $item->name }}</h3>
+                                <span class="text-[11px] text-[#5F5E57]">{{ $item->quantity }} · Selesai dibeli</span>
                             </div>
                         </div>
 
@@ -183,13 +183,13 @@
                             <button wire:click="deleteItem({{ $item->id }})"
                                     aria-label="Hapus {{ $item->name }}"
                                     title="Hapus"
-                                    class="p-2.5 min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-full text-[#8C8A80] hover:text-[#A6443A] hover:bg-[#F7E6E4] transition-colors">
+                                    class="p-2.5 min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-full text-[#5F5E57] hover:text-[#A6443A] hover:bg-[#F7E6E4] transition-colors">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                             </button>
                         </div>
                     </div>
                 @empty
-                    <div class="p-8 text-center text-[#8C8A80] bg-[#FCFBF7]/70 rounded-2xl border border-[#EDE5D8]">
+                    <div class="p-8 text-center text-[#5F5E57] bg-[#FCFBF7]/70 rounded-2xl border border-[#EDE5D8]">
                         <p class="text-xs">Centang belanjaan yang telah dibeli untuk memindahkannya ke stok kulkas.</p>
                     </div>
                 @endforelse
@@ -230,7 +230,7 @@
                 </div>
 
                 <div class="flex items-center justify-end gap-2 pt-3 border-t border-[#EDE5D8]">
-                    <button type="button" wire:click="cancelEdit" class="px-4 py-2 rounded-full text-xs font-medium text-[#6B6A62] hover:bg-[#EFE8DC]">Batal</button>
+                    <button type="button" wire:click="cancelEdit" class="px-4 py-2 rounded-full text-xs font-medium text-[#5A5952] hover:bg-[#EFE8DC]">Batal</button>
                     <button type="submit" class="btn-press px-5 py-2 rounded-full text-xs font-semibold text-[#FCFBF7] bg-[#556343] hover:bg-[#445035] shadow-btn">Simpan Perubahan</button>
                 </div>
             </form>

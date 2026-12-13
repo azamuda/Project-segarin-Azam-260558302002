@@ -19,13 +19,13 @@
     --color-deep-olive:     #39442B;   /* Gelap / Footer / Kartu highlight */
     --color-deep-olive-dark:#2B3420;   /* Gradasi terdalam */
     --color-charcoal:       #2C3026;   /* Teks utama */
-    --color-muted-earth:    #6B6A62;   /* Teks sekunder */
+    --color-muted-earth:    #5A5952;   /* Teks sekunder (WCAG AA) */
 
     /* Status Earthy / Soft (non-neon) */
     --color-status-safe-bg:   #E6EFE6;
     --color-status-safe:      #3A5A40;
     --color-status-warn-bg:   #F8EFE0;
-    --color-status-warn:      #9C6B21;
+    --color-status-warn:      #7D5312;
     --color-status-danger-bg: #F7E6E4;
     --color-status-danger:    #A6443A;
 
@@ -41,8 +41,8 @@
     --color-sage-light:     #7A8C65;
     --color-sage-pale:      #C7D3BA;
 
-    --color-copper:         #9C6B21;
-    --color-copper-dark:    #7E5518;
+    --color-copper:         #7D5312;
+    --color-copper-dark:    #65420D;
     --color-copper-light:   #B8873D;
     --color-copper-pale:    #E8D3B0;
     --color-copper-glow:    #F8EFE0;
@@ -66,9 +66,9 @@
     --color-warm-gray-light:#EFE8DC;
 
     --color-ink:            #2C3026;
-    --color-ink-muted:      #6B6A62;
-    --color-ink-faint:      #8C8A80;
-    --color-ink-ghost:      #B2AFA5;
+    --color-ink-muted:      #5A5952;
+    --color-ink-faint:      #5F5E57;
+    --color-ink-ghost:      #5F5E57;
 
     /* ─── Warm, Soft Shadow System (No Harsh Black Shadows) ───────────── */
     --shadow-xs:

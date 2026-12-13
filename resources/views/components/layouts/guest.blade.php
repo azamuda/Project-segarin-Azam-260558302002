@@ -4,6 +4,20 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta name="description" content="{{ $metaDescription ?? 'Masuk atau daftar ke SegarIn untuk mengelola stok dapur, memantau masa simpan bahan makanan, dan mengurangi limbah pangan keluarga.' }}">
+    <meta name="theme-color" content="#556343">
+    <link rel="canonical" href="{{ url()->current() }}">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="id_ID">
+    <meta property="og:site_name" content="SegarIn">
+    <meta property="og:title" content="{{ $title ?? 'SegarIn' }}">
+    <meta property="og:description" content="{{ $metaDescription ?? 'Masuk atau daftar ke SegarIn untuk mengelola stok dapur, memantau masa simpan bahan makanan, dan mengurangi limbah pangan keluarga.' }}">
+    <meta property="og:url" content="{{ url()->current() }}">
+    <meta property="og:image" content="{{ asset('images/smart-kitchen-3d.jpg') }}">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{{ $title ?? 'SegarIn' }}">
+    <meta name="twitter:description" content="{{ $metaDescription ?? 'Kelola stok bahan dapur lebih teratur dan bebas mubazir bersama SegarIn.' }}">
+    <meta name="twitter:image" content="{{ asset('images/smart-kitchen-3d.jpg') }}">
 
     <title>{{ $title ?? 'SegarIn' }}</title>
 
@@ -22,6 +36,10 @@
                 <source srcset="{{ asset('images/editorial-pantry.webp') }}" type="image/webp" />
                 <img src="{{ asset('images/editorial-pantry.jpg') }}"
                      alt="Rak pantry dapur yang tertata rapi dengan stoples kaca dan pencahayaan hangat"
+                     width="1200"
+                     height="896"
+                     fetchpriority="high"
+                     decoding="async"
                      class="h-full w-full object-cover object-center" />
             </picture>
 
@@ -36,11 +54,11 @@
             </svg>
 
             <div class="relative z-10 flex items-center justify-between">
-                <a href="{{ route('home') }}" class="inline-flex items-center focus:outline-none">
+                <a href="{{ route('home') }}" class="min-h-[44px] inline-flex items-center focus:outline-none">
                     <x-brand-logo size="md" :inverted="false" :tagline="true" />
                 </a>
 
-                <a href="{{ route('home') }}" class="rounded-full border border-[#FCFBF7]/25 bg-[#FCFBF7]/10 px-4 py-1.5 text-xs font-semibold text-[#FCFBF7] backdrop-blur-sm transition-colors hover:bg-[#FCFBF7]/20">
+                <a href="{{ route('home') }}" class="min-h-[44px] inline-flex items-center rounded-full border border-[#FCFBF7]/25 bg-[#FCFBF7]/10 px-4 py-2 text-xs font-semibold text-[#FCFBF7] backdrop-blur-sm transition-colors hover:bg-[#FCFBF7]/20">
                     &larr; Beranda
                 </a>
             </div>
@@ -81,7 +99,7 @@
                     {{ $slot }}
                 </div>
 
-                <p class="text-center text-xs text-[#6B6A62]">
+                <p class="text-center text-xs text-[#5A5952]">
                     &copy; {{ date('Y') }} SegarIn &bull; Manajemen Stok Dapur Keluarga
                 </p>
             </div>
