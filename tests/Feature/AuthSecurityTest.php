@@ -3,6 +3,7 @@
 use App\Livewire\Auth\ForgotPassword;
 use App\Livewire\Auth\Login;
 use App\Livewire\Auth\ResetPassword;
+use App\Livewire\User\UserProfile;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -239,4 +240,31 @@ test('reset password resolves email strictly from database token rather than spo
 
     $response = $this->get('/');
     expect($response->headers->has('X-Powered-By'))->toBeFalse();
+});
+
+test('user profile password validation errors do not burn brute-force rate limit quota', function () {
+    $user = User::factory()->create([
+        'password' => Hash::make('oldpassword123'),
+    ]);
+
+    $this->actingAs($user);
+
+    for ($i = 0; $i < 6; $i++) {
+        Livewire::test(UserProfile::class)
+            ->set('currentPassword', 'oldpassword123')
+            ->set('newPassword', 'newpassword123')
+            ->set('newPasswordConfirmation', 'tidak-cocok')
+            ->call('updatePassword')
+            ->assertHasErrors(['newPassword']);
+    }
+
+    Livewire::test(UserProfile::class)
+        ->set('currentPassword', 'oldpassword123')
+        ->set('newPassword', 'newpassword123')
+        ->set('newPasswordConfirmation', 'newpassword123')
+        ->call('updatePassword')
+        ->assertHasNoErrors()
+        ->assertDispatched('notify');
+
+    expect(Hash::check('newpassword123', $user->fresh()->password))->toBeTrue();
 });

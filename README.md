@@ -78,40 +78,47 @@ Project-segarin-Azam-260558302002/
 ├── api/
 │   └── index.php                   # Entrypoint serverless Vercel
 ├── app/
-│   ├── Console/Commands/           # Command Artisan kustom (segarin:make-admin)
+│   ├── Console/Commands/           # Command Artisan kustom (segarin:make-admin, send-expiry-reminders)
 │   ├── Http/
 │   │   ├── Controllers/
-│   │   │   ├── Admin/              # AdminDashboardController
-│   │   │   └── Auth/               # LogoutController
-│   │   └── Middleware/             # Middleware otorisasi admin (EnsureUserIsAdmin)
+│   │   │   ├── Admin/              # AdminDashboardController & AdminCatalogController
+│   │   │   ├── Auth/               # LogoutController
+│   │   │   ├── FoodWasteReportController.php
+│   │   │   └── PublicFoodPhotoController.php
+│   │   └── Middleware/             # EnsureUserIsAdmin & SecurityHeaders
 │   ├── Livewire/
-│   │   ├── Auth/                   # Komponen Livewire autentikasi (Login & Register)
+│   │   ├── Auth/                   # Login, Register, ForgotPassword & ResetPassword
 │   │   ├── Concerns/               # Trait sinkronisasi badge & shell aplikasi
 │   │   └── User/                   # Komponen Livewire pengguna (Dashboard, InventoryManager, dll.)
-│   ├── Models/                     # Model Eloquent (User, FoodItem, FoodUsage, ShoppingItem)
+│   ├── Models/                     # User, FoodItem, FoodUsage, ShoppingItem, FoodCategory, CuratedRecipe, StorageTip
+│   ├── Notifications/              # ExpiryDigestNotification (email pengingat kedaluwarsa)
 │   ├── Providers/                  # Service provider aplikasi
-│   └── Services/                   # Layanan AI dapur, foto bahan, dan perencana menu
-├── bootstrap/                      # Inisialisasi aplikasi & provider Laravel
-├── config/                         # File konfigurasi Laravel
+│   ├── Services/                   # FoodInventoryService, CatalogService, KitchenAiService, Export, dll.
+│   └── View/Composers/             # AppSidebarComposer untuk badge navigasi
+├── bootstrap/                      # Inisialisasi aplikasi, trustProxies & SecurityHeaders
+├── config/                         # File konfigurasi Laravel & katalog bawaan segarin.php
 ├── database/
 │   ├── factories/                  # Model factory untuk pengujian
-│   ├── migrations/                 # Skema tabel users, food_items, shopping_items, food_usages
-│   └── seeders/                    # Seeder data awal aplikasi (akun demo, admin, stok contoh)
+│   ├── migrations/                 # Skema 14 tabel (users, food_items, katalog, jobs, cache, dll.)
+│   └── seeders/                    # Seeder data awal aplikasi (akun demo, admin, katalog, stok contoh)
+├── lang/id/                        # File lokalisasi Bahasa Indonesia (auth, validation, passwords, pagination)
 ├── public/
-│   └── images/                     # Aset gambar antarmuka
+│   ├── favicon.svg                 # Ikon brand SegarIn
+│   └── images/                     # Aset gambar WebP antarmuka
 ├── resources/
 │   ├── css/app.css                 # Konfigurasi tema Tailwind CSS v4
-│   ├── js/app.js                   # Entry point JavaScript
 │   └── views/
 │       ├── admin/                  # Tampilan panel administrator
-│       ├── components/             # Layout utama (app, guest), logo, dan footer
+│       ├── components/             # Layout utama (app, guest), reusable UI modal/card, dan footer
+│       ├── errors/                 # Halaman error kustom (404)
 │       ├── livewire/
-│       │   ├── auth/               # Tampilan Livewire login dan registrasi
+│       │   ├── auth/               # Tampilan Livewire login, registrasi, forgot & reset password
 │       │   └── user/               # Tampilan seluruh komponen Livewire pengguna
 │       └── welcome.blade.php       # Halaman landing page SegarIn
 ├── routes/
-│   ├── console.php                 # Definisi rute/jadwal konsol Artisan
+│   ├── console.php                 # Definisi jadwal konsol Artisan (daily expiry reminders)
 │   └── web.php                     # Definisi seluruh rute web, autentikasi, user, dan admin
+├── scripts/                        # Utilitas skrip presentasi proyek
 ├── tests/
 │   ├── Feature/                    # Feature tests aplikasi (Pest)
 │   └── Unit/                       # Unit tests
@@ -119,7 +126,7 @@ Project-segarin-Azam-260558302002/
 ├── composer.json                   # Daftar dependensi PHP / Laravel
 ├── package.json                    # Daftar dependensi Node.js / Vite / Tailwind CSS
 ├── phpunit.xml                     # Konfigurasi runner pengujian Pest / PHPUnit
-├── vercel.json                     # Konfigurasi deployment Vercel
+├── vercel.json                     # Konfigurasi deployment & security headers Vercel
 ├── vite.config.js                  # Konfigurasi Vite & Tailwind CSS
 └── README.md                       # Dokumentasi project
 ```

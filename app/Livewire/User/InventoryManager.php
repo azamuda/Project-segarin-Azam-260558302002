@@ -300,7 +300,7 @@ class InventoryManager extends Component
                 'user_id' => auth()->id(),
                 'name' => $item->name,
                 'category' => $item->category,
-                'quantity' => trim("{$item->quantity} {$item->unit}"),
+                'quantity' => mb_substr(trim("{$item->quantity} {$item->unit}"), 0, 50),
                 'is_purchased' => false,
             ]);
             $this->syncAppShell();
@@ -362,6 +362,8 @@ class InventoryManager extends Component
 
         $maxAmount = $inventoryService->parseNumericQuantity((string) $item->quantity) ?? 1.0;
 
+        $this->consumeAmount = str_replace(',', '.', trim((string) $this->consumeAmount));
+
         $this->validate([
             'consumeAmount' => ['required', 'numeric', 'gt:0', 'lte:'.$maxAmount],
         ], [
@@ -371,7 +373,7 @@ class InventoryManager extends Component
             'consumeAmount.lte' => 'Jumlah tidak boleh melebihi stok tersedia.',
         ]);
 
-        $amount = (float) str_replace(',', '.', $this->consumeAmount);
+        $amount = (float) $this->consumeAmount;
         $result = $inventoryService->consumeItem($item, $amount, 'Diolah sebagian dari Inventaris Dapur');
 
         $this->showConsumeModal = false;

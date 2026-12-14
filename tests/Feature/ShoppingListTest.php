@@ -1,6 +1,7 @@
 <?php
 
 use App\Livewire\User\ShoppingList;
+use App\Models\FoodCategory;
 use App\Models\FoodItem;
 use App\Models\ShoppingItem;
 use App\Models\User;
@@ -99,4 +100,82 @@ test('user can move all purchased shopping items to inventory at once', function
     expect(ShoppingItem::where('user_id', $user->id)->count())->toBe(1)
         ->and(FoodItem::where('user_id', $user->id)->where('name', 'Bayam Hijau')->value('storage'))->toBe('Crisper Box')
         ->and(FoodItem::where('user_id', $user->id)->where('name', 'Ikan Salmon')->value('storage'))->toBe('Freezer');
+});
+
+test('transferring shopping item truncates overly long unit and preserves custom admin category', function () {
+    $user = User::factory()->create();
+    FoodCategory::create([
+        'name' => 'Umbi-umbian',
+        'slug' => 'umbi-umbian',
+        'icon' => '🥔',
+        'default_storage' => 'Rak dapur',
+        'avg_shelf_life' => '14 Hari',
+        'status' => 'Aktif',
+    ]);
+
+    $this->actingAs($user);
+
+    $shopItem = ShoppingItem::create([
+        'user_id' => $user->id,
+        'name' => 'Ubi Cilembu',
+        'category' => 'Umbi-umbian',
+        'quantity' => '2 bungkus_sangat_panjang_melebihi_batas_kolom',
+        'is_purchased' => true,
+    ]);
+
+    Livewire::test(ShoppingList::class)
+        ->call('moveToInventory', $shopItem->id)
+        ->assertDispatched('notify');
+
+    $moved = FoodItem::where('user_id', $user->id)->where('name', 'Ubi Cilembu')->first();
+
+    expect($moved)->not->toBeNull()
+        ->and(mb_strlen($moved->unit))->toBeLessThanOrEqual(20)
+        ->and($moved->category)->toBe('Umbi-umbian');
+});
+
+test('batch move all purchased items preserves custom categories in atomic transaction', function () {
+    $user = User::factory()->create();
+    FoodCategory::create([
+        'name' => 'Kacang-kacangan',
+        'slug' => 'kacang-kacangan',
+        'icon' => '🥜',
+        'default_storage' => 'Rak dapur',
+        'avg_shelf_life' => '30 Hari',
+        'status' => 'Aktif',
+    ]);
+
+    $this->actingAs($user);
+
+    ShoppingItem::create([
+        'user_id' => $user->id,
+        'name' => 'Kacang Tanah',
+        'category' => 'Kacang-kacangan',
+        'quantity' => '500 gram',
+        'is_purchased' => true,
+    ]);
+
+    ShoppingItem::create([
+        'user_id' => $user->id,
+        'name' => 'Tahu Putih',
+        'category' => 'Protein',
+        'quantity' => '3 kotak_besar_keluarga_spesial',
+        'is_purchased' => true,
+    ]);
+
+    ShoppingItem::create([
+        'user_id' => $user->id,
+        'name' => 'Gula Merah',
+        'category' => 'Bumbu dapur',
+        'quantity' => '250 gram',
+        'is_purchased' => false,
+    ]);
+
+    Livewire::test(ShoppingList::class)
+        ->call('moveAllPurchasedToInventory')
+        ->assertDispatched('notify');
+
+    expect(ShoppingItem::where('user_id', $user->id)->count())->toBe(1)
+        ->and(FoodItem::where('user_id', $user->id)->where('name', 'Kacang Tanah')->value('category'))->toBe('Kacang-kacangan')
+        ->and(mb_strlen((string) FoodItem::where('user_id', $user->id)->where('name', 'Tahu Putih')->value('unit')))->toBeLessThanOrEqual(20);
 });

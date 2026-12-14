@@ -22,7 +22,7 @@ class AdminDashboardService
     {
         $metrics = $this->getPlatformMetrics();
         $catalog = $this->getCatalogOverview($metrics);
-        $gallery = $this->getGalleryData($galleryStatus);
+        $gallery = $this->getGalleryData($galleryStatus, 12, $metrics);
         $users = $this->getPaginatedUsers($userSearch);
 
         return array_merge($metrics, $catalog, $gallery, [
@@ -182,24 +182,34 @@ class AdminDashboardService
     /**
      * Ambil galeri inventaris terpaginasi dengan filter server-side dan hitungan tab akurat dari seluruh DB.
      *
+     * @param  array<string, int|float>|null  $metrics
      * @return array{
      *     galleryItems: LengthAwarePaginator,
      *     galleryStatus: string,
      *     galleryCounts: array{all: int, safe: int, expiring_soon: int, expired: int}
      * }
      */
-    public function getGalleryData(string $statusFilter, int $perPage = 12): array
+    public function getGalleryData(string $statusFilter, int $perPage = 12, ?array $metrics = null): array
     {
         $normalizedStatus = in_array($statusFilter, ['all', 'safe', 'expiring_soon', 'expired'], true)
             ? $statusFilter
             : 'all';
 
-        $galleryCounts = [
-            'all' => FoodItem::active()->count(),
-            'safe' => FoodItem::active()->safe()->count(),
-            'expiring_soon' => FoodItem::active()->expiringSoon()->count(),
-            'expired' => FoodItem::active()->expired()->count(),
-        ];
+        if ($metrics !== null && isset($metrics['activeCount'], $metrics['safeCount'], $metrics['expiringCount'], $metrics['expiredCount'])) {
+            $galleryCounts = [
+                'all' => (int) $metrics['activeCount'],
+                'safe' => (int) $metrics['safeCount'],
+                'expiring_soon' => (int) $metrics['expiringCount'],
+                'expired' => (int) $metrics['expiredCount'],
+            ];
+        } else {
+            $galleryCounts = [
+                'all' => FoodItem::active()->count(),
+                'safe' => FoodItem::active()->safe()->count(),
+                'expiring_soon' => FoodItem::active()->expiringSoon()->count(),
+                'expired' => FoodItem::active()->expired()->count(),
+            ];
+        }
 
         $galleryItems = FoodItem::with('user')
             ->active()

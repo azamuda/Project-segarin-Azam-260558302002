@@ -81,13 +81,19 @@ class UserProfile extends Component
             ]);
         }
 
-        RateLimiter::hit($throttleKey, 60);
-
         $this->validate([
-            'currentPassword' => ['required', 'current_password'],
+            'currentPassword' => ['required', 'string'],
             'newPassword' => ['required', 'string', Password::defaults(), 'same:newPasswordConfirmation'],
             'newPasswordConfirmation' => ['required', 'string'],
         ]);
+
+        if (! Hash::check($this->currentPassword, (string) $user->password)) {
+            RateLimiter::hit($throttleKey, 60);
+
+            throw ValidationException::withMessages([
+                'currentPassword' => __('validation.current_password'),
+            ]);
+        }
 
         $user->forceFill([
             'password' => Hash::make($this->newPassword),

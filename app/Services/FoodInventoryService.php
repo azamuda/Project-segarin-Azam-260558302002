@@ -271,7 +271,7 @@ class FoodInventoryService
                 && $deductAmount < $currentQty;
 
             if ($isPartial) {
-                $remainingQty = max(0.0, $currentQty - $deductAmount);
+                $remainingQty = max(0.0, round($currentQty - $deductAmount, 2));
                 $ratio = $currentQty > 0 ? min(1.0, $deductAmount / $currentQty) : 1.0;
                 $usedCost = $overrideCost ?? round($currentPrice * $ratio, 2);
                 $remainingPrice = max(0.0, round($currentPrice - $usedCost, 2));

@@ -69,7 +69,9 @@ class UsageHistory extends Component
     public function updatedSelectedFoodItemId($value): void
     {
         if ($value) {
-            $item = FoodItem::where('user_id', auth()->id())->find($value);
+            $item = FoodItem::where('user_id', auth()->id())
+                ->active()
+                ->find($value);
             if ($item) {
                 $this->itemName = $item->name;
                 $this->category = $item->category;
@@ -131,11 +133,17 @@ class UsageHistory extends Component
                 $inventoryService->wasteItem($linkedItem, $deductAmount, $reason, $usedAt, $overrideCost);
             }
         } else {
+            $allowedCategories = app(CatalogService::class)->getCategoryNames();
+            $trimmedCategory = trim($this->category);
+            $resolvedCategory = in_array($trimmedCategory, $allowedCategories, true)
+                ? $trimmedCategory
+                : FoodItem::normalizeCategory($trimmedCategory);
+
             FoodUsage::create([
                 'user_id' => auth()->id(),
                 'food_item_id' => null,
                 'item_name' => $this->itemName,
-                'category' => FoodItem::normalizeCategory($this->category),
+                'category' => $resolvedCategory,
                 'quantity' => $this->quantity,
                 'unit' => $this->unit,
                 'type' => $this->type,

@@ -85,3 +85,33 @@ test('user can reset filters and use expiry preset in inventory manager', functi
         ->call('setExpiryPreset', 7)
         ->assertSet('expiryDate', '2026-12-02');
 });
+
+test('user can partially consume item using comma decimal and avoid float drift', function () {
+    $user = User::factory()->create();
+
+    $item = FoodItem::create([
+        'user_id' => $user->id,
+        'name' => 'Gula Pasir',
+        'category' => 'Bumbu dapur',
+        'storage' => 'Rak dapur',
+        'quantity' => '1.1',
+        'unit' => 'kg',
+        'purchase_price' => 18000,
+        'expiry_date' => now()->addDays(30)->toDateString(),
+        'status' => 'active',
+    ]);
+
+    $this->actingAs($user);
+
+    Livewire::test(InventoryManager::class)
+        ->call('openConsumeModal', $item->id)
+        ->set('consumeMode', 'partial')
+        ->set('consumeAmount', '0,1')
+        ->call('confirmConsume')
+        ->assertHasNoErrors()
+        ->assertDispatched('notify');
+
+    $item->refresh();
+    expect($item->status)->toBe('active')
+        ->and($item->quantity)->toBe('1');
+});
