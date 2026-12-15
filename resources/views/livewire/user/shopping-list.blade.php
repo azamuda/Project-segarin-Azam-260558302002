@@ -18,12 +18,17 @@
         @if($completed->count() > 0)
             <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto">
                 <button wire:click="moveAllPurchasedToInventory"
-                        class="btn-press text-xs text-[#FCFBF7] font-semibold px-4 py-2.5 rounded-full bg-[#556343] hover:bg-[#445035] transition-all shadow-btn flex items-center gap-1.5">
-                    <span>+ Semua Masuk Kulkas ({{ $completed->count() }})</span>
+                        wire:loading.attr="disabled"
+                        wire:target="moveAllPurchasedToInventory"
+                        class="btn-press text-xs text-[#FCFBF7] font-semibold px-4 py-2.5 rounded-full bg-[#556343] hover:bg-[#445035] transition-all shadow-btn flex items-center gap-1.5 disabled:opacity-60">
+                    <span wire:loading.remove wire:target="moveAllPurchasedToInventory">+ Semua Masuk Kulkas ({{ $completed->count() }})</span>
+                    <span wire:loading wire:target="moveAllPurchasedToInventory">Memindahkan...</span>
                 </button>
                 <button wire:click="clearPurchased"
                         wire:confirm="Bersihkan seluruh item yang sudah dibeli?"
-                        class="text-xs text-[#A6443A] hover:bg-[#F0D5D2] font-semibold px-4 py-2.5 rounded-full border border-[#A6443A]/20 bg-[#F7E6E4] transition-all">
+                        wire:loading.attr="disabled"
+                        wire:target="clearPurchased"
+                        class="text-xs text-[#A6443A] hover:bg-[#F0D5D2] font-semibold px-4 py-2.5 rounded-full border border-[#A6443A]/20 bg-[#F7E6E4] transition-all disabled:opacity-60">
                     Bersihkan Selesai
                 </button>
             </div>
@@ -77,9 +82,12 @@
             </div>
 
             <button type="submit"
-                    class="btn-press px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold tracking-wide text-[#FCFBF7] bg-[#556343] hover:bg-[#445035] transition-all shadow-btn whitespace-nowrap flex items-center justify-center gap-1.5">
+                    wire:loading.attr="disabled"
+                    wire:target="addItem"
+                    class="btn-press px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold tracking-wide text-[#FCFBF7] bg-[#556343] hover:bg-[#445035] transition-all shadow-btn whitespace-nowrap flex items-center justify-center gap-1.5 disabled:opacity-60">
                 <svg class="w-4 h-4 text-[#E8D3B0]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
-                <span>Tambah ke Daftar</span>
+                <span wire:loading.remove wire:target="addItem">Tambah ke Daftar</span>
+                <span wire:loading wire:target="addItem">Menambah...</span>
             </button>
         </form>
     </div>
@@ -156,7 +164,7 @@
             <div class="space-y-2.5">
                 @forelse($completed as $item)
                     <div wire:key="shop-completed-{{ $item->id }}"
-                         class="p-4 rounded-2xl bg-[#EFE8DC]/70 border border-[#E2D9C8] transition-all flex items-center justify-between gap-3">
+                         class="p-4 rounded-2xl bg-[#EFE8DC]/70 border border-[#E2D9C8] transition-all flex flex-wrap sm:flex-nowrap items-center justify-between gap-3">
 
                         <div class="flex items-center gap-2 min-w-0">
                             <button wire:click="toggleItem({{ $item->id }})"

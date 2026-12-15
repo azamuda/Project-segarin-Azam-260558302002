@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\CatalogService;
 use Database\Factories\CuratedRecipeFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -24,6 +25,13 @@ class CuratedRecipe extends Model
 {
     /** @use HasFactory<CuratedRecipeFactory> */
     use HasFactory, SoftDeletes;
+
+    protected static function booted(): void
+    {
+        static::saved(fn () => CatalogService::flushCache());
+        static::deleted(fn () => CatalogService::flushCache());
+        static::restored(fn () => CatalogService::flushCache());
+    }
 
     public const CATEGORY_SLUGS = [
         'sayuran' => 'Sayuran',

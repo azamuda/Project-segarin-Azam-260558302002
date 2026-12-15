@@ -184,10 +184,18 @@ class UsageHistory extends Component
 
         $usages = $query->paginate(10);
 
-        // Agregat
-        $totalConsumed = FoodUsage::where('user_id', $userId)->where('type', 'consumed')->count();
-        $totalWasted = FoodUsage::where('user_id', $userId)->where('type', 'wasted')->count();
-        $totalLoss = FoodUsage::where('user_id', $userId)->where('type', 'wasted')->sum('estimated_cost');
+        // Agregat dalam satu query SQL
+        $aggregates = FoodUsage::where('user_id', $userId)
+            ->selectRaw(
+                "COALESCE(SUM(CASE WHEN type = 'consumed' THEN 1 ELSE 0 END), 0) as total_consumed, "
+                ."COALESCE(SUM(CASE WHEN type = 'wasted' THEN 1 ELSE 0 END), 0) as total_wasted, "
+                ."COALESCE(SUM(CASE WHEN type = 'wasted' THEN estimated_cost ELSE 0 END), 0) as total_loss"
+            )
+            ->first();
+
+        $totalConsumed = (int) ($aggregates->total_consumed ?? 0);
+        $totalWasted = (int) ($aggregates->total_wasted ?? 0);
+        $totalLoss = (float) ($aggregates->total_loss ?? 0);
 
         $activeInventory = FoodItem::where('user_id', $userId)
             ->active()

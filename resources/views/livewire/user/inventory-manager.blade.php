@@ -16,9 +16,12 @@
         </div>
 
         <button wire:click="openCreateModal"
-                class="btn-press px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold tracking-wide text-[#FCFBF7] bg-[#556343] hover:bg-[#445035] flex items-center gap-2 transition-all shadow-btn self-start sm:self-auto">
+                wire:loading.attr="disabled"
+                wire:target="openCreateModal"
+                class="btn-press px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold tracking-wide text-[#FCFBF7] bg-[#556343] hover:bg-[#445035] flex items-center gap-2 transition-all shadow-btn self-start sm:self-auto disabled:opacity-60">
             <svg class="w-4 h-4 text-[#E8D3B0]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
-            <span>Tambah Stok Bahan</span>
+            <span wire:loading.remove wire:target="openCreateModal">Tambah Stok Bahan</span>
+            <span wire:loading wire:target="openCreateModal">Membuka form...</span>
         </button>
     </div>
 
@@ -183,7 +186,166 @@
         <x-ui.modal id="inventory-item-modal"
                     :title="$editingId ? 'Edit Bahan Persediaan' : 'Tambah Bahan Persediaan Baru'"
                     closeAction="$set('showModal', false)">
-            <form wire:submit="saveItem" class="p-6 space-y-4">
+            <form wire:submit="saveItem"
+                  x-data="{
+                      categoryStorageMap: @js($categoryDefaultStorageMap),
+                      localPreviewUrl: null,
+                      localFileName: '',
+                      photoUploading: false,
+                      photoUploaded: false,
+                      uploadProgress: 0,
+                      uploadError: '',
+                      syncDefaultStorage(category) {
+                          if ($wire.editingId) return;
+                          if (Object.prototype.hasOwnProperty.call(this.categoryStorageMap, category)) {
+                              $wire.itemStorage = this.categoryStorageMap[category];
+                          }
+                      },
+                      applyExpiryPreset(days) {
+                          const raw = ($wire.purchaseDate || '').trim();
+                          let base = raw ? new Date(raw + 'T00:00:00') : new Date();
+                          if (Number.isNaN(base.getTime())) {
+                              base = new Date();
+                          }
+                          base.setDate(base.getDate() + days);
+                          const y = base.getFullYear();
+                          const m = String(base.getMonth() + 1).padStart(2, '0');
+                          const d = String(base.getDate()).padStart(2, '0');
+                          $wire.expiryDate = `${y}-${m}-${d}`;
+                      },
+                      destroy() {
+                          this.revokeLocalPreview();
+                      },
+                      revokeLocalPreview() {
+                          if (this.localPreviewUrl) {
+                              URL.revokeObjectURL(this.localPreviewUrl);
+                              this.localPreviewUrl = null;
+                          }
+                      },
+                      async compressPhoto(file, maxDim = 1280, quality = 0.82, forceJpeg = false) {
+                          if (!forceJpeg && file.size <= 600 * 1024) {
+                              return file;
+                          }
+                          try {
+                              const bitmap = await new Promise((resolve, reject) => {
+                                  const img = new Image();
+                                  const tempUrl = URL.createObjectURL(file);
+                                  img.onload = () => {
+                                      URL.revokeObjectURL(tempUrl);
+                                      resolve(img);
+                                  };
+                                  img.onerror = () => {
+                                      URL.revokeObjectURL(tempUrl);
+                                      reject(new Error('Gagal membaca gambar'));
+                                  };
+                                  img.src = tempUrl;
+                              });
+                              let width = bitmap.naturalWidth || bitmap.width;
+                              let height = bitmap.naturalHeight || bitmap.height;
+                              if (width > maxDim || height > maxDim) {
+                                  const ratio = Math.min(maxDim / width, maxDim / height);
+                                  width = Math.max(1, Math.round(width * ratio));
+                                  height = Math.max(1, Math.round(height * ratio));
+                              }
+                              const canvas = document.createElement('canvas');
+                              canvas.width = width;
+                              canvas.height = height;
+                              const ctx = canvas.getContext('2d');
+                              if (!ctx) return file;
+                              ctx.drawImage(bitmap, 0, 0, width, height);
+                              const targetMime = forceJpeg ? 'image/jpeg' : (file.type === 'image/png' ? 'image/webp' : 'image/jpeg');
+                              const blob = await new Promise((resolve) => canvas.toBlob(resolve, targetMime, quality));
+                              if (!blob || blob.size >= file.size) {
+                                  return file;
+                              }
+                              const actualMime = blob.type || targetMime;
+                              const targetExt = actualMime === 'image/webp' ? 'webp' : (actualMime === 'image/png' ? 'png' : 'jpg');
+                              const baseName = (file.name || 'foto-bahan').replace(/\.[^.]+$/, '');
+                              return new File([blob], `${baseName}.${targetExt}`, { type: actualMime, lastModified: Date.now() });
+                          } catch (e) {
+                              return file;
+                          }
+                      },
+                      async handlePhotoSelect(event) {
+                          const file = event.target?.files?.[0];
+                          this.uploadError = '';
+                          this.photoUploaded = false;
+                          this.uploadProgress = 0;
+
+                          if (this.photoUploading && typeof $wire.cancelUpload === 'function') {
+                              $wire.cancelUpload('photo');
+                              this.photoUploading = false;
+                          }
+
+                          if (!file) {
+                              return;
+                          }
+
+                          const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
+                          if (file.type && !allowedTypes.includes(file.type)) {
+                              this.uploadError = 'Format foto harus JPG, PNG, atau WebP.';
+                              if (this.$refs.photoInput) this.$refs.photoInput.value = '';
+                              return;
+                          }
+
+                          this.revokeLocalPreview();
+                          this.localPreviewUrl = URL.createObjectURL(file);
+                          this.localFileName = file.name;
+                          this.photoUploading = true;
+
+                          let fileToUpload = await this.compressPhoto(file);
+                          if (fileToUpload.size > 2 * 1024 * 1024) {
+                              fileToUpload = await this.compressPhoto(file, 960, 0.70, true);
+                          }
+
+                          if (fileToUpload.size > 2 * 1024 * 1024) {
+                              this.photoUploading = false;
+                              this.revokeLocalPreview();
+                              this.localFileName = '';
+                              if (this.$refs.photoInput) this.$refs.photoInput.value = '';
+                              this.uploadError = 'Ukuran foto masih melebihi 2 MB setelah kompresi. Pilih foto yang lebih kecil.';
+                              return;
+                          }
+
+                          $wire.upload(
+                              'photo',
+                              fileToUpload,
+                              () => {
+                                  this.photoUploading = false;
+                                  this.photoUploaded = true;
+                                  this.uploadProgress = 100;
+                              },
+                              () => {
+                                  this.photoUploading = false;
+                                  this.photoUploaded = false;
+                                  this.uploadProgress = 0;
+                                  this.uploadError = 'Gagal mengunggah foto ke server. Periksa koneksi lalu coba pilih ulang.';
+                              },
+                              (progressEvent) => {
+                                  this.uploadProgress = progressEvent?.detail?.progress ?? 0;
+                              },
+                              () => {
+                                  this.photoUploading = false;
+                              }
+                          );
+                      },
+                      clearSelectedPhoto() {
+                          if (this.photoUploading && typeof $wire.cancelUpload === 'function') {
+                              $wire.cancelUpload('photo');
+                          }
+                          this.revokeLocalPreview();
+                          this.localFileName = '';
+                          this.photoUploading = false;
+                          this.photoUploaded = false;
+                          this.uploadProgress = 0;
+                          this.uploadError = '';
+                          if (this.$refs.photoInput) {
+                              this.$refs.photoInput.value = '';
+                          }
+                          $wire.removePhoto();
+                      }
+                  }"
+                  class="p-4 sm:p-6 space-y-4">
                 {{-- Nama Bahan --}}
                 <div>
                     <label for="inv-name" class="block text-xs font-semibold uppercase tracking-wider text-[#5A5952] mb-1.5">
@@ -199,33 +361,63 @@
                     <label for="inv-photo" class="block text-xs font-semibold uppercase tracking-wider text-[#5A5952] mb-1.5">
                         Foto Barang (Opsional)
                     </label>
-                    <input id="inv-photo" type="file" wire:model="photo" accept="image/*"
+                    <input id="inv-photo"
+                           x-ref="photoInput"
+                           type="file"
+                           accept="image/jpeg,image/png,image/webp"
+                           @change="handlePhotoSelect($event)"
                            class="w-full text-xs text-[#5A5952] file:mr-3 file:py-1.5 file:px-3 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-[#556343] file:text-[#FCFBF7] hover:file:bg-[#445035] cursor-pointer" />
-                    <div wire:loading wire:target="photo" class="mt-1.5 text-xs text-[#7D5312] font-medium">
-                        Mengunggah pratinjau foto...
+
+                    <div x-show="photoUploading" x-cloak class="mt-2 space-y-1">
+                        <div class="flex items-center justify-between text-xs text-[#7D5312] font-medium">
+                            <span>Mengunggah foto ke server...</span>
+                            <span class="font-mono" x-text="uploadProgress + '%'"></span>
+                        </div>
+                        <div class="w-full h-1.5 rounded-full bg-[#EFE8DC] overflow-hidden border border-[#E2D9C8]">
+                            <div class="h-full bg-[#556343] rounded-full transition-all duration-150" :style="`width: ${uploadProgress}%`"></div>
+                        </div>
                     </div>
+
+                    <p x-show="uploadError !== ''" x-text="uploadError" x-cloak class="text-xs text-[#A6443A] mt-1.5 font-medium"></p>
                     @error('photo') <span class="text-xs text-[#A6443A] mt-1 block">{{ $message }}</span> @enderror
+
+                    {{-- Pratinjau Instan Klien --}}
+                    <div x-show="localPreviewUrl !== null" x-cloak class="mt-2.5 flex items-center gap-3 p-2.5 rounded-2xl bg-[#F7F3EB] border border-[#E5DDD0]">
+                        <img :src="localPreviewUrl" alt="Pratinjau foto" class="w-16 h-16 rounded-xl object-cover border border-[#DDD4C6] shrink-0">
+                        <div class="flex-1 min-w-0">
+                            <p class="text-xs font-semibold truncate" :class="photoUploaded ? 'text-[#3A5A40]' : 'text-[#7D5312]'">
+                                <span x-show="photoUploaded">✓ Foto siap disimpan:</span>
+                                <span x-show="!photoUploaded && photoUploading">Memproses:</span>
+                                <span x-show="!photoUploaded && !photoUploading">Dipilih:</span>
+                                <span x-text="localFileName"></span>
+                            </p>
+                            <button type="button" @click="clearSelectedPhoto()" class="text-xs text-[#A6443A] hover:underline mt-0.5 font-medium">
+                                Hapus foto
+                            </button>
+                        </div>
+                    </div>
+
                     @if($photo && method_exists($photo, 'isPreviewable') && $photo->isPreviewable())
-                        <div class="mt-2 flex items-center gap-3">
-                            <img src="{{ $photo->temporaryUrl() }}" alt="Preview" class="w-14 h-14 rounded-xl object-cover border border-[#E5DDD0]">
+                        <div x-show="localPreviewUrl === null" class="mt-2.5 flex items-center gap-3 p-2.5 rounded-2xl bg-[#F7F3EB] border border-[#E5DDD0]">
+                            <img src="{{ $photo->temporaryUrl() }}" alt="Preview" class="w-16 h-16 rounded-xl object-cover border border-[#DDD4C6] shrink-0">
                             <div class="flex-1 min-w-0">
                                 <p class="text-xs text-[#3A5A40] font-medium truncate">✓ {{ $photo->getClientOriginalName() }}</p>
-                                <button type="button" wire:click="removePhoto" class="text-xs text-[#A6443A] hover:underline mt-0.5">Hapus foto</button>
+                                <button type="button" @click="clearSelectedPhoto()" class="text-xs text-[#A6443A] hover:underline mt-0.5 font-medium">Hapus foto</button>
                             </div>
                         </div>
                     @elseif($photo)
-                        <div class="mt-2 flex items-center gap-3 rounded-xl border border-[#A6443A]/20 bg-[#F7E6E4] px-3 py-2">
+                        <div x-show="localPreviewUrl === null" class="mt-2 flex items-center gap-3 rounded-xl border border-[#A6443A]/20 bg-[#F7E6E4] px-3 py-2">
                             <div class="flex-1 min-w-0">
                                 <p class="text-xs text-[#A6443A] font-medium truncate">Berkas {{ $photo->getClientOriginalName() }} tidak mendukung pratinjau gambar.</p>
-                                <button type="button" wire:click="removePhoto" class="text-xs text-[#A6443A] hover:underline mt-0.5">Hapus berkas</button>
+                                <button type="button" @click="clearSelectedPhoto()" class="text-xs text-[#A6443A] hover:underline mt-0.5">Hapus berkas</button>
                             </div>
                         </div>
                     @elseif($existingPhotoUrl)
-                        <div class="mt-2 flex items-center gap-3">
-                            <img src="{{ $existingPhotoUrl }}" alt="Foto tersimpan" class="w-14 h-14 rounded-xl object-cover border border-[#E5DDD0]">
-                            <div class="flex-1">
-                                <p class="text-xs text-[#5A5952]">Foto saat ini tersimpan di server.</p>
-                                <button type="button" wire:click="removePhoto" class="text-xs text-[#A6443A] hover:underline mt-0.5">Hapus foto</button>
+                        <div x-show="localPreviewUrl === null" class="mt-2.5 flex items-center gap-3 p-2.5 rounded-2xl bg-[#F7F3EB] border border-[#E5DDD0]">
+                            <img src="{{ $existingPhotoUrl }}" alt="Foto tersimpan" class="w-16 h-16 rounded-xl object-cover border border-[#DDD4C6] shrink-0">
+                            <div class="flex-1 min-w-0">
+                                <p class="text-xs text-[#5A5952] font-medium">Foto saat ini tersimpan di server.</p>
+                                <button type="button" @click="clearSelectedPhoto()" class="text-xs text-[#A6443A] hover:underline mt-0.5 font-medium">Hapus foto</button>
                             </div>
                         </div>
                     @endif
@@ -235,7 +427,10 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                         <label for="inv-category" class="block text-xs font-semibold uppercase tracking-wider text-[#5A5952] mb-1.5">Kategori</label>
-                        <select id="inv-category" wire:model.live="itemCategory" class="w-full px-3 py-2.5 text-sm rounded-xl bg-[#F7F3EB] border border-[#DDD4C6] text-[#2C3026] outline-none focus:border-[#556343]">
+                        <select id="inv-category"
+                                wire:model="itemCategory"
+                                @change="syncDefaultStorage($event.target.value)"
+                                class="w-full px-3 py-2.5 text-sm rounded-xl bg-[#F7F3EB] border border-[#DDD4C6] text-[#2C3026] outline-none focus:border-[#556343]">
                             @foreach($categories as $cat) <option value="{{ $cat }}">{{ $cat }}</option> @endforeach
                         </select>
                         @error('itemCategory') <span class="text-xs text-[#A6443A] mt-1 block">{{ $message }}</span> @enderror
@@ -273,7 +468,7 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                         <label for="inv-price" class="block text-xs font-semibold uppercase tracking-wider text-[#5A5952] mb-1.5">Harga Beli (Rp)</label>
-                        <input id="inv-price" type="number" wire:model="purchasePrice" placeholder="0"
+                        <input id="inv-price" type="number" min="0" step="any" wire:model="purchasePrice" placeholder="0"
                                class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-[#F7F3EB] border border-[#DDD4C6] text-[#2C3026] outline-none font-mono focus:border-[#556343]" />
                         @error('purchasePrice') <span class="text-xs text-[#A6443A] mt-1 block">{{ $message }}</span> @enderror
                     </div>
@@ -293,7 +488,7 @@
                         </label>
                         <div class="flex flex-wrap items-center gap-1">
                             @foreach([3 => '+3h', 7 => '+7h', 14 => '+14h', 30 => '+30h'] as $days => $label)
-                                <button type="button" wire:click="setExpiryPreset({{ $days }})"
+                                <button type="button" @click="applyExpiryPreset({{ $days }})"
                                         class="px-2 py-0.5 rounded-full text-xs font-semibold bg-[#EFE8DC] hover:bg-[#556343] hover:text-[#FCFBF7] border border-[#E2D9C8] transition-colors">
                                     {{ $label }}
                                 </button>
@@ -321,9 +516,14 @@
                     </button>
                     <button type="submit"
                             wire:loading.attr="disabled"
+                            wire:target="saveItem"
+                            :disabled="photoUploading"
                             class="px-5 py-2.5 rounded-full text-xs font-semibold text-[#FCFBF7] bg-[#556343] hover:bg-[#445035] shadow-btn btn-press disabled:opacity-60">
-                        <span wire:loading.remove wire:target="saveItem">Simpan ke Inventaris</span>
-                        <span wire:loading wire:target="saveItem">Menyimpan...</span>
+                        <span x-show="photoUploading" x-cloak>Mengunggah foto...</span>
+                        <span x-show="!photoUploading">
+                            <span wire:loading.remove wire:target="saveItem">Simpan ke Inventaris</span>
+                            <span wire:loading wire:target="saveItem">Menyimpan...</span>
+                        </span>
                     </button>
                 </div>
             </form>
@@ -337,46 +537,52 @@
                     closeAction="$set('showConsumeModal', false)"
                     maxWidth="max-w-md"
                     headerVariant="light">
-            <form wire:submit="confirmConsume" class="p-6 space-y-4">
+            <form wire:submit="confirmConsume"
+                  x-data="{ mode: $wire.entangle('consumeMode') }"
+                  class="p-4 sm:p-6 space-y-4">
                 <p class="text-xs text-[#5A5952] leading-relaxed">
                     Stok tersedia saat ini: <strong class="text-[#2C3026] font-mono">{{ $consumeMaxAmount }} {{ $consumeItemUnit }}</strong>. Pilih apakah ingin mengurangi sebagian porsi atau menghabiskan semuanya.
                 </p>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     <button type="button"
-                            wire:click="$set('consumeMode', 'partial')"
-                            class="px-4 py-2.5 rounded-2xl text-xs font-semibold border transition-all text-left {{ $consumeMode === 'partial' ? 'bg-[#E6EFE6] border-[#3A5A40] text-[#3A5A40]' : 'bg-[#F7F3EB] border-[#E5DDD0] text-[#5A5952]' }}">
+                            @click="mode = 'partial'"
+                            :class="mode === 'partial' ? 'bg-[#E6EFE6] border-[#3A5A40] text-[#3A5A40]' : 'bg-[#F7F3EB] border-[#E5DDD0] text-[#5A5952]'"
+                            class="px-4 py-2.5 rounded-2xl text-xs font-semibold border transition-all text-left">
                         Kurangi Sebagian
                     </button>
                     <button type="button"
-                            wire:click="$set('consumeMode', 'all')"
-                            class="px-4 py-2.5 rounded-2xl text-xs font-semibold border transition-all text-left {{ $consumeMode === 'all' ? 'bg-[#556343] border-[#556343] text-[#FCFBF7]' : 'bg-[#F7F3EB] border-[#E5DDD0] text-[#5A5952]' }}">
+                            @click="mode = 'all'"
+                            :class="mode === 'all' ? 'bg-[#556343] border-[#556343] text-[#FCFBF7]' : 'bg-[#F7F3EB] border-[#E5DDD0] text-[#5A5952]'"
+                            class="px-4 py-2.5 rounded-2xl text-xs font-semibold border transition-all text-left">
                         Habiskan Semua
                     </button>
                 </div>
 
-                @if($consumeMode === 'partial')
-                    <div>
-                        <label for="consume-amount" class="block text-xs font-semibold text-[#2C3026] mb-1.5">
-                            Jumlah yang Diolah ({{ $consumeItemUnit }})
-                        </label>
-                        <input id="consume-amount"
-                               type="number"
-                               step="any"
-                               min="0.01"
-                               max="{{ $consumeMaxAmount }}"
-                               wire:model="consumeAmount"
-                               class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-[#F7F3EB] border border-[#DDD4C6] text-[#2C3026] outline-none font-mono focus:border-[#556343]" />
-                        @error('consumeAmount') <span class="text-xs text-[#A6443A] mt-1 block">{{ $message }}</span> @enderror
-                    </div>
-                @endif
+                <div x-show="mode === 'partial'">
+                    <label for="consume-amount" class="block text-xs font-semibold text-[#2C3026] mb-1.5">
+                        Jumlah yang Diolah ({{ $consumeItemUnit }})
+                    </label>
+                    <input id="consume-amount"
+                           type="number"
+                           step="any"
+                           min="0.01"
+                           max="{{ $consumeMaxAmount }}"
+                           wire:model="consumeAmount"
+                           class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-[#F7F3EB] border border-[#DDD4C6] text-[#2C3026] outline-none font-mono focus:border-[#556343]" />
+                    @error('consumeAmount') <span class="text-xs text-[#A6443A] mt-1 block">{{ $message }}</span> @enderror
+                </div>
 
                 <div class="pt-3 flex items-center justify-end gap-2.5 border-t border-[#EDE5D8]">
                     <button type="button" wire:click="$set('showConsumeModal', false)" class="px-4 py-2 rounded-full text-xs font-semibold text-[#5A5952] hover:bg-[#EFE8DC]">
                         Batal
                     </button>
-                    <button type="submit" class="btn-press px-5 py-2.5 rounded-full text-xs font-semibold text-[#FCFBF7] bg-[#556343] hover:bg-[#445035] shadow-btn">
-                        Simpan Konsumsi
+                    <button type="submit"
+                            wire:loading.attr="disabled"
+                            wire:target="confirmConsume"
+                            class="btn-press px-5 py-2.5 rounded-full text-xs font-semibold text-[#FCFBF7] bg-[#556343] hover:bg-[#445035] shadow-btn disabled:opacity-60">
+                        <span wire:loading.remove wire:target="confirmConsume">Simpan Konsumsi</span>
+                        <span wire:loading wire:target="confirmConsume">Menyimpan...</span>
                     </button>
                 </div>
             </form>

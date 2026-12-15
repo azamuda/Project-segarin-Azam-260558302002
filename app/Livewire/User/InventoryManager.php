@@ -468,6 +468,10 @@ class InventoryManager extends Component
 
         $categories = app(CatalogService::class)->getCategoryNames();
         $storageLocations = FoodItem::STORAGE_LOCATIONS;
+        $categoryDefaultStorageMap = [];
+        foreach ($categories as $categoryName) {
+            $categoryDefaultStorageMap[$categoryName] = FoodItem::defaultStorageForCategory($categoryName);
+        }
 
         $hasActiveFilters = $this->search !== ''
             || $this->category !== 'all'
@@ -477,6 +481,7 @@ class InventoryManager extends Component
         return view('livewire.user.inventory-manager', [
             'items' => $items,
             'categories' => $categories,
+            'categoryDefaultStorageMap' => $categoryDefaultStorageMap,
             'storageLocations' => $storageLocations,
             'hasActiveFilters' => $hasActiveFilters,
             'existingPhotoUrl' => app(FoodPhotoStorageService::class)->resolveUrl($this->existingPhotoPath),

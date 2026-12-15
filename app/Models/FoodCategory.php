@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\CatalogService;
 use Database\Factories\FoodCategoryFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -20,6 +21,13 @@ class FoodCategory extends Model
 {
     /** @use HasFactory<FoodCategoryFactory> */
     use HasFactory, SoftDeletes;
+
+    protected static function booted(): void
+    {
+        static::saved(fn () => CatalogService::flushCache());
+        static::deleted(fn () => CatalogService::flushCache());
+        static::restored(fn () => CatalogService::flushCache());
+    }
 
     /**
      * Konversi record database menjadi struktur array standar katalog kategori.

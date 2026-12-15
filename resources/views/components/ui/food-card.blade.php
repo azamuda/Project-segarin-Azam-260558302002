@@ -18,29 +18,33 @@
      {{ $attributes->merge(['class' => 'rounded-2xl overflow-hidden border border-[#E5DDD0] bg-[#FCFBF7] shadow-xs hover:shadow-card transition-all flex flex-col justify-between group']) }}>
 
     {{-- Visual Header Card --}}
-    <div class="p-4 relative h-28 flex flex-col justify-between overflow-hidden"
+    <div class="p-4 relative {{ $item->photo_url ? 'h-36' : 'h-28' }} flex flex-col justify-between overflow-hidden"
          style="background: linear-gradient(145deg, {{ $item->card_color }}E6, {{ $item->card_color }});">
         @if($item->photo_url)
-            <img src="{{ $item->photo_url }}" alt="{{ $item->name }}"
-                 class="absolute inset-0 w-full h-full object-cover opacity-55 group-hover:scale-105 transition-transform duration-500">
-            <div class="absolute inset-0 bg-gradient-to-t from-[#2C3026]/70 via-[#2C3026]/25 to-transparent"></div>
+            <img src="{{ $item->photo_url }}"
+                 alt="{{ $item->name }}"
+                 loading="lazy"
+                 decoding="async"
+                 onerror="this.style.display='none'"
+                 class="absolute inset-0 w-full h-full object-cover opacity-100 group-hover:scale-105 transition-transform duration-500">
+            <div class="absolute inset-0 bg-gradient-to-t from-[#2C3026]/65 via-transparent to-[#2C3026]/30 pointer-events-none"></div>
         @endif
-        <div class="relative z-10 flex items-center justify-between gap-2">
-            <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-[#FCFBF7]/92 text-[#2C3026] font-mono">
+        <div class="relative z-10 flex items-center justify-between gap-2 min-w-0">
+            <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-[#FCFBF7]/92 text-[#2C3026] font-mono shrink-0">
                 {{ $item->quantity }} {{ $item->unit }}
             </span>
-            <span class="text-xs font-bold px-2.5 py-0.5 rounded-full border {{ $badgeStyle }}">
+            <span class="text-xs font-bold px-2.5 py-0.5 rounded-full border truncate {{ $badgeStyle }}">
                 {{ $item->status_label }}
             </span>
         </div>
-        <div class="relative z-10 text-xs text-[#FCFBF7]/95 flex items-center justify-between gap-1.5">
-            <span class="flex items-center gap-1.5 font-medium truncate">
+        <div class="relative z-10 text-xs text-[#FCFBF7]/95 flex items-center justify-between gap-1.5 min-w-0">
+            <span class="flex items-center gap-1.5 font-medium truncate min-w-0">
                 <svg class="w-3.5 h-3.5 text-[#E8D3B0] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
                 </svg>
-                <span>{{ $item->storage }}</span>
+                <span class="truncate">{{ $item->storage }}</span>
             </span>
-            <span class="text-xs leading-none truncate" @if(! $ownerName) aria-hidden="true" @endif>
+            <span class="text-xs leading-none truncate shrink-0" @if(! $ownerName) aria-hidden="true" @endif>
                 {{ $item->category_icon }}@if($ownerName) {{ $ownerName }}@endif
             </span>
         </div>

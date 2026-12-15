@@ -3,7 +3,7 @@
 namespace App\Livewire\Concerns;
 
 use App\Models\FoodItem;
-use App\Models\ShoppingItem;
+use Illuminate\Support\Facades\DB;
 
 trait SyncsAppShell
 {
@@ -12,25 +12,25 @@ trait SyncsAppShell
      */
     protected function syncAppShell(): void
     {
-        $user = auth()->user()?->fresh();
+        $user = auth()->user();
 
         if (! $user) {
             return;
         }
 
-        $urgentCount = FoodItem::where('user_id', $user->id)
-            ->active()
-            ->whereDate('expiry_date', '<=', now()->addDays(FoodItem::EXPIRING_SOON_DAYS)->toDateString())
-            ->count();
+        $expiryThreshold = now()->addDays(FoodItem::EXPIRING_SOON_DAYS)->toDateString();
 
-        $shoppingCount = ShoppingItem::where('user_id', $user->id)
-            ->where('is_purchased', false)
-            ->count();
+        $counts = DB::selectOne(
+            'SELECT
+                (SELECT COUNT(*) FROM food_items WHERE user_id = ? AND status = ? AND DATE(expiry_date) <= ?) AS urgent_count,
+                (SELECT COUNT(*) FROM shopping_items WHERE user_id = ? AND is_purchased = ?) AS shopping_count',
+            [$user->id, 'active', $expiryThreshold, $user->id, false]
+        );
 
         $this->dispatch(
             'shell-sync',
-            urgentCount: $urgentCount,
-            shoppingCount: $shoppingCount,
+            urgentCount: (int) ($counts->urgent_count ?? 0),
+            shoppingCount: (int) ($counts->shopping_count ?? 0),
             userName: $user->name,
         );
     }

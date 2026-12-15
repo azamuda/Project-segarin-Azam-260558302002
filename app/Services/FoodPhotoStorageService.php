@@ -83,11 +83,18 @@ class FoodPhotoStorageService
             return null;
         }
 
-        if (str_starts_with($path, 'http://') || str_starts_with($path, 'https://')) {
-            return $path;
+        $trimmed = trim($path);
+
+        if (str_starts_with($trimmed, 'http://') || str_starts_with($trimmed, 'https://')) {
+            return $trimmed;
         }
 
-        return asset('storage/'.ltrim($path, '/'));
+        $normalized = ltrim($trimmed, '/');
+        if ($normalized === '' || preg_match('/^[A-Za-z0-9\/._-]+$/', $normalized) !== 1) {
+            return null;
+        }
+
+        return '/storage/'.$normalized;
     }
 
     /**

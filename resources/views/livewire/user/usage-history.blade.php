@@ -102,7 +102,7 @@
                            class="w-full pl-8 pr-3 py-2 text-xs rounded-xl bg-[#F7F3EB] border border-[#DDD4C6] text-[#2C3026] placeholder:text-[#5F5E57] outline-none focus:border-[#556343]" />
                 </div>
 
-                <div class="flex items-center gap-1 p-1 rounded-full bg-[#EFE8DC] border border-[#E2D9C8]">
+                <div class="flex flex-wrap items-center gap-1 p-1 rounded-full bg-[#EFE8DC] border border-[#E2D9C8]">
                     @foreach(['all' => 'Semua', 'consumed' => 'Diolah', 'wasted' => 'Terbuang'] as $key => $label)
                         <button wire:click="$set('typeFilter', '{{ $key }}')"
                                 class="px-3 py-1 rounded-full text-xs font-semibold transition-all {{ $typeFilter === $key ? 'bg-[#556343] text-[#FCFBF7] shadow-xs' : 'text-[#5A5952] hover:text-[#2C3026]' }}">
@@ -299,7 +299,13 @@
 
                 <div class="flex items-center justify-end gap-2 pt-3 border-t border-[#EDE5D8]">
                     <button type="button" wire:click="$set('showModal', false)" class="px-4 py-2 rounded-full text-xs font-medium text-[#5A5952] hover:bg-[#EFE8DC]">Batal</button>
-                    <button type="submit" class="btn-press px-5 py-2.5 rounded-full text-xs font-semibold text-[#FCFBF7] bg-[#556343] hover:bg-[#445035] shadow-btn">Simpan Catatan</button>
+                    <button type="submit"
+                            wire:loading.attr="disabled"
+                            wire:target="saveUsage"
+                            class="btn-press px-5 py-2.5 rounded-full text-xs font-semibold text-[#FCFBF7] bg-[#556343] hover:bg-[#445035] shadow-btn disabled:opacity-60">
+                        <span wire:loading.remove wire:target="saveUsage">Simpan Catatan</span>
+                        <span wire:loading wire:target="saveUsage">Menyimpan...</span>
+                    </button>
                 </div>
             </form>
         </x-ui.modal>

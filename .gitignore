@@ -33,3 +33,5 @@ Thumbs.db
 /opencode.json
 /.mcp.json
 /database/database.sqlite
+__pycache__/
+*.pyc

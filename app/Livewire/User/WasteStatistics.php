@@ -27,21 +27,19 @@ class WasteStatistics extends Component
             default => Carbon::createFromTimestamp(0),
         };
 
-        // 1. Metrik Kunci
-        $totalConsumed = FoodUsage::where('user_id', $userId)
-            ->where('type', 'consumed')
+        // 1. Metrik Kunci (1 query agregat untuk food_usages + 1 query untuk food_items)
+        $usageSummary = FoodUsage::where('user_id', $userId)
             ->where('used_at', '>=', $startDate)
-            ->count();
+            ->selectRaw(
+                "COALESCE(SUM(CASE WHEN type = 'consumed' THEN 1 ELSE 0 END), 0) as total_consumed, "
+                ."COALESCE(SUM(CASE WHEN type = 'wasted' THEN 1 ELSE 0 END), 0) as total_wasted, "
+                ."COALESCE(SUM(CASE WHEN type = 'wasted' THEN estimated_cost ELSE 0 END), 0) as total_waste_loss"
+            )
+            ->first();
 
-        $totalWasted = FoodUsage::where('user_id', $userId)
-            ->where('type', 'wasted')
-            ->where('used_at', '>=', $startDate)
-            ->count();
-
-        $totalWasteLoss = FoodUsage::where('user_id', $userId)
-            ->where('type', 'wasted')
-            ->where('used_at', '>=', $startDate)
-            ->sum('estimated_cost');
+        $totalConsumed = (int) ($usageSummary->total_consumed ?? 0);
+        $totalWasted = (int) ($usageSummary->total_wasted ?? 0);
+        $totalWasteLoss = (float) ($usageSummary->total_waste_loss ?? 0);
 
         $totalPurchasedValue = FoodItem::where('user_id', $userId)
             ->where('created_at', '>=', $startDate)

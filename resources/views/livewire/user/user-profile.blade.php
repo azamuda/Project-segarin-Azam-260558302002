@@ -65,8 +65,12 @@
                     <span class="text-xs text-[#5F5E57] mt-1 block">Email digunakan sebagai identitas login unik.</span>
                 </div>
 
-                <button type="submit" class="btn-press px-5 py-2.5 rounded-full text-xs font-semibold text-[#FCFBF7] bg-[#556343] hover:bg-[#445035] shadow-btn transition-all">
-                    Simpan Perubahan Nama
+                <button type="submit"
+                        wire:loading.attr="disabled"
+                        wire:target="updateProfile"
+                        class="btn-press px-5 py-2.5 rounded-full text-xs font-semibold text-[#FCFBF7] bg-[#556343] hover:bg-[#445035] shadow-btn transition-all disabled:opacity-60">
+                    <span wire:loading.remove wire:target="updateProfile">Simpan Perubahan Nama</span>
+                    <span wire:loading wire:target="updateProfile">Menyimpan...</span>
                 </button>
             </form>
         </div>
@@ -96,8 +100,12 @@
                     @error('newPasswordConfirmation') <span class="text-xs text-[#A6443A] mt-1 block">{{ $message }}</span> @enderror
                 </div>
 
-                <button type="submit" class="btn-press px-5 py-2.5 rounded-full text-xs font-semibold text-[#FCFBF7] bg-[#7D5312] hover:bg-[#7E5518] shadow-copper-btn transition-all">
-                    Perbarui Kata Sandi
+                <button type="submit"
+                        wire:loading.attr="disabled"
+                        wire:target="updatePassword"
+                        class="btn-press px-5 py-2.5 rounded-full text-xs font-semibold text-[#FCFBF7] bg-[#7D5312] hover:bg-[#7E5518] shadow-copper-btn transition-all disabled:opacity-60">
+                    <span wire:loading.remove wire:target="updatePassword">Perbarui Kata Sandi</span>
+                    <span wire:loading wire:target="updatePassword">Menyimpan...</span>
                 </button>
             </form>
         </div>
@@ -158,8 +166,11 @@
                         <span wire:loading wire:target="sendReminderNow">Mengirim...</span>
                     </button>
                     <button type="submit"
-                            class="btn-press px-5 py-2.5 rounded-full text-xs font-semibold text-[#FCFBF7] bg-[#556343] hover:bg-[#445035] shadow-btn transition-all">
-                        Simpan Preferensi
+                            wire:loading.attr="disabled"
+                            wire:target="updateReminderPreferences"
+                            class="btn-press px-5 py-2.5 rounded-full text-xs font-semibold text-[#FCFBF7] bg-[#556343] hover:bg-[#445035] shadow-btn transition-all disabled:opacity-60">
+                        <span wire:loading.remove wire:target="updateReminderPreferences">Simpan Preferensi</span>
+                        <span wire:loading wire:target="updateReminderPreferences">Menyimpan...</span>
                     </button>
                 </div>
             </div>

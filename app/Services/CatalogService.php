@@ -6,11 +6,57 @@ use App\Models\CuratedRecipe;
 use App\Models\FoodCategory;
 use App\Models\FoodItem;
 use App\Models\StorageTip;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
+use Throwable;
 
 class CatalogService
 {
+    public const CACHE_KEY_CATEGORIES = 'segarin.catalog.categories';
+
+    public const CACHE_KEY_RECIPES = 'segarin.catalog.recipes';
+
+    public const CACHE_KEY_STORAGE_TIPS = 'segarin.catalog.storage_tips';
+
+    private const CACHE_TTL_SECONDS = 600;
+
+    /** @var array<int, array<string, mixed>>|null */
+    private ?array $categoriesMemo = null;
+
+    /** @var array<int, array<string, mixed>>|null */
+    private ?array $recipesMemo = null;
+
+    /** @var array<int, array<string, mixed>>|null */
+    private ?array $tipsMemo = null;
+
+    /**
+     * Bersihkan seluruh cache katalog dari instance ini maupun file cache lintas request.
+     */
+    public function clearCache(): void
+    {
+        $this->categoriesMemo = null;
+        $this->recipesMemo = null;
+        $this->tipsMemo = null;
+
+        try {
+            $store = Cache::store('file');
+            $store->forget(self::CACHE_KEY_CATEGORIES);
+            $store->forget(self::CACHE_KEY_RECIPES);
+            $store->forget(self::CACHE_KEY_STORAGE_TIPS);
+        } catch (Throwable) {
+            // Abaikan bila file cache sementara tidak dapat diakses.
+        }
+    }
+
+    /**
+     * Bersihkan cache katalog secara statis (dipanggil dari model event).
+     */
+    public static function flushCache(): void
+    {
+        app(self::class)->clearCache();
+    }
+
     /**
      * Pastikan katalog kategori bahan makanan bawaan terisi ke database secara idempoten.
      */
@@ -127,17 +173,27 @@ class CatalogService
      */
     public function getCategories(): array
     {
-        if (! Schema::hasTable('food_categories')) {
-            return config('segarin.categories', []);
+        if (! app()->runningUnitTests() && $this->categoriesMemo !== null) {
+            return $this->categoriesMemo;
         }
 
-        $this->ensureDefaultCategoriesSeeded();
+        $resolver = function (): array {
+            if (! Schema::hasTable('food_categories')) {
+                return config('segarin.categories', []);
+            }
 
-        return FoodCategory::query()
-            ->orderBy('id')
-            ->get()
-            ->map(fn (FoodCategory $category): array => $category->toCatalogArray())
-            ->all();
+            $this->ensureDefaultCategoriesSeeded();
+
+            return FoodCategory::query()
+                ->orderBy('id')
+                ->get()
+                ->map(fn (FoodCategory $category): array => $category->toCatalogArray())
+                ->all();
+        };
+
+        $result = $this->rememberCatalog(self::CACHE_KEY_CATEGORIES, $resolver);
+
+        return app()->runningUnitTests() ? $result : ($this->categoriesMemo = $result);
     }
 
     /**
@@ -164,17 +220,27 @@ class CatalogService
      */
     public function getRecipes(): array
     {
-        if (! Schema::hasTable('curated_recipes')) {
-            return config('segarin.recipes', []);
+        if (! app()->runningUnitTests() && $this->recipesMemo !== null) {
+            return $this->recipesMemo;
         }
 
-        $this->ensureDefaultRecipesSeeded();
+        $resolver = function (): array {
+            if (! Schema::hasTable('curated_recipes')) {
+                return config('segarin.recipes', []);
+            }
 
-        return CuratedRecipe::query()
-            ->orderBy('id')
-            ->get()
-            ->map(fn (CuratedRecipe $recipe): array => $recipe->toCatalogArray())
-            ->all();
+            $this->ensureDefaultRecipesSeeded();
+
+            return CuratedRecipe::query()
+                ->orderBy('id')
+                ->get()
+                ->map(fn (CuratedRecipe $recipe): array => $recipe->toCatalogArray())
+                ->all();
+        };
+
+        $result = $this->rememberCatalog(self::CACHE_KEY_RECIPES, $resolver);
+
+        return app()->runningUnitTests() ? $result : ($this->recipesMemo = $result);
     }
 
     /**
@@ -184,17 +250,52 @@ class CatalogService
      */
     public function getStorageTips(): array
     {
-        if (! Schema::hasTable('storage_tips')) {
-            return config('segarin.storage_tips', []);
+        if (! app()->runningUnitTests() && $this->tipsMemo !== null) {
+            return $this->tipsMemo;
         }
 
-        $this->ensureDefaultTipsSeeded();
+        $resolver = function (): array {
+            if (! Schema::hasTable('storage_tips')) {
+                return config('segarin.storage_tips', []);
+            }
 
-        return StorageTip::query()
-            ->orderBy('id')
-            ->get()
-            ->map(fn (StorageTip $tip): array => $tip->toCatalogArray())
-            ->all();
+            $this->ensureDefaultTipsSeeded();
+
+            return StorageTip::query()
+                ->orderBy('id')
+                ->get()
+                ->map(fn (StorageTip $tip): array => $tip->toCatalogArray())
+                ->all();
+        };
+
+        $result = $this->rememberCatalog(self::CACHE_KEY_STORAGE_TIPS, $resolver);
+
+        return app()->runningUnitTests() ? $result : ($this->tipsMemo = $result);
+    }
+
+    /**
+     * Simpan hasil pembacaan katalog di file cache (kecuali saat pengujian unit/fitur).
+     *
+     * @template T
+     *
+     * @param  callable(): T  $resolver
+     * @return T
+     */
+    private function rememberCatalog(string $key, callable $resolver): mixed
+    {
+        if (app()->runningUnitTests()) {
+            $this->categoriesMemo = null;
+            $this->recipesMemo = null;
+            $this->tipsMemo = null;
+
+            return $resolver();
+        }
+
+        try {
+            return Cache::store('file')->remember($key, self::CACHE_TTL_SECONDS, $resolver);
+        } catch (Throwable) {
+            return $resolver();
+        }
     }
 
     /**

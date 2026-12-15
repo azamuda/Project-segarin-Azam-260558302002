@@ -42,22 +42,52 @@ class AdminDashboardService
      */
     public function getPlatformMetrics(): array
     {
-        $totalUsers = User::count();
-        $totalAdmins = User::where('role', 'admin')->count();
-        $regularUsers = User::where('role', 'user')->count();
+        $userSummary = User::query()
+            ->selectRaw(
+                'COUNT(*) as total_users, '
+                ."COALESCE(SUM(CASE WHEN role = 'admin' THEN 1 ELSE 0 END), 0) as total_admins, "
+                ."COALESCE(SUM(CASE WHEN role = 'user' THEN 1 ELSE 0 END), 0) as regular_users"
+            )
+            ->first();
 
-        $totalInventory = FoodItem::count();
-        $activeCount = FoodItem::active()->count();
-        $safeCount = FoodItem::active()->safe()->count();
-        $expiringCount = FoodItem::active()->expiringSoon()->count();
-        $expiredCount = FoodItem::active()->expired()->count();
+        $totalUsers = (int) ($userSummary->total_users ?? 0);
+        $totalAdmins = (int) ($userSummary->total_admins ?? 0);
+        $regularUsers = (int) ($userSummary->regular_users ?? 0);
+
+        $today = now()->toDateString();
+        $threshold = now()->addDays(FoodItem::EXPIRING_SOON_DAYS)->toDateString();
+
+        $inventorySummary = FoodItem::query()
+            ->selectRaw(
+                'COUNT(*) as total_inventory, '
+                ."COALESCE(SUM(CASE WHEN status = 'active' THEN 1 ELSE 0 END), 0) as active_count, "
+                ."COALESCE(SUM(CASE WHEN status = 'active' AND DATE(expiry_date) > ? THEN 1 ELSE 0 END), 0) as safe_count, "
+                ."COALESCE(SUM(CASE WHEN status = 'active' AND DATE(expiry_date) >= ? AND DATE(expiry_date) <= ? THEN 1 ELSE 0 END), 0) as expiring_count, "
+                ."COALESCE(SUM(CASE WHEN status = 'active' AND DATE(expiry_date) < ? THEN 1 ELSE 0 END), 0) as expired_count",
+                [$threshold, $today, $threshold, $today]
+            )
+            ->first();
+
+        $totalInventory = (int) ($inventorySummary->total_inventory ?? 0);
+        $activeCount = (int) ($inventorySummary->active_count ?? 0);
+        $safeCount = (int) ($inventorySummary->safe_count ?? 0);
+        $expiringCount = (int) ($inventorySummary->expiring_count ?? 0);
+        $expiredCount = (int) ($inventorySummary->expired_count ?? 0);
         $freshRate = $activeCount > 0
             ? (int) round((($safeCount + $expiringCount) / $activeCount) * 100)
             : 100;
 
-        $totalUsages = FoodUsage::count();
-        $totalWasted = FoodUsage::where('type', 'wasted')->count();
-        $totalLoss = (float) FoodUsage::where('type', 'wasted')->sum('estimated_cost');
+        $usageSummary = FoodUsage::query()
+            ->selectRaw(
+                'COUNT(*) as total_usages, '
+                ."COALESCE(SUM(CASE WHEN type = 'wasted' THEN 1 ELSE 0 END), 0) as total_wasted, "
+                ."COALESCE(SUM(CASE WHEN type = 'wasted' THEN estimated_cost ELSE 0 END), 0) as total_loss"
+            )
+            ->first();
+
+        $totalUsages = (int) ($usageSummary->total_usages ?? 0);
+        $totalWasted = (int) ($usageSummary->total_wasted ?? 0);
+        $totalLoss = (float) ($usageSummary->total_loss ?? 0);
 
         return [
             'totalUsers' => $totalUsers,
